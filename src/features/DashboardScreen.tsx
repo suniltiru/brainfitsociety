@@ -6,7 +6,7 @@ import type { RootState } from '../store/store';
 import { useThemeMode } from '../app/ThemeContext';
 
 const DashboardScreen = ({ navigation }: any) => {
-  const { mode } = useThemeMode();
+  const { theme } = useThemeMode();
   const lastTest = useSelector((state: RootState) => state.testFlow);
   const [draft, setDraft] = useState<any>(null);
 
@@ -24,13 +24,10 @@ const DashboardScreen = ({ navigation }: any) => {
     }
   }, []);
 
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2', error: '#e53935', card: '#23262f' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2', error: '#e53935', card: '#fff' };
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
     },
     content: {
       flex: 1,
@@ -40,19 +37,19 @@ const DashboardScreen = ({ navigation }: any) => {
       fontSize: 20,
       fontWeight: 'bold',
       marginBottom: 16,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     error: {
-      color: themeColors.error,
+      color: theme.colors.error,
       marginBottom: 8,
     },
     button: {
       marginBottom: 12,
-      backgroundColor: themeColors.accent,
+      backgroundColor: theme.colors.accent,
     },
     card: {
-      backgroundColor: themeColors.card,
-      borderRadius: 12,
+      backgroundColor: theme.colors.card,
+      borderRadius: theme.roundness,
       padding: 12,
       marginBottom: 12,
     },
@@ -64,7 +61,7 @@ const DashboardScreen = ({ navigation }: any) => {
       </Appbar.Header>
       <View style={styles.content}>
         <Text style={styles.title} accessibilityRole="header">Overview</Text>
-        {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+        {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
         {error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.card}>
           <Button mode="contained" onPress={() => navigation.navigate('TestStep1Emotions')} style={styles.button} disabled={loading} accessibilityLabel="Start New Test">

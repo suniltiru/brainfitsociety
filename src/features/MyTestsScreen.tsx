@@ -7,40 +7,37 @@ import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
 
 const MyTestsScreen = () => {
-  const { mode } = useThemeMode();
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2', error: '#e53935', card: '#23262f' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2', error: '#e53935', card: '#fff' };
+  const { theme } = useThemeMode();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
       padding: 24,
     },
     title: {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 12,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     error: {
-      color: themeColors.error,
+      color: theme.colors.error,
       marginBottom: 8,
     },
     card: {
-      backgroundColor: themeColors.card,
-      borderRadius: 12,
+      backgroundColor: theme.colors.card,
+      borderRadius: theme.roundness,
       padding: 16,
       marginBottom: 12,
     },
     testText: {
-      color: themeColors.text,
+      color: theme.colors.text,
       fontSize: 16,
       marginBottom: 4,
     },
-    button: {
-      backgroundColor: themeColors.accent,
-      borderRadius: 8,
+    buttonStyle: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
       marginBottom: 8,
     },
   });
@@ -95,13 +92,13 @@ const MyTestsScreen = () => {
   return (
     <View style={styles.container} accessible accessibilityLabel="My Completed Tests screen">
       <Text style={styles.title} accessibilityRole="header">My Completed Tests</Text>
-      {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+      {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
       <Button
         mode="contained"
         onPress={handleExportPDF}
         loading={pdfLoading}
-        style={styles.button}
+        style={styles.buttonStyle}
         accessibilityLabel="Export as PDF"
         accessibilityRole="button"
       >
@@ -111,7 +108,7 @@ const MyTestsScreen = () => {
         mode="contained"
         onPress={handleSharePDF}
         loading={pdfLoading}
-        style={styles.button}
+        style={styles.buttonStyle}
         accessibilityLabel="Share PDF"
         accessibilityRole="button"
       >
@@ -127,7 +124,7 @@ const MyTestsScreen = () => {
             <Button
               mode="outlined"
               onPress={() => handleOpen(item.id)}
-              style={styles.button}
+              style={styles.buttonStyle}
               accessibilityLabel={`View details for test on ${item.date}`}
               accessibilityRole="button"
             >

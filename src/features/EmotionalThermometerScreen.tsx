@@ -7,50 +7,47 @@ import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
 
 const EmotionalThermometerScreen = () => {
-  const { mode } = useThemeMode();
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2', error: '#e53935', modalBg: '#23262f', overlay: '#000000cc' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2', error: '#e53935', modalBg: '#fff', overlay: '#00000088' };
+  const { theme } = useThemeMode();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       padding: 24,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
     },
     title: {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 12,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     error: {
-      color: themeColors.error,
+      color: theme.colors.error,
       marginBottom: 8,
     },
     stage: {
       fontSize: 48,
       marginBottom: 16,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     button: {
       marginBottom: 12,
-      backgroundColor: themeColors.accent,
-      borderRadius: 8,
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
     },
     modalOverlay: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: themeColors.overlay,
+      backgroundColor: '#000000cc',
     },
     modalCard: {
-      backgroundColor: themeColors.modalBg,
+      backgroundColor: theme.colors.card,
       padding: 24,
-      borderRadius: 12,
+      borderRadius: theme.roundness,
       minWidth: 280,
-      shadowColor: '#000',
+      shadowColor: theme.colors.border,
       shadowOpacity: 0.2,
       shadowRadius: 8,
       elevation: 8,
@@ -58,12 +55,11 @@ const EmotionalThermometerScreen = () => {
     modalTitle: {
       fontWeight: 'bold',
       marginBottom: 8,
-      color: themeColors.text,
-      fontSize: 18,
+      color: theme.colors.text,
     },
     modalText: {
       marginBottom: 16,
-      color: themeColors.text,
+      color: theme.colors.text,
       fontSize: 15,
     },
   });
@@ -89,7 +85,7 @@ const EmotionalThermometerScreen = () => {
   return (
     <View style={styles.container} accessible accessibilityLabel="Emotional Thermometer screen">
       <Text style={styles.title} accessibilityRole="header">Emotional Thermometer</Text>
-      {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+      {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
       <Text style={styles.stage}>Stage {stage}</Text>
       <Button

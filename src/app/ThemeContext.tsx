@@ -1,19 +1,27 @@
 import React, { createContext, useContext, useState } from 'react';
-import { Appearance } from 'react-native';
+import { themes, AppTheme } from './themes';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeType = 'meditation' | 'healthcare';
 
-const ThemeContext = createContext({
-  mode: 'light' as ThemeMode,
-  setMode: (_: ThemeMode) => {},
+interface ThemeContextValue {
+  theme: AppTheme;
+  themeType: ThemeType;
+  setThemeType: (type: ThemeType) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
+  theme: themes.meditation,
+  themeType: 'meditation',
+  setThemeType: () => {},
 });
 
 export const useThemeMode = () => useContext(ThemeContext);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [mode, setMode] = useState<ThemeMode>(Appearance.getColorScheme() || 'light');
+  const [themeType, setThemeType] = useState<ThemeType>('meditation');
+  const theme = themes[themeType];
   return (
-    <ThemeContext.Provider value={{ mode, setMode }}>
+    <ThemeContext.Provider value={{ theme, themeType, setThemeType }}>
       {children}
     </ThemeContext.Provider>
   );

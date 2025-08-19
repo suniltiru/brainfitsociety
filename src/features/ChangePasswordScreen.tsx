@@ -5,37 +5,34 @@ import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
 
 const ChangePasswordScreen = () => {
-  const { mode } = useThemeMode();
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2', error: '#e53935', success: '#43a047', card: '#23262f' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2', error: '#e53935', success: '#43a047', card: '#fff' };
+  const { theme } = useThemeMode();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
       padding: 24,
     },
     title: {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 12,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     error: {
-      color: themeColors.error,
+      color: theme.colors.error,
       marginBottom: 8,
     },
     success: {
-      color: themeColors.success,
+      color: theme.colors.accent,
       marginBottom: 8,
     },
     input: {
       marginBottom: 8,
-      backgroundColor: themeColors.card,
+      backgroundColor: theme.colors.card,
     },
     button: {
-      backgroundColor: themeColors.accent,
-      borderRadius: 8,
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
       marginTop: 8,
     },
   });

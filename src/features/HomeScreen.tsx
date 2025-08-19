@@ -31,27 +31,24 @@ type RootStackParamList = {
 
 const HomeScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { mode } = useThemeMode();
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2' };
+  const { theme } = useThemeMode();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
       padding: 24,
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
     },
     title: {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 24,
-      color: themeColors.text,
+      color: theme.colors.text,
     },
     button: {
       marginBottom: 12,
-      backgroundColor: themeColors.accent,
+      backgroundColor: theme.colors.accent,
     },
   });
   return (

@@ -10,33 +10,30 @@ type RootStackParamList = {
 
 const WelcomeScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { mode } = useThemeMode();
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', accent: '#1976d2' }
-    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2' };
+  const { theme } = useThemeMode();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
       padding: 24,
     },
     title: {
       fontSize: 28,
       fontWeight: 'bold',
-      color: themeColors.text,
+      color: theme.colors.text,
       marginBottom: 16,
     },
     subtitle: {
       fontSize: 16,
-      color: themeColors.text,
+      color: theme.colors.text,
       marginBottom: 32,
       textAlign: 'center',
     },
     button: {
-      backgroundColor: themeColors.accent,
-      borderRadius: 8,
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
       paddingHorizontal: 24,
       paddingVertical: 8,
     },

@@ -9,7 +9,7 @@ import type { RootState } from '../store/store';
 import { API_URL } from '../utils/api';
 
 const ProfileScreen = () => {
-  const { mode } = useThemeMode();
+  const { theme } = useThemeMode();
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -98,49 +98,65 @@ const ProfileScreen = () => {
     }
   };
 
-  const themeColors = mode === 'dark'
-    ? { bg: '#181a20', text: '#fff', card: '#23262f', accent: '#1976d2', error: '#e53935', success: '#43a047' }
-    : { bg: '#f5f5f5', text: '#222', card: '#fff', accent: '#1976d2', error: '#e53935', success: '#43a047' };
-
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       padding: 24,
-      backgroundColor: themeColors.bg,
+      backgroundColor: theme.colors.background,
     },
     title: {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 12,
-      color: themeColors.text,
+      color: theme.colors.text,
+    },
+    card: {
+      borderRadius: theme.roundness,
+      padding: 18,
+      marginBottom: 18,
+      backgroundColor: theme.colors.card,
+      shadowColor: theme.colors.border,
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    label: {
+      color: theme.colors.text,
+      fontSize: 16,
+      flex: 1,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
     },
     error: {
-      color: themeColors.error,
+      color: theme.colors.error,
       marginBottom: 8,
     },
     success: {
-      color: themeColors.success,
+      color: theme.colors.success,
       marginBottom: 8,
     },
     input: {
       marginBottom: 8,
-      backgroundColor: themeColors.card,
-      color: themeColors.text,
+      backgroundColor: theme.colors.card,
+      color: theme.colors.text,
     },
     button: {
       marginBottom: 8,
-      backgroundColor: themeColors.accent,
+      backgroundColor: theme.colors.accent,
     },
     delete: {
       marginTop: 24,
-      backgroundColor: themeColors.error,
+      backgroundColor: theme.colors.error,
     },
   });
 
   return (
     <View style={styles.container} accessible accessibilityLabel="Profile screen">
       <Text style={styles.title} accessibilityRole="header">Edit Profile</Text>
-      {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+      {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
       <TextInput mode="flat" label="Name" value={name} onChangeText={setName} style={styles.input} accessibilityLabel="Name" />
       <TextInput mode="flat" label="Email" value={email} onChangeText={setEmail} style={styles.input} accessibilityLabel="Email" />
@@ -185,7 +201,7 @@ const ProfileScreen = () => {
         visible={showSnackbar}
         onDismiss={() => setShowSnackbar(false)}
         duration={2000}
-        style={{ backgroundColor: success ? themeColors.success : themeColors.error }}
+        style={{ backgroundColor: success ? theme.colors.success : theme.colors.error }}
         accessibilityLabel={success ? 'Success message' : 'Error message'}
       >
         {success || error}
