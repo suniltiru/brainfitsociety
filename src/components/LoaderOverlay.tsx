@@ -1,22 +1,64 @@
 import React from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Modal, Text } from 'react-native';
+import LottieView from 'lottie-react-native';
 
-const LoaderOverlay = ({ visible }: { visible: boolean }) => {
+interface LoaderOverlayProps {
+  visible: boolean;
+  message?: string;
+  useLottie?: boolean;
+  lottieSource?: any;
+}
+
+const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible, message, useLottie, lottieSource }) => {
   if (!visible) return null;
   return (
-    <View style={styles.overlay}>
-      <ActivityIndicator size="large" color="#1976d2" />
-    </View>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      accessibilityViewIsModal
+      accessible
+      accessibilityLabel={message || 'Loading'}
+    >
+      <View style={styles.overlay} accessible accessibilityRole="alert" accessibilityLabel={message || 'Loading'}>
+        {/* Loader animation */}
+        {useLottie && lottieSource ? (
+          <LottieView source={lottieSource} autoPlay loop style={styles.lottie} />
+        ) : (
+          <ActivityIndicator size="large" color="#fff" accessibilityLabel="Loading" />
+        )}
+        {message ? (
+          <View style={styles.messageBox} accessible accessibilityLabel={message}>
+            <Text style={styles.messageText}>{message}</Text>
+          </View>
+        ) : null}
+      </View>
+    </Modal>
   );
 };
 
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 999,
+  },
+  lottie: {
+    width: 120,
+    height: 120,
+  },
+  messageBox: {
+    marginTop: 16,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    padding: 12,
+    borderRadius: 8,
+  },
+  messageText: {
+    color: '#fff',
+    fontSize: 16,
+    textAlign: 'center',
   },
 });
 

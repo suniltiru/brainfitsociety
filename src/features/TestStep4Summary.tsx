@@ -11,14 +11,17 @@ const TestStep4Summary = ({ navigation }: any) => {
   const { emotions, questions, behaviors, notes } = useSelector((state: RootState) => state.testFlow);
 
   const handleSave = async () => {
-    // Save to backend
+    // Save to backend and clear offline draft
     try {
       await saveTestToBackend({ emotions, questions, behaviors, notes });
+      import('../utils/offlineSync').then(({ clearDraft, queueSyncAction }) => {
+        clearDraft();
+        queueSyncAction({ type: 'completeTest' });
+      });
     } catch (e) {
       // Optionally show error/snackbar
     }
     dispatch(completeTest());
-    localStorage.removeItem('testFlowDraft');
     navigation.navigate('DashboardScreen');
   };
 

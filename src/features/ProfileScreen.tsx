@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { useThemeMode } from '../app/ThemeContext';
 import { Button, TextInput, Snackbar, Dialog, Portal, Paragraph } from 'react-native-paper';
 import LottieView from 'lottie-react-native';
 import { useSelector, useDispatch } from 'react-redux';
@@ -8,6 +9,7 @@ import type { RootState } from '../store/store';
 import { API_URL } from '../utils/api';
 
 const ProfileScreen = () => {
+  const { mode } = useThemeMode();
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -96,23 +98,63 @@ const ProfileScreen = () => {
     }
   };
 
+  const themeColors = mode === 'dark'
+    ? { bg: '#181a20', text: '#fff', card: '#23262f', accent: '#1976d2', error: '#e53935', success: '#43a047' }
+    : { bg: '#f5f5f5', text: '#222', card: '#fff', accent: '#1976d2', error: '#e53935', success: '#43a047' };
+
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      padding: 24,
+      backgroundColor: themeColors.bg,
+    },
+    title: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      marginBottom: 12,
+      color: themeColors.text,
+    },
+    error: {
+      color: themeColors.error,
+      marginBottom: 8,
+    },
+    success: {
+      color: themeColors.success,
+      marginBottom: 8,
+    },
+    input: {
+      marginBottom: 8,
+      backgroundColor: themeColors.card,
+      color: themeColors.text,
+    },
+    button: {
+      marginBottom: 8,
+      backgroundColor: themeColors.accent,
+    },
+    delete: {
+      marginTop: 24,
+      backgroundColor: themeColors.error,
+    },
+  });
+
   return (
-    <View style={{ flex: 1, padding: 24 }}>
-      <Text style={{ fontSize: 22, fontWeight: 'bold', marginBottom: 12 }}>Edit Profile</Text>
-      {loading && <Text>Loading...</Text>}
-      {error && <Text style={{ color: 'red', marginBottom: 8 }}>{error}</Text>}
-      <TextInput mode="flat" label="Name" value={name} onChangeText={setName} style={{ marginBottom: 8 }} />
-      <TextInput mode="flat" label="Email" value={email} onChangeText={setEmail} style={{ marginBottom: 8 }} />
-      <TextInput mode="flat" label="Phone" value={phone} onChangeText={setPhone} style={{ marginBottom: 8 }} />
-      <TextInput mode="flat" label="Postcode" value={postcode} onChangeText={setPostcode} style={{ marginBottom: 8 }} />
-      <TextInput mode="flat" label="House Number" value={houseNumber} onChangeText={setHouseNumber} style={{ marginBottom: 8 }} />
-      <Button mode="outlined" onPress={handleAddressLookup} style={{ marginBottom: 8 }}>Lookup Address</Button>
-      <TextInput mode="flat" label="Address" value={address} onChangeText={setAddress} style={{ marginBottom: 8 }} />
-      <Button mode="contained" onPress={handleSave} disabled={loading}>Save</Button>
+    <View style={styles.container} accessible accessibilityLabel="Profile screen">
+      <Text style={styles.title} accessibilityRole="header">Edit Profile</Text>
+      {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+      {error && <Text style={styles.error}>{error}</Text>}
+      <TextInput mode="flat" label="Name" value={name} onChangeText={setName} style={styles.input} accessibilityLabel="Name" />
+      <TextInput mode="flat" label="Email" value={email} onChangeText={setEmail} style={styles.input} accessibilityLabel="Email" />
+      <TextInput mode="flat" label="Phone" value={phone} onChangeText={setPhone} style={styles.input} accessibilityLabel="Phone" />
+      <TextInput mode="flat" label="Postcode" value={postcode} onChangeText={setPostcode} style={styles.input} accessibilityLabel="Postcode" />
+      <TextInput mode="flat" label="House Number" value={houseNumber} onChangeText={setHouseNumber} style={styles.input} accessibilityLabel="House Number" />
+      <Button mode="outlined" onPress={handleAddressLookup} style={styles.button} accessibilityLabel="Lookup Address">Lookup Address</Button>
+      <TextInput mode="flat" label="Address" value={address} onChangeText={setAddress} style={styles.input} accessibilityLabel="Address" />
+      <Button mode="contained" onPress={handleSave} disabled={loading} style={styles.button} accessibilityLabel="Save Profile">Save</Button>
       <Button
         mode="contained"
-        style={{ marginTop: 24, backgroundColor: '#d32f2f' }}
+        style={styles.delete}
         onPress={() => setDeleteDialogVisible(true)}
+        accessibilityLabel="Delete Account"
       >
         Delete Account
       </Button>
@@ -143,7 +185,8 @@ const ProfileScreen = () => {
         visible={showSnackbar}
         onDismiss={() => setShowSnackbar(false)}
         duration={2000}
-        style={{ backgroundColor: success ? 'green' : 'red' }}
+        style={{ backgroundColor: success ? themeColors.success : themeColors.error }}
+        accessibilityLabel={success ? 'Success message' : 'Error message'}
       >
         {success || error}
       </Snackbar>

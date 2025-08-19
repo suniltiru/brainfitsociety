@@ -19,8 +19,19 @@ const TestStep3Behaviors = ({ navigation }: any) => {
     dispatch(setBehaviors(behaviors));
     dispatch(setNotes(notes));
     dispatch(setStep(3));
-    // Autosave to localStorage
-    localStorage.setItem('testFlowDraft', JSON.stringify({ behaviors, notes, step: 3 }));
+    // Autosave to AsyncStorage for offline
+    import('../utils/offlineSync').then(({ saveDraftLocally, queueSyncAction }) => {
+      saveDraftLocally({
+        emotions: [],
+        questions: [],
+        behaviors,
+        notes,
+        step: 3,
+        inProgress: true,
+      });
+      queueSyncAction({ type: 'setBehaviors', payload: behaviors });
+      queueSyncAction({ type: 'setNotes', payload: notes });
+    });
   }, [selected, notes, dispatch]);
 
   return (

@@ -1,0 +1,20 @@
+{
+  "welcome": "Welkom bij BrainFit Society",
+  "start_test": "Test starten",
+  "overview": "Overzicht",
+  "subscription_status": "Abonnementsstatus",
+  "cancel_subscription": "Abonnement annuleren",
+  "reactivate_subscription": "Abonnement heractiveren",
+  "emotional_thermometer": "Emotionele Thermometer",
+  "loading": "Laden...",
+  "error": "Fout",
+  "change_password": "Wachtwoord wijzigen",
+  "my_completed_tests": "Mijn Voltooide Tests",
+  "invoices": "Facturen",
+  "export_pdf": "Exporteren als PDF",
+  "share_pdf": "PDF delen",
+  "settings": "Instellingen",
+  "language": "Taal",
+  "english": "Engels",
+  "dutch": "Nederlands"
+}

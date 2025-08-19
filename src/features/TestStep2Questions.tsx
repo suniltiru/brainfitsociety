@@ -20,8 +20,18 @@ const TestStep2Questions = ({ navigation }: any) => {
     const questions = DYNAMIC_QUESTIONS.map((q, idx) => ({ question: q, answer: answers[idx] || '' }));
     dispatch(setQuestions(questions));
     dispatch(setStep(2));
-    // Autosave to localStorage
-    localStorage.setItem('testFlowDraft', JSON.stringify({ questions, step: 2 }));
+    // Autosave to AsyncStorage for offline
+    import('../utils/offlineSync').then(({ saveDraftLocally, queueSyncAction }) => {
+      saveDraftLocally({
+        emotions: [],
+        questions,
+        behaviors: [],
+        notes: '',
+        step: 2,
+        inProgress: true,
+      });
+      queueSyncAction({ type: 'setQuestions', payload: questions });
+    });
   }, [answers, dispatch]);
 
   return (

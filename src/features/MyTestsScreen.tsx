@@ -1,11 +1,49 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList } from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { API_URL } from '../utils/api';
+import { useThemeMode } from '../app/ThemeContext';
 
 const MyTestsScreen = () => {
+  const { mode } = useThemeMode();
+  const themeColors = mode === 'dark'
+    ? { bg: '#181a20', text: '#fff', accent: '#1976d2', error: '#e53935', card: '#23262f' }
+    : { bg: '#f5f5f5', text: '#222', accent: '#1976d2', error: '#e53935', card: '#fff' };
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: themeColors.bg,
+      padding: 24,
+    },
+    title: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      marginBottom: 12,
+      color: themeColors.text,
+    },
+    error: {
+      color: themeColors.error,
+      marginBottom: 8,
+    },
+    card: {
+      backgroundColor: themeColors.card,
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 12,
+    },
+    testText: {
+      color: themeColors.text,
+      fontSize: 16,
+      marginBottom: 4,
+    },
+    button: {
+      backgroundColor: themeColors.accent,
+      borderRadius: 8,
+      marginBottom: 8,
+    },
+  });
   type Test = { id: string; date: string; summary: string };
   const [tests, setTests] = useState<Test[]>([]);
 
@@ -55,22 +93,49 @@ const MyTestsScreen = () => {
   };
 
   return (
-    <View style={{ flex: 1, padding: 24 }}>
-      <Text style={{ fontSize: 22, fontWeight: 'bold', marginBottom: 12 }}>My Completed Tests</Text>
-      {loading && <Text>Loading...</Text>}
-      {error && <Text style={{ color: 'red', marginBottom: 8 }}>{error}</Text>}
-  <Button mode="contained" onPress={handleExportPDF} loading={pdfLoading} style={{ marginBottom: 8 }}>Export as PDF</Button>
-  <Button mode="contained" onPress={handleSharePDF} loading={pdfLoading} style={{ marginBottom: 16 }}>Share PDF</Button>
+    <View style={styles.container} accessible accessibilityLabel="My Completed Tests screen">
+      <Text style={styles.title} accessibilityRole="header">My Completed Tests</Text>
+      {loading && <Text style={{ color: themeColors.text }}>Loading...</Text>}
+      {error && <Text style={styles.error}>{error}</Text>}
+      <Button
+        mode="contained"
+        onPress={handleExportPDF}
+        loading={pdfLoading}
+        style={styles.button}
+        accessibilityLabel="Export as PDF"
+        accessibilityRole="button"
+      >
+        Export as PDF
+      </Button>
+      <Button
+        mode="contained"
+        onPress={handleSharePDF}
+        loading={pdfLoading}
+        style={styles.button}
+        accessibilityLabel="Share PDF"
+        accessibilityRole="button"
+      >
+        Share PDF
+      </Button>
       <FlatList
         data={tests}
         keyExtractor={(item: Test) => item.id}
         renderItem={({ item }: { item: Test }) => (
-          <View style={{ marginBottom: 12 }}>
-            <Text>Date: {item.date}</Text>
-            <Text>Summary: {item.summary}</Text>
-            <Button mode="outlined" onPress={() => handleOpen(item.id)}>View Details</Button>
+          <View style={styles.card}>
+            <Text style={styles.testText}>Date: {item.date}</Text>
+            <Text style={styles.testText}>Summary: {item.summary}</Text>
+            <Button
+              mode="outlined"
+              onPress={() => handleOpen(item.id)}
+              style={styles.button}
+              accessibilityLabel={`View details for test on ${item.date}`}
+              accessibilityRole="button"
+            >
+              View Details
+            </Button>
           </View>
         )}
+        ListEmptyComponent={loading ? null : <Text style={styles.testText}>No tests found.</Text>}
       />
     </View>
   );

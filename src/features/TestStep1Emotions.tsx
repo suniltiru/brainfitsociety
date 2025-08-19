@@ -16,8 +16,18 @@ const TestStep1Emotions = ({ navigation }: any) => {
   useEffect(() => {
     dispatch(setEmotions(selected));
     dispatch(setStep(1));
-    // Autosave to localStorage
-    localStorage.setItem('testFlowDraft', JSON.stringify({ emotions: selected, step: 1 }));
+    // Autosave to AsyncStorage for offline
+    import('../utils/offlineSync').then(({ saveDraftLocally, queueSyncAction }) => {
+      saveDraftLocally({
+        emotions: selected,
+        questions: [],
+        behaviors: [],
+        notes: '',
+        step: 1,
+        inProgress: true,
+      });
+      queueSyncAction({ type: 'setEmotions', payload: selected });
+    });
   }, [selected, dispatch]);
 
   const filtered = EMOTIONS.filter(e => e.toLowerCase().includes(search.toLowerCase()));

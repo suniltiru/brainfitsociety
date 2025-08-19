@@ -1,0 +1,20 @@
+{
+  "welcome": "Welcome to BrainFit Society",
+  "start_test": "Start Test",
+  "overview": "Overview",
+  "subscription_status": "Subscription Status",
+  "cancel_subscription": "Cancel Subscription",
+  "reactivate_subscription": "Reactivate Subscription",
+  "emotional_thermometer": "Emotional Thermometer",
+  "loading": "Loading...",
+  "error": "Error",
+  "change_password": "Change Password",
+  "my_completed_tests": "My Completed Tests",
+  "invoices": "Invoices",
+  "export_pdf": "Export as PDF",
+  "share_pdf": "Share PDF",
+  "settings": "Settings",
+  "language": "Language",
+  "english": "English",
+  "dutch": "Dutch"
+}
