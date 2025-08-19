@@ -1,7 +1,6 @@
 {
   "name": "brainfitsociety",
   "version": "1.0.0",
-  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -19,8 +18,11 @@
     "@reduxjs/toolkit": "^2.8.2",
     "eslint-config-universe": "^15.0.3",
     "expo": "~53.0.20",
+    "expo-print": "~14.1.4",
+    "expo-sharing": "~13.1.5",
     "expo-status-bar": "~2.2.3",
     "husky": "^9.1.7",
+    "lottie-react-native": "^7.3.2",
     "prettier": "^3.6.2",
     "react": "19.0.0",
     "react-native": "0.79.5",
@@ -38,6 +40,9 @@
   },
   "private": true,
   "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"]
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }

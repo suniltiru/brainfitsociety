@@ -8,9 +8,18 @@ const DashboardScreen = ({ navigation }: any) => {
   const lastTest = useSelector((state: RootState) => state.testFlow);
   const [draft, setDraft] = useState<any>(null);
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   useEffect(() => {
-    const localDraft = localStorage.getItem('testFlowDraft');
-    if (localDraft) setDraft(JSON.parse(localDraft));
+    setLoading(true);
+    try {
+      const localDraft = localStorage.getItem('testFlowDraft');
+      if (localDraft) setDraft(JSON.parse(localDraft));
+      setLoading(false);
+    } catch {
+      setError('Failed to load dashboard');
+      setLoading(false);
+    }
   }, []);
 
   return (
@@ -20,11 +29,13 @@ const DashboardScreen = ({ navigation }: any) => {
       </Appbar.Header>
       <View style={{ flex: 1, padding: 16 }}>
         <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 16 }}>Overview</Text>
-        <Button mode="contained" onPress={() => navigation.navigate('TestStep1Emotions')} style={{ marginBottom: 12 }}>
+        {loading && <Text>Loading...</Text>}
+        {error && <Text style={{ color: 'red', marginBottom: 8 }}>{error}</Text>}
+        <Button mode="contained" onPress={() => navigation.navigate('TestStep1Emotions')} style={{ marginBottom: 12 }} disabled={loading}>
           Start New Test
         </Button>
         {draft && (
-          <Button mode="outlined" onPress={() => navigation.navigate(`TestStep${draft.step}Emotions`)} style={{ marginBottom: 12 }}>
+          <Button mode="outlined" onPress={() => navigation.navigate(`TestStep${draft.step}Emotions`)} style={{ marginBottom: 12 }} disabled={loading}>
             Resume In-Progress Test
           </Button>
         )}
