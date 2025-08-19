@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import uiReducer from './uiSlice';
+import testFlowReducer from './testFlowSlice';
 
 const store = configureStore({
   reducer: {
     ui: uiReducer,
+    testFlow: testFlowReducer,
   },
 });
 
