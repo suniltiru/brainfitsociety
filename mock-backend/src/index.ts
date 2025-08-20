@@ -13,7 +13,7 @@ app.use(bodyParser.json());
 const users: any[] = [
   {
     email: 'user@demo.com',
-    password: 'password',
+    password: '123',
     name: 'Demo User',
     active: true,
     pro: false,

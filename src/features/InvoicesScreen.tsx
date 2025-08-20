@@ -5,6 +5,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
 
 const InvoicesScreen = () => {
   const { theme } = useThemeMode();
@@ -89,7 +90,7 @@ const InvoicesScreen = () => {
   };
 
   return (
-    <View style={styles.container} accessible accessibilityLabel="Invoices screen">
+    <GradientBackground style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Invoices</Text>
       {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
@@ -133,7 +134,7 @@ const InvoicesScreen = () => {
         )}
   ListEmptyComponent={loading ? null : <Text style={styles.invoiceText}>No invoices found.</Text>}
       />
-    </View>
+    </GradientBackground>
   );
 };
 

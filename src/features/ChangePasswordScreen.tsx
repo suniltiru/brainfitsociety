@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Button, TextInput } from 'react-native-paper';
 import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
 
 const ChangePasswordScreen = () => {
   const { theme } = useThemeMode();
@@ -16,24 +17,31 @@ const ChangePasswordScreen = () => {
       fontSize: 22,
       fontWeight: 'bold',
       marginBottom: 12,
-      color: theme.colors.text,
+      color: theme.colors.primary,
+      fontFamily: theme.fonts.heading,
     },
     error: {
       color: theme.colors.error,
       marginBottom: 8,
+      fontFamily: theme.fonts.regular,
     },
     success: {
       color: theme.colors.accent,
       marginBottom: 8,
+      fontFamily: theme.fonts.regular,
     },
     input: {
       marginBottom: 8,
       backgroundColor: theme.colors.card,
+      borderRadius: theme.roundness,
+      color: theme.colors.text,
+      fontFamily: theme.fonts.regular,
     },
     button: {
       backgroundColor: theme.colors.accent,
       borderRadius: theme.roundness,
       marginTop: 8,
+      elevation: 2,
     },
   });
   const [current, setCurrent] = useState('');
@@ -70,7 +78,7 @@ const ChangePasswordScreen = () => {
   };
 
   return (
-    <View style={styles.container} accessible accessibilityLabel="Change Password screen">
+    <GradientBackground style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Change Password</Text>
       <TextInput
         label="Current Password"
@@ -108,7 +116,7 @@ const ChangePasswordScreen = () => {
       >
         Change Password
       </Button>
-    </View>
+    </GradientBackground>
   );
 };
 

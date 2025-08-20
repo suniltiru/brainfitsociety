@@ -4,6 +4,7 @@ import { Appbar, Button } from 'react-native-paper';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store/store';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
 
 const DashboardScreen = ({ navigation }: any) => {
   const { theme } = useThemeMode();
@@ -37,25 +38,33 @@ const DashboardScreen = ({ navigation }: any) => {
       fontSize: 20,
       fontWeight: 'bold',
       marginBottom: 16,
-      color: theme.colors.text,
+      color: theme.colors.primary,
+      fontFamily: theme.fonts.heading,
     },
     error: {
       color: theme.colors.error,
       marginBottom: 8,
+      fontFamily: theme.fonts.regular,
     },
     button: {
       marginBottom: 12,
       backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
+      elevation: 2,
     },
     card: {
       backgroundColor: theme.colors.card,
       borderRadius: theme.roundness,
       padding: 12,
       marginBottom: 12,
+      shadowColor: theme.colors.border,
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 4,
     },
   });
   return (
-    <View style={styles.container} accessible accessibilityLabel="Dashboard screen">
+    <GradientBackground style={styles.container}>
       <Appbar.Header>
         <Appbar.Content title="Dashboard" />
       </Appbar.Header>
@@ -92,7 +101,7 @@ const DashboardScreen = ({ navigation }: any) => {
         )}
         {/* Quick access tiles, tabs, etc. */}
       </View>
-    </View>
+    </GradientBackground>
   );
 };
 

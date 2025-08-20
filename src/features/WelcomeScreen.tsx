@@ -4,6 +4,8 @@ import { Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
+
 type RootStackParamList = {
   TestStep1Emotions: undefined;
 };
@@ -39,7 +41,7 @@ const WelcomeScreen = () => {
     },
   });
   return (
-    <View style={styles.container} accessible accessibilityLabel="Welcome screen">
+    <GradientBackground style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Welcome to BrainfitSociety!</Text>
       <Text style={styles.subtitle}>Start your journey by taking your first test.</Text>
       <Button
@@ -51,7 +53,7 @@ const WelcomeScreen = () => {
       >
         Start Test
       </Button>
-    </View>
+    </GradientBackground>
   );
 };
 

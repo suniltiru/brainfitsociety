@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSyncStatus, showSnackbar } from '../store/uiSlice';
 import { processSyncQueue } from '../utils/offlineSync';
 import { useTranslation } from 'react-i18next';
+import GradientBackground from '../app/GradientBackground';
 
 const SettingsScreen = () => {
   const { t, i18n } = useTranslation();
@@ -88,20 +89,40 @@ const SettingsScreen = () => {
       alignItems: 'center',
       marginBottom: 12,
     },
+    button: {
+      backgroundColor: theme.colors.accent,
+      borderRadius: theme.roundness,
+      marginTop: 8,
+      elevation: 2,
+    },
+    switch: {
+      marginBottom: 12,
+    },
+    error: {
+      color: theme.colors.error,
+      marginBottom: 8,
+      fontFamily: theme.fonts.regular,
+    },
+    success: {
+      color: theme.colors.accent,
+      marginBottom: 8,
+      fontFamily: theme.fonts.regular,
+    },
   });
 
   return (
-    <View style={styles.container}>
+    <GradientBackground style={styles.container}>
       <Text style={styles.title}>{t('settings', 'Settings')}</Text>
       <View style={{ flexDirection: 'row', marginBottom: 18 }}>
         <Button
           mode={themeType === 'meditation' ? 'contained' : 'outlined'}
           onPress={() => setThemeType('meditation')}
-          style={{ marginRight: 8 }}
+          style={{ marginRight: 8, ...styles.button }}
         >Meditation Theme</Button>
         <Button
           mode={themeType === 'healthcare' ? 'contained' : 'outlined'}
           onPress={() => setThemeType('healthcare')}
+          style={styles.button}
         >Healthcare Theme</Button>
       </View>
       <View style={styles.card}>
@@ -110,38 +131,33 @@ const SettingsScreen = () => {
           <Switch
             value={notifications}
             onValueChange={setNotifications}
-            trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-            thumbColor={notifications ? theme.colors.primary : theme.colors.border}
+            style={styles.switch}
+            accessibilityLabel="Toggle notifications"
           />
         </View>
         <View style={styles.row}>
-          <Text style={styles.label}>{t('two_factor', '2FA')}</Text>
+          <Text style={styles.label}>{t('twoFA', 'Two-Factor Auth')}</Text>
           <Switch
             value={twoFA}
             onValueChange={setTwoFA}
-            trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-            thumbColor={twoFA ? theme.colors.primary : theme.colors.border}
-          />
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>{t('offline_mode', 'Offline Mode')}</Text>
-          <Switch
-            value={offlineMode}
-            onValueChange={setOfflineMode}
-            trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-            thumbColor={offlineMode ? theme.colors.primary : theme.colors.border}
+            style={styles.switch}
+            accessibilityLabel="Toggle two-factor authentication"
           />
         </View>
       </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {success ? <Text style={styles.success}>{success}</Text> : null}
       <Button
         mode="contained"
         onPress={handleSave}
-        style={{ marginBottom: 12, backgroundColor: theme.colors.accent }}
-      >{t('save', 'Save')}</Button>
-      {error && <Text style={{ color: theme.colors.error, marginBottom: 8 }}>{error}</Text>}
-      {success && <Text style={{ color: theme.colors.accent, marginBottom: 8 }}>{success}</Text>}
-    </View>
+        style={styles.button}
+        accessibilityLabel="Save settings"
+        loading={loading}
+      >
+        {t('save', 'Save')}
+      </Button>
+    </GradientBackground>
   );
-};
+}
 
 export default SettingsScreen;

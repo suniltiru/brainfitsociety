@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setSubscriptionStatus } from '../store/userSlice';
 import type { RootState } from '../store/store';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
 
 const SubscriptionScreen = () => {
   const { theme } = useThemeMode();
@@ -70,36 +71,38 @@ const SubscriptionScreen = () => {
   };
 
   return (
-    <View style={styles.container} accessible accessibilityLabel="Subscription screen">
-      <Text style={styles.title} accessibilityRole="header">Subscription Status: {status}</Text>
-      {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
-      {error && <Text style={styles.error}>{error}</Text>}
-      <View style={styles.card}>
-        {status === 'Active' ? (
-          <Button
-            mode="outlined"
-            onPress={handleCancel}
-            disabled={loading}
-            style={styles.button}
-            accessibilityLabel="Cancel Subscription"
-            accessibilityRole="button"
-          >
-            Cancel Subscription
-          </Button>
-        ) : (
-          <Button
-            mode="contained"
-            onPress={handleReactivate}
-            disabled={loading}
-            style={styles.button}
-            accessibilityLabel="Reactivate Subscription"
-            accessibilityRole="button"
-          >
-            Reactivate Subscription
-          </Button>
-        )}
+    <GradientBackground style={styles.container}>
+      <View style={styles.container} accessible accessibilityLabel="Subscription screen">
+        <Text style={styles.title} accessibilityRole="header">Subscription Status: {status}</Text>
+        {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
+        {error && <Text style={styles.error}>{error}</Text>}
+        <View style={styles.card}>
+          {status === 'Active' ? (
+            <Button
+              mode="outlined"
+              onPress={handleCancel}
+              disabled={loading}
+              style={styles.button}
+              accessibilityLabel="Cancel Subscription"
+              accessibilityRole="button"
+            >
+              Cancel Subscription
+            </Button>
+          ) : (
+            <Button
+              mode="contained"
+              onPress={handleReactivate}
+              disabled={loading}
+              style={styles.button}
+              accessibilityLabel="Reactivate Subscription"
+              accessibilityRole="button"
+            >
+              Reactivate Subscription
+            </Button>
+          )}
+        </View>
       </View>
-    </View>
+    </GradientBackground>
   );
 };
 

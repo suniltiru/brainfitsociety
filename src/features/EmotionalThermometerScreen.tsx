@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../store/store';
 import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
+import GradientBackground from '../app/GradientBackground';
 
 const EmotionalThermometerScreen = () => {
   const { theme } = useThemeMode();
@@ -83,7 +84,7 @@ const EmotionalThermometerScreen = () => {
   }, []);
 
   return (
-    <View style={styles.container} accessible accessibilityLabel="Emotional Thermometer screen">
+    <GradientBackground style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">Emotional Thermometer</Text>
       {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
@@ -115,7 +116,7 @@ const EmotionalThermometerScreen = () => {
           </View>
         </View>
       </Modal>
-    </View>
+    </GradientBackground>
   );
 };
 
