@@ -46,7 +46,7 @@ const RootNavigator = () => (
     <Stack.Screen name="Activation" component={ActivationScreen} options={{ title: 'Activate Account' }} />
     <Stack.Screen name="TwoFA" component={TwoFAScreen} options={{ title: '2FA Verification' }} />
     <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: 'Forgot Password' }} />
-    <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Register' }} />
+  <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
   </Stack.Navigator>
 );
 

@@ -1,181 +1,8 @@
-# 📋 Agile Backlog for BrainfitSociety (React Native)
+# 📋 Agile Backlog — BrainfitSociety (React Native)
 
 ---
 
-## 🏃 Sprint 2 — **Authentication & Account Setup**
-
-### **Epic: Authentication**
-
-* **US 2.1 — Splash Auth Check**
-
-  * If token exists → auto-login.
-  * If expired/invalid → logout → Login screen.
-  * ✅ Test with mock backend.
-* **US 2.2 — Login Flow**
-
-  * Email + Password login.
-  * Handle wrong password, inactive account, etc.
-  * Integrate with API.
-* **US 2.3 — Forgot Password**
-
-  * Enter email → backend sends reset link.
-  * Show success/error message.
-* **US 2.4 — Account Activation**
-
-  * Enter activation code.
-  * Resend mail option.
-* **US 2.5 — 2FA Support** (optional for later).
-
-### **Epic: Registration**
-
-* **US 2.6 — Step 1: Account Info**
-
-  * Email + password validation.
-  * Check email availability.
-* **US 2.7 — Step 2: Personal Info**
-
-  * First name, last name, professional flag.
-  * Handle duplicate email conflict.
-* **US 2.8 — Step 3: Subscription & Payment**
-
-  * Choose subscription, apply voucher, calculate price.
-  * Payment via Stripe/Apple/Google Pay.
-* **US 2.9 — Step 4 (Professionals only)**
-
-  * Validate professional account.
-
-📦 Deliverable: Full login + signup flow (with fake payment in dev).
-
----
-
-## 🏃 Sprint 3 — **Home & Dashboard**
-
-### **Epic: Welcome & Home**
-
-* **US 3.1 — First-time login flow**
-
-  * Welcome message + CTA: Start Test.
-* **US 3.2 — Returning users**
-
-  * Continue test prompt if unfinished.
-  * Cancel test resets data.
-* **US 3.3 — Home Dashboard UI**
-
-  * Tabs: Overview, Favorites, My Account.
-  * Placeholder content for each.
-
-📦 Deliverable: Navigable home with test entry point.
-
----
-
-## 🏃 Sprint 4 — **Test Flow (Core Feature)**
-
-### **Epic: Multi-step Test**
-
-* **US 4.1 — Step 1: Emotions**
-
-  * Info screen.
-  * Select emotions (search + sort).
-  * Prioritize with drag & drop.
-* **US 4.2 — Step 2: Questions**
-
-  * Dynamic question list.
-  * Add/Delete + notes.
-  * Progress bar.
-* **US 4.3 — Step 3: Behavior**
-
-  * Suggested behaviors.
-  * Include/exclude + notes.
-* **US 4.4 — Step 4: Summary & Completion**
-
-  * Recap with edit option.
-  * Save test to DB.
-  * Redirect to dashboard.
-
-📦 Deliverable: Fully working multi-step test with autosave.
-
----
-
-## 🏃 Sprint 5 — **Account Management**
-
-### **Epic: Profile**
-
-* **US 5.1 — Edit profile** (name, email, phone, address).
-* **US 5.2 — Address lookup** (postcode + house number → autofill).
-* **US 5.3 — Change password** (requires current).
-
-### **Epic: My Tests**
-
-* **US 5.4 — List completed tests** with dates.
-* **US 5.5 — Download/share test as PDF.**
-* **US 5.6 — Retake test** option.
-
-### **Epic: Emotional Thermometer**
-
-* **US 5.7 — Stage 1–6 visualization.**
-* **US 5.8 — Info popup with “don’t show again” toggle.**
-
-📦 Deliverable: Functional profile + tests section.
-
----
-
-## 🏃 Sprint 6 — **Subscriptions & Payments**
-
-### **Epic: Invoices**
-
-* **US 6.1 — List invoices** (amount, date).
-* **US 6.2 — Download invoice.**
-
-### **Epic: Subscriptions**
-
-* **US 6.3 — Show subscription status.**
-* **US 6.4 — Cancel subscription flow.**
-
-  * Active until end of paid period.
-* **US 6.5 — Reactivate subscription flow.**
-
-📦 Deliverable: Subscription & billing section.
-
----
-
-## 🏃 Sprint 7 — **Settings & Security**
-
-### **Epic: Settings**
-
-* **US 7.1 — Toggle notifications.**
-* **US 7.2 — Toggle 2FA.**
-* **US 7.3 — Remove account (irreversible).**
-* **US 7.4 — About, Terms & Conditions.**
-
-📦 Deliverable: Complete settings section.
-
----
-
-## 🏃 Sprint 8 — **System Behaviors & Polish**
-
-### **Epic: Cross-Cutting Features**
-
-* **US 8.1 — Autosave** (test progress).
-* **US 8.2 — Deep links & universal links** (payment return).
-* **US 8.3 — Error handling** (global + per-feature).
-* **US 8.4 — Role awareness** (future professional features).
-
-📦 Deliverable: Production-ready app foundation with resilience.
-
----
-
-# 🛠 Future Epics (Post-MVP)
-
-* Offline mode & sync.
-* Push notifications.
-* Professional/Admin dashboards.
-* Gamification (badges, streaks).
-
----
-
-
-
-# 🏃 Sprint 2 — Authentication & Registration
+## 🏃 Sprint 2 — **Authentication & Registration**
 
 ---
 
@@ -193,13 +20,18 @@
 
 * [ ] Implement token check (secure storage).
 * [ ] If token valid → navigate to Home.
-* [ ] If token expired/invalid → navigate to Login.
-* [ ] Add loading animation while checking.
+* [ ] If token expired/invalid → clear storage → Login.
+* [ ] Add loading animation during check.
 
 **Acceptance Criteria**:
 
-* ✅ Returning users with valid tokens see Home without login.
-* ✅ Invalid/expired token clears storage → Login screen.
+* ✅ Returning users with valid tokens → Home.
+* ✅ Expired/invalid tokens → Login.
+
+**Notes**:
+
+* Use **SecureStorage** or **Keychain/Keystore** (not AsyncStorage) for tokens.
+* Handle edge cases: app updates, revoked tokens.
 
 ---
 
@@ -211,7 +43,7 @@
 
 **Tasks**:
 
-* [ ] Create Login UI (email, password, CTA buttons).
+* [ ] Login UI (email, password, CTA buttons).
 * [ ] Integrate with backend `/auth/login`.
 * [ ] Show error on wrong password.
 * [ ] Handle inactive accounts → redirect to Activation.
@@ -219,10 +51,16 @@
 
 **Acceptance Criteria**:
 
-* ✅ Valid login → Home screen.
-* ✅ Invalid credentials → error message.
-* ✅ Inactive → Activation flow.
-* ✅ 2FA → Prompt for code before Home.
+* ✅ Valid login → Home.
+* ✅ Invalid credentials → error.
+* ✅ Inactive account → Activation flow.
+* ✅ 2FA enabled → code required before Home.
+
+**Notes**:
+
+* Use **Form validation (yup/formik)**.
+* Save token securely after login.
+* Consider "Remember me" toggle for session length.
 
 ---
 
@@ -234,16 +72,20 @@
 
 **Tasks**:
 
-* [ ] Add “Forgot Password?” link.
+* [ ] Add “Forgot Password?” link on Login.
 * [ ] Forgot Password screen: enter email.
 * [ ] Call backend `/auth/forgot-password`.
 * [ ] Show confirmation message.
 
 **Acceptance Criteria**:
 
-* ✅ Email sent confirmation appears.
+* ✅ Confirmation screen after sending reset link.
 * ✅ Invalid email → error.
 * ✅ Back button → Login screen.
+
+**Notes**:
+
+* Don’t reveal if account exists (security). Always return “If this email exists, we sent a reset link.”
 
 ---
 
@@ -255,35 +97,44 @@
 
 **Tasks**:
 
-* [ ] Activation screen with input for code.
-* [ ] Validate with backend `/auth/activate`.
+* [ ] Activation screen with code input.
+* [ ] Validate code via `/auth/activate`.
 * [ ] Add “Resend code” button.
-* [ ] On success → redirect to Login.
+* [ ] On success → Login.
 
 **Acceptance Criteria**:
 
-* ✅ Valid code → account activated.
-* ✅ Invalid code → error shown.
-* ✅ Resend code works.
+* ✅ Valid code → activated.
+* ✅ Invalid code → error.
+* ✅ Resend → mail sent.
+
+**Notes**:
+
+* Handle **token expiration** for activation links/codes.
+* Consider limiting resend attempts.
 
 ---
 
-### **US 2.5 — 2FA Support**
+### **US 2.5 — 2FA Support (Optional)**
 
 **As a** user,
-**I want** to verify with an Authenticator app code,
-**So that** my account is secure.
+**I want** to verify with a 6-digit Authenticator code,
+**So that** my account is more secure.
 
 **Tasks**:
 
-* [ ] 2FA input screen (6-digit code).
-* [ ] Verify code with backend.
+* [ ] 2FA input screen.
+* [ ] Verify with backend.
 * [ ] Handle wrong code gracefully.
 
 **Acceptance Criteria**:
 
 * ✅ Correct code → login success.
-* ✅ Wrong code → error.
+* ✅ Wrong code → error message.
+
+**Notes**:
+
+* This can be a **stretch goal** for Sprint 2, else Sprint 3.
 
 ---
 
@@ -294,84 +145,114 @@
 ### **US 2.6 — Step 1: Account Info**
 
 **As a** new user,
-**I want** to enter email + password,
+**I want** to enter my email + password + name,
 **So that** I can create an account.
 
 **Tasks**:
 
 * [ ] Registration Step 1 screen.
-* [ ] Validate password strength.
-* [ ] Check email availability.
+* [ ] Fields: First name, Last name, Email, Password.
+* [ ] Password strength validator.
+* [ ] Email availability check.
+* [ ] If email exists → popup: Login or Cancel.
 
 **Acceptance Criteria**:
 
-* ✅ Email already used → show popup.
+* ✅ Email already used → popup with 2 options.
 * ✅ Strong password required.
+* ✅ Info saved to backend.
+
+**Notes**:
+
+* Show password info tooltip.
+* If popup → Login redirects to Login, Cancel keeps user in registration.
 
 ---
 
-### **US 2.7 — Step 2: Personal Info**
+### **US 2.7 — Step 2: Account Activation**
 
 **As a** new user,
-**I want** to enter my name and professional status,
-**So that** my account is personalized.
+**I want** to confirm my account with a code,
+**So that** my account is verified.
 
 **Tasks**:
 
-* [ ] Form for first name, last name, professional flag.
-* [ ] If email conflict → popup: “Login or Cancel”.
+* [ ] Activation screen (input for code).
+* [ ] Call `/auth/activate`.
+* [ ] Add resend code button.
 
 **Acceptance Criteria**:
 
-* ✅ Info saved successfully.
-* ✅ Email conflict handled.
+* ✅ Valid code → next step.
+* ✅ Invalid code → error.
+* ✅ Resend works.
+
+**Notes**:
+
+* Keep UI consistent with **Login activation** (reuse screen).
 
 ---
 
 ### **US 2.8 — Step 3: Subscription & Payment**
 
 **As a** new user,
-**I want** to choose a subscription and pay,
-**So that** I can unlock access.
+**I want** to select a subscription & pay,
+**So that** I can access the app.
 
 **Tasks**:
 
-* [ ] Subscription selection (1, 3, 6 months).
-* [ ] Voucher field (optional).
+* [ ] Display 1, 3, 6 month plans (cards with pricing).
+* [ ] Highlight default (3 months).
+* [ ] Voucher code input.
 * [ ] Calculate total (months × price – discount).
-* [ ] Integrate with payment SDK (Stripe/Apple/Google Pay).
-* [ ] Popup explaining auto-renew.
+* [ ] Checkbox "Agree to terms" (mandatory).
+* [ ] Pay button (enabled only after terms accepted).
+* [ ] Integrate payment SDK (Apple/Google Pay or Stripe).
 
 **Acceptance Criteria**:
 
-* ✅ Price calculated correctly.
-* ✅ Payment flow works.
+* ✅ Correct price shown.
+* ✅ Payment flow completes.
 * ✅ Subscription stored in backend.
+
+**Notes**:
+
+* Show info popup (“Subscription auto-renews unless cancelled”).
+* Terms & Conditions checkbox is blocking step.
 
 ---
 
-### **US 2.9 — Step 4 (Professionals Only)**
+### **US 2.9 — Step 4: Professional Validation (Conditional)**
 
 **As a** professional user,
-**I want** my account validated,
-**So that** I can access special features.
+**I want** to validate my account,
+**So that** I can unlock professional features.
 
 **Tasks**:
 
-* [ ] Additional form if professional flag = true.
-* [ ] Validate duplicate email logic again.
+* [ ] Additional form for professional users.
+* [ ] Save professional details to backend.
+* [ ] Re-check email duplicates.
 
 **Acceptance Criteria**:
 
 * ✅ Professional details saved.
-* ✅ Duplicate email handled.
+* ✅ Duplicate emails handled.
+
+**Notes**:
+
+* Step 4 **only appears if user selected “Professional” in Step 2**.
+* This can be postponed if business rules are not finalized.
 
 ---
 
-📦 **Sprint 2 Deliverable:**
+## 📦 Sprint 2 Deliverable
 
-* Full **auth + registration + payment** flow working end-to-end.
-* All edge cases (inactive, invalid, duplicate, 2FA) handled.
+* Full **Authentication + Registration + Payment** flow, working end-to-end.
+* Covers:
 
----
+  * Returning users (token check).
+  * Login + Forgot Password.
+  * New user Registration (Account Info → Activation → Subscription → Payment → optional Professional).
+* Edge cases handled: duplicate emails, inactive accounts, expired codes, voucher discounts.
 

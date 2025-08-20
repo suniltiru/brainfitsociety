@@ -1,13 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { getMe } from '../utils/api';
-// import * as SecureStore from 'expo-secure-store';
+import ErrorBoundary from '../components/ErrorBoundary';
+import NetInfo from '@react-native-community/netinfo';
 
 const SplashScreen = () => {
   const navigation = useNavigation();
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setOffline(!state.isConnected);
+    });
     const checkAuth = async () => {
       // Replace with SecureStore in real app
       const token = null; // await SecureStore.getItemAsync('token');
@@ -23,13 +28,21 @@ const SplashScreen = () => {
       navigation.reset({ index: 0, routes: [{ name: 'Login' as never }] });
     };
     checkAuth();
+    return () => unsubscribe();
   }, [navigation]);
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <ActivityIndicator size="large" />
-      <Text style={{ marginTop: 16 }}>BrainfitSociety</Text>
-    </View>
+    <ErrorBoundary>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        {offline && (
+          <View style={{ position: 'absolute', top: 0, width: '100%', backgroundColor: '#ff9800', padding: 8 }}>
+            <Text style={{ color: '#fff', textAlign: 'center' }}>You are offline. Some features may not work.</Text>
+          </View>
+        )}
+        <ActivityIndicator size="large" />
+        <Text style={{ marginTop: 16 }}>BrainfitSociety</Text>
+      </View>
+    </ErrorBoundary>
   );
 };
 
