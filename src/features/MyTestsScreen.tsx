@@ -5,7 +5,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { API_URL } from '../utils/api';
 import { useThemeMode } from '../app/ThemeContext';
-import GradientBackground from '../app/GradientBackground';
+import MainLayout from '../components/MainLayout';
 
 const MyTestsScreen = () => {
   const { theme } = useThemeMode();
@@ -91,7 +91,13 @@ const MyTestsScreen = () => {
   };
 
   return (
-    <GradientBackground style={styles.container}>
+    <MainLayout 
+      headerTitle="My Tests"
+      showBottomNavigation={false}
+      showBackButton={true}
+      showProfileInfo={false}
+    >
+      <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">My Completed Tests</Text>
       {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
@@ -135,7 +141,8 @@ const MyTestsScreen = () => {
         )}
         ListEmptyComponent={loading ? null : <Text style={styles.testText}>No tests found.</Text>}
       />
-    </GradientBackground>
+      </View>
+    </MainLayout>
   );
 };
 

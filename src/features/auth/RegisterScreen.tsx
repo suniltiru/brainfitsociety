@@ -113,7 +113,6 @@ function inputTextStyle(theme: any): object {
     backgroundColor: theme.colors.surface,
     borderRadius: 18,
     width: '100%',
-    maxWidth: 308,
     fontSize: 16,
     marginBottom: 0,
     height: 48,

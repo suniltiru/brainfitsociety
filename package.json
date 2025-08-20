@@ -15,6 +15,7 @@
     "@commitlint/config-conventional": "^19.8.1",
     "@expo/metro-runtime": "~5.0.4",
     "@hookform/resolvers": "^5.2.1",
+    "@lottiefiles/dotlottie-react": "^0.15.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "^11.4.1",
     "@react-navigation/native": "^7.1.17",

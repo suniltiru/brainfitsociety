@@ -76,8 +76,8 @@ const TestStep4Summary = ({ navigation }: any) => {
     } catch (e) {
       // Optionally show error/snackbar
     }
-    dispatch(completeTest());
-    navigation.navigate('DashboardScreen');
+    // Navigate to the finished screen instead of completing immediately
+    navigation.navigate('TestFinished');
   };
 
   return (

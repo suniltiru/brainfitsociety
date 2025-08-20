@@ -13,7 +13,6 @@ import {
 import {
   Button as PaperButton,
   Text as PaperText,
-  Card,
   Title,
   Provider as PaperProvider,
 } from 'react-native-paper';
@@ -105,7 +104,7 @@ const ForgotPasswordScreen = () => {
     return (
       <PaperProvider theme={paperTheme}>
         <LinearGradient
-          colors={[theme.colors.background, theme.colors.surface]}
+          colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
           style={{ flex: 1 }}
         >
           <SafeAreaView style={{ flex: 1 }}>
@@ -114,27 +113,15 @@ const ForgotPasswordScreen = () => {
                 opacity: cardAnim, 
                 transform: [{ scale: cardAnim }], 
                 width: '100%', 
-                alignItems: 'center' 
+                alignItems: 'center',
+                padding: 32,
               }}>
-                <Card style={{
-                  padding: 32,
-                  borderRadius: theme.roundness * 2,
-                  backgroundColor: theme.colors.card,
-                  elevation: 12,
-                  minWidth: 340,
-                  maxWidth: 400,
-                  alignItems: 'center',
-                  shadowColor: theme.colors.primary,
-                  shadowOpacity: 0.18,
-                  shadowRadius: 16,
-                  shadowOffset: { width: 0, height: 8 }
-                }}>
-                  <LottieView
-                    source={require('../../../assets/success-lottie.json')}
-                    autoPlay
-                    loop={false}
-                    style={{ width: 120, height: 120, marginBottom: 24 }}
-                  />
+                <LottieView
+                  source={require('../../../assets/success-lottie.json')}
+                  autoPlay
+                  loop={false}
+                  style={{ width: 120, height: 120, marginBottom: 24 }}
+                />
                   
                   <Title style={{ 
                     textAlign: 'center', 
@@ -188,7 +175,6 @@ const ForgotPasswordScreen = () => {
                   >
                     Back to Login
                   </PaperButton>
-                </Card>
               </Animated.View>
             </View>
           </SafeAreaView>
@@ -200,7 +186,7 @@ const ForgotPasswordScreen = () => {
   return (
     <PaperProvider theme={paperTheme}>
       <LinearGradient
-        colors={[theme.colors.background, theme.colors.surface]}
+        colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
         style={{ flex: 1 }}
       >
         <SafeAreaView style={{ flex: 1 }}>
@@ -223,27 +209,15 @@ const ForgotPasswordScreen = () => {
                 opacity: cardAnim, 
                 transform: [{ scale: cardAnim }], 
                 width: '100%', 
-                alignItems: 'center' 
+                alignItems: 'center',
+                padding: 32,
               }}>
-                <Card style={{
-                  padding: 32,
-                  borderRadius: theme.roundness * 2,
-                  backgroundColor: theme.colors.card,
-                  elevation: 12,
-                  minWidth: 340,
-                  maxWidth: 400,
-                  alignItems: 'center',
-                  shadowColor: theme.colors.primary,
-                  shadowOpacity: 0.18,
-                  shadowRadius: 16,
-                  shadowOffset: { width: 0, height: 8 }
-                }}>
-                  <LottieView
-                    source={require('../../../assets/success-lottie.json')}
-                    autoPlay
-                    loop
-                    style={{ width: 100, height: 100, marginBottom: 24 }}
-                  />
+                <LottieView
+                  source={require('../../../assets/success-lottie.json')}
+                  autoPlay
+                  loop
+                  style={{ width: 100, height: 100, marginBottom: 24 }}
+                />
                   
                   <Title style={{ 
                     textAlign: 'center', 
@@ -320,7 +294,6 @@ const ForgotPasswordScreen = () => {
                   >
                     Back to Login
                   </PaperButton>
-                </Card>
               </Animated.View>
             </ScrollView>
           </KeyboardAvoidingView>

@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSyncStatus, showSnackbar } from '../store/uiSlice';
 import { processSyncQueue } from '../utils/offlineSync';
 import { useTranslation } from 'react-i18next';
-import GradientBackground from '../app/GradientBackground';
+import MainLayout from '../components/MainLayout';
 
 const SettingsScreen = () => {
   const { t, i18n } = useTranslation();
@@ -111,7 +111,13 @@ const SettingsScreen = () => {
   });
 
   return (
-    <GradientBackground style={styles.container}>
+    <MainLayout 
+      headerTitle="Settings"
+      showBottomNavigation={false}
+      showBackButton={true}
+      showProfileInfo={false}
+    >
+      <View style={styles.container}>
       <Text style={styles.title}>{t('settings', 'Settings')}</Text>
       <View style={{ flexDirection: 'row', marginBottom: 18 }}>
         <Button
@@ -156,7 +162,8 @@ const SettingsScreen = () => {
       >
         {t('save', 'Save')}
       </Button>
-    </GradientBackground>
+      </View>
+    </MainLayout>
   );
 }
 

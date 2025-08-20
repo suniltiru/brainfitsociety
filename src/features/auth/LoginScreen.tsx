@@ -6,7 +6,6 @@ import { useThemeMode } from '../../app/ThemeContext';
 import { 
   Provider as PaperProvider, 
   Button as PaperButton, 
-  Card, 
   Title, 
   Text as PaperText 
 } from 'react-native-paper';
@@ -124,7 +123,7 @@ const LoginScreen = () => {
   return (
     <PaperProvider theme={paperTheme}>
       <LinearGradient
-        colors={[theme.colors.background, theme.colors.surface]}
+        colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
         style={{ flex: 1 }}
       >
         <SafeAreaView style={{ flex: 1 }}>
@@ -138,8 +137,10 @@ const LoginScreen = () => {
                 flexGrow: 1, 
                 justifyContent: 'center', 
                 alignItems: 'center', 
+                paddingTop: 40,
                 paddingBottom: 32,
                 paddingHorizontal: 24,
+                minHeight: '100%',
               }} 
               keyboardShouldPersistTaps="handled"
             >
@@ -147,37 +148,25 @@ const LoginScreen = () => {
                 opacity: cardAnim, 
                 transform: [{ scale: cardAnim }], 
                 width: '100%', 
-                alignItems: 'center' 
+                alignItems: 'center',
+                padding: 32,
               }}>
-                <Card style={{
-                  padding: 32, 
-                  borderRadius: theme.roundness * 2, 
-                  backgroundColor: theme.colors.card, 
-                  elevation: 12, 
-                  minWidth: 340, 
-                  maxWidth: 400, 
-                  alignItems: 'center', 
-                  shadowColor: theme.colors.primary, 
-                  shadowOpacity: 0.18, 
-                  shadowRadius: 16, 
-                  shadowOffset: { width: 0, height: 8 }
+                <LottieView
+                  source={require('../../../assets/success-lottie.json')}
+                  autoPlay
+                  loop
+                  style={{ width: 140, height: 140, marginBottom: 16 }}
+                />
+                
+                <Title style={{ 
+                  textAlign: 'center', 
+                  color: theme.colors.primary, 
+                  marginBottom: 18, 
+                  fontSize: 32, 
+                  fontFamily: theme.fonts.heading 
                 }}>
-                  <LottieView
-                    source={require('../../../assets/success-lottie.json')}
-                    autoPlay
-                    loop
-                    style={{ width: 140, height: 140, marginBottom: 16 }}
-                  />
-                  
-                  <Title style={{ 
-                    textAlign: 'center', 
-                    color: theme.colors.primary, 
-                    marginBottom: 18, 
-                    fontSize: 32, 
-                    fontFamily: theme.fonts.heading 
-                  }}>
-                    Welcome Back
-                  </Title>
+                  Welcome Back
+                </Title>
                   
                   <FormField
                     control={control}
@@ -276,7 +265,6 @@ const LoginScreen = () => {
                   >
                     Create Account
                   </PaperButton>
-                </Card>
               </Animated.View>
             </ScrollView>
           </KeyboardAvoidingView>
