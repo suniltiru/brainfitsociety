@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Drawer, Divider, Avatar, Text as PaperText, List } from 'react-native-paper';
-import { useThemeMode } from '../app/ThemeContext';
+import { DesignAssetColors, DesignAssetTypography, DesignAssetLayout } from '../theme/DesignAssetSystem';
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface SideMenuProps {
@@ -12,7 +12,7 @@ interface SideMenuProps {
 }
 
 const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps) => {
-  const { theme } = useThemeMode();
+  // Remove theme usage, use design asset system
 
   // Mock user data - replace with actual user selector
   const user = {
@@ -25,64 +25,72 @@ const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps)
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.colors.surface,
+      backgroundColor: DesignAssetColors.background.white,
     },
     headerSection: {
       height: 180,
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 20,
+      paddingHorizontal: DesignAssetLayout.spacing.md,
     },
     avatar: {
-      marginBottom: 12,
+      marginBottom: DesignAssetLayout.spacing.sm,
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
     },
     welcomeText: {
-      fontSize: 16,
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.regular,
+      fontSize: DesignAssetTypography.styles.bodyLarge.fontSize,
+      color: DesignAssetColors.text.white,
+      fontFamily: DesignAssetTypography.fonts.primary,
       opacity: 0.9,
-      marginBottom: 4,
+      marginBottom: DesignAssetLayout.spacing.xs,
     },
     nameText: {
-      fontSize: 20,
+      fontSize: DesignAssetTypography.styles.headerSmall.fontSize,
       fontWeight: 'bold',
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.heading,
-      marginBottom: 4,
+      color: DesignAssetColors.text.white,
+      fontFamily: DesignAssetTypography.fonts.primary,
+      marginBottom: DesignAssetLayout.spacing.xs,
     },
     emailText: {
-      fontSize: 14,
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.regular,
+      fontSize: DesignAssetTypography.styles.bodyMedium.fontSize,
+      color: DesignAssetColors.text.white,
+      fontFamily: DesignAssetTypography.fonts.primary,
       opacity: 0.8,
     },
     menuSection: {
       flex: 1,
       paddingTop: 8,
     },
+    gradientSection: {
+      backgroundColor: DesignAssetColors.teal.primary + '20',
+      borderRightColor: DesignAssetColors.teal.primary,
+    },
     menuItem: {
-      paddingHorizontal: 20,
-      paddingVertical: 12,
+      color: DesignAssetColors.text.primary,
+      fontFamily: DesignAssetTypography.fonts.primary,
+    },
+    menuItemInactive: {
+      color: DesignAssetColors.text.primary,
+      fontFamily: DesignAssetTypography.fonts.primary,
     },
     activeMenuItem: {
-      backgroundColor: theme.colors.primary + '20',
+      backgroundColor: DesignAssetColors.teal.primary + '20',
       borderRightWidth: 3,
-      borderRightColor: theme.colors.primary,
+      borderRightColor: DesignAssetColors.teal.primary,
     },
     menuTitle: {
       fontSize: 16,
-      color: theme.colors.text,
-      fontFamily: theme.fonts.regular,
+      color: DesignAssetColors.text.primary,
+      fontFamily: DesignAssetTypography.fonts.primary,
     },
     activeMenuTitle: {
-      color: theme.colors.primary,
+      color: DesignAssetColors.teal.primary,
       fontWeight: 'bold',
     },
     menuDescription: {
       fontSize: 12,
-      color: theme.colors.text,
-      fontFamily: theme.fonts.regular,
+      color: DesignAssetColors.text.primary,
+      fontFamily: DesignAssetTypography.fonts.primary,
       opacity: 0.7,
       marginTop: 2,
     },
@@ -95,8 +103,8 @@ const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps)
       paddingHorizontal: 16,
     },
     logoutItem: {
-      backgroundColor: theme.colors.error + '10',
-      borderRadius: theme.roundness,
+      backgroundColor: DesignAssetColors.status.error + '10',
+      borderRadius: DesignAssetLayout.borderRadius.medium,
       marginHorizontal: 4,
     },
   });
@@ -147,7 +155,7 @@ const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps)
     <Drawer.Section style={styles.container}>
       {/* User Header */}
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.accent]}
+        colors={DesignAssetColors.teal.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.headerSection}
@@ -194,14 +202,14 @@ const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps)
           <List.Item
             title="Log Out"
             description="Sign out of your account"
-            left={props => <List.Icon {...props} icon="logout" color={theme.colors.error} />}
+            left={props => <List.Icon {...props} icon="logout" color={DesignAssetColors.status.error} />}
             onPress={() => {
               // TODO: Implement logout logic
               onNavigate('Login');
               onClose();
             }}
             style={styles.logoutItem}
-            titleStyle={{ color: theme.colors.error, fontWeight: 'bold' }}
+            titleStyle={{ color: DesignAssetColors.status.error, fontWeight: 'bold' }}
             descriptionStyle={styles.menuDescription}
           />
         </View>

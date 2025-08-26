@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from '../../app/ThemeContext';
+import { DesignAssetColors, DesignAssetTypography, DesignAssetLayout } from '../../theme/DesignAssetSystem';
 import {
   Provider as PaperProvider,
   Text as PaperText,
@@ -22,7 +22,7 @@ type RootStackParamList = {
 
 const SplashAuthCheck = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { theme } = useThemeMode();
+  // Remove theme usage, use design asset system
 
   useEffect(() => {
     // Simulate token check
@@ -44,28 +44,13 @@ const SplashAuthCheck = () => {
     }, 2000); // Extended time to show the splash
   }, [navigation]);
 
-  const paperTheme = {
-    dark: theme.dark,
-    roundness: theme.roundness,
-    colors: {
-      primary: theme.colors.primary,
-      accent: theme.colors.accent,
-      background: theme.colors.background,
-      surface: theme.colors.surface,
-      text: theme.colors.text,
-      error: theme.colors.error,
-      card: theme.colors.card,
-      border: theme.colors.border,
-      notification: theme.colors.notification,
-    },
-  };
+  // Remove paperTheme, use direct colors from DesignAssetColors
 
   return (
-    <PaperProvider theme={paperTheme}>
-      <LinearGradient
-        colors={[theme.colors.background, theme.colors.surface]}
-        style={{ flex: 1 }}
-      >
+    <LinearGradient
+      colors={[DesignAssetColors.background.primary, DesignAssetColors.background.secondary]}
+      style={{ flex: 1 }}
+    >
         <SafeAreaView style={{ flex: 1 }}>
           <View style={{ 
             flex: 1, 
@@ -78,21 +63,21 @@ const SplashAuthCheck = () => {
               width: 120,
               height: 120,
               borderRadius: 60,
-              backgroundColor: theme.colors.primary,
+              backgroundColor: DesignAssetColors.teal.primary,
               justifyContent: 'center',
               alignItems: 'center',
               marginBottom: 32,
               elevation: 8,
-              shadowColor: theme.colors.primary,
+              shadowColor: DesignAssetColors.teal.secondary,
               shadowOpacity: 0.3,
               shadowRadius: 16,
               shadowOffset: { width: 0, height: 8 }
             }}>
               <PaperText style={{
-                color: '#fff',
+                color: DesignAssetColors.text.white,
                 fontSize: 48,
                 fontWeight: 'bold',
-                fontFamily: theme.fonts.heading,
+                // fontFamily: DesignAssetTypography.fonts.primary,
               }}>
                 BF
               </PaperText>
@@ -101,20 +86,20 @@ const SplashAuthCheck = () => {
             <PaperText style={{
               fontSize: 36,
               fontWeight: 'bold',
-              color: theme.colors.primary,
+              color: DesignAssetColors.teal.primary,
               textAlign: 'center',
               marginBottom: 8,
-              fontFamily: theme.fonts.heading,
+              // fontFamily: DesignAssetTypography.fonts.primary,
             }}>
               BrainFit Society
             </PaperText>
             
             <PaperText style={{
               fontSize: 16,
-              color: theme.colors.accent,
+              color: DesignAssetColors.teal.secondary,
               textAlign: 'center',
               marginBottom: 48,
-              fontFamily: theme.fonts.medium,
+              // fontFamily: DesignAssetTypography.fonts.medium,
             }}>
               Train Your Mind, Transform Your Life
             </PaperText>
@@ -123,14 +108,14 @@ const SplashAuthCheck = () => {
             <View style={{ alignItems: 'center' }}>
               <PaperActivityIndicator 
                 size="large" 
-                color={theme.colors.primary}
+                color={DesignAssetColors.teal.primary}
                 style={{ marginBottom: 16 }}
               />
               <PaperText style={{
                 fontSize: 14,
-                color: theme.colors.text,
+                color: DesignAssetColors.text.primary,
                 textAlign: 'center',
-                fontFamily: theme.fonts.regular,
+                // fontFamily: DesignAssetTypography.fonts.primary,
               }}>
                 Loading your experience...
               </PaperText>
@@ -138,7 +123,7 @@ const SplashAuthCheck = () => {
           </View>
         </SafeAreaView>
       </LinearGradient>
-    </PaperProvider>
+    // End of LinearGradient
   );
 };
 

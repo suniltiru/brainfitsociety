@@ -1,709 +1,595 @@
+// RegisterScreen - Multi-Step, Design-Compliant Registration
 import React, { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useThemeMode } from '../../app/ThemeContext';
 import {
   View,
   StyleSheet,
-  Switch,
+  Text,
+  SafeAreaView,
+  TouchableOpacity,
+  TextInput,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image,
 } from 'react-native';
-import {
-  Button as PaperButton,
-  Text as PaperText,
-  IconButton,
-  Portal,
-  Dialog,
-  Paragraph,
-  Checkbox,
-  TextInput as PaperTextInput,
-} from 'react-native-paper';
-import FormField from '../../components/FormField';
-import SubscriptionOptions from '../../components/SubscriptionOptions';
+import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import PasswordStrengthMeter from '../../components/PasswordStrengthMeter';
-import { useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-
-// Types
-interface SubscriptionPlan {
-  id: string;
-  months: number;
-  price: number;
-  originalPrice?: number;
-  isPopular?: boolean;
-}
-
-interface FormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  pro: boolean;
-  orgId: string;
-  activationCode: string;
-  selectedPlan: string;
-  voucherCode: string;
-  agreeToTerms: boolean;
-}
-
-// Constants
-const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
-  { id: '1', months: 1, price: 29.99 },
-  { id: '3', months: 3, price: 79.99, originalPrice: 89.97, isPopular: true },
-  { id: '6', months: 6, price: 149.99, originalPrice: 179.94 },
-];
-
-// Schema
-const getSchema = (step: number) => {
-  const baseSchema = {
-    firstName: yup.string().required('First name is required'),
-    lastName: yup.string().required('Last name is required'),
-    email: yup.string().email('Invalid email').required('Email is required'),
-    password: yup.string().min(12, 'Password must be at least 12 characters').required('Password is required'),
-    pro: yup.boolean(),
-  };
-
-  if (step >= 2) {
-    Object.assign(baseSchema, {
-      activationCode: yup.string().required('Activation code is required'),
-    });
-  }
-
-  if (step >= 3) {
-    Object.assign(baseSchema, {
-      selectedPlan: yup.string().required('Please select a plan'),
-      agreeToTerms: yup.boolean().oneOf([true], 'You must agree to terms'),
-    });
-  }
-
-  if (step >= 4) {
-    Object.assign(baseSchema, {
-      orgId: yup.string().when('pro', (pro, schema) =>
-        pro ? schema.required('Org ID required for professionals') : schema
-      ),
-    });
-  }
-
-  return yup.object().shape(baseSchema);
-};
-
-// Utility functions
-const buttonStyle = (theme: any) => ({
-  marginTop: 16,
-  marginBottom: 8,
-  backgroundColor: theme.colors.primary,
-  borderRadius: 18,
-  height: 48,
-  justifyContent: 'center' as 'center',
-  elevation: 2,
-});
-
-const calculateTotal = (plan: SubscriptionPlan, voucherDiscount: number = 0) => {
-  const discount = (plan.price * voucherDiscount) / 100;
-  return plan.price - discount;
-};
-
-// Consistent input style for PaperText
-function inputTextStyle(theme: any): object {
-  return {
-    backgroundColor: theme.colors.surface,
-    borderRadius: 18,
-    width: '100%',
-    fontSize: 16,
-    marginBottom: 0,
-    height: 48,
-    fontFamily: theme.fonts.regular,
-    textAlign: 'center' as import('react-native').TextStyle['textAlign'],
-    paddingHorizontal: 16,
-    color: theme.colors.text,
-  };
-}
-
-const schema = yup.object().shape({
-  firstName: yup.string().required('First name is required'),
-  lastName: yup.string().required('Last name is required'),
-  email: yup.string().email('Invalid email').required('Email is required'),
-  password: yup.string().min(12, 'Password must be at least 12 characters').required('Password is required'),
-  orgId: yup.string().when('pro', (pro, schema) =>
-    pro ? schema.required('Org ID required for professionals') : schema
-  ),
-  pro: yup.boolean(),
-  activationCode: yup.string(),
-  selectedPlan: yup.string(),
-  voucherCode: yup.string(),
-  agreeToTerms: yup.boolean(),
-});
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import BrandHeader from '../../components/BrandHeader';
+import {
+  DesignAssetColors,
+  DesignAssetTypography,
+  DesignAssetLayout,
+} from '../../theme/DesignAssetSystem';
+import type { RootStackParamList } from '../../types';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const RegisterScreen = () => {
-  const [step, setStep] = useState(1);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showPasswordInfo, setShowPasswordInfo] = useState(false);
-  const [showEmailExists, setShowEmailExists] = useState(false);
-  const [voucherDiscount, setVoucherDiscount] = useState(0);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // Step state: 0 = account, 1 = activation, 2 = subscription
+  const [step, setStep] = useState(0);
 
-  const { control, handleSubmit, getValues, watch, formState: { errors }, setValue, trigger } = useForm({
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      password: '',
-      orgId: '',
-      pro: false,
-      activationCode: '',
-      selectedPlan: '3',
-      voucherCode: '',
-      agreeToTerms: false,
-    },
-    resolver: yupResolver(schema),
-    mode: 'onChange',
-  });
+  // Step 1: Account
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const pro = watch('pro');
-  const selectedPlan = watch('selectedPlan');
-  const voucherCode = watch('voucherCode');
+  // Step 2: Activation
+  const [activationCode, setActivationCode] = useState('');
+  const [activationError, setActivationError] = useState('');
+  const [resendLoading, setResendLoading] = useState(false);
 
-  const handleNext = async () => {
-    const maxSteps = pro ? 4 : 3;
-    
-    // Validate only current step fields
-    let fieldsToValidate: (keyof FormData)[] = [];
-    
-    switch (step) {
-      case 1:
-        fieldsToValidate = ['firstName', 'lastName', 'email', 'password'];
-        break;
-      case 2:
-        fieldsToValidate = ['activationCode'];
-        break;
-      case 3:
-        fieldsToValidate = ['selectedPlan', 'agreeToTerms'];
-        break;
-      case 4:
-        if (pro) {
-          fieldsToValidate = ['orgId'];
-        }
-        break;
+  // Step 3: Subscription
+  const [selectedPlan, setSelectedPlan] = useState('3');
+  const [discountCode, setDiscountCode] = useState('');
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [payLoading, setPayLoading] = useState(false);
+  const [termsError, setTermsError] = useState('');
+
+  // Mock API simulation
+  const handleAccountNext = async () => {
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !password.trim()
+    ) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
     }
-    
-    // Trigger validation for current step fields
-    const isStepValid = await trigger(fieldsToValidate);
-    
-    if (!isStepValid) {
-      return; // Don't proceed if validation fails
-    }
-    
-    if (step < maxSteps) {
-      setStep(step + 1);
-    } else {
-      await handleRegistration();
-    }
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      setStep(1);
+    }, 1000);
   };
 
-  const handleRegistration = async () => {
-    try {
-      console.log('Registration data:', getValues());
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 2000);
-    } catch (error) {
-      console.error('Registration failed:', error);
+  const handleActivationNext = async () => {
+    if (!activationCode.trim()) {
+      setActivationError('Code is required');
+      return;
     }
+    setActivationError('');
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      setStep(2);
+    }, 1000);
   };
 
-  const handleVoucherValidation = async () => {
-    if (voucherCode === 'SAVE20') {
-      setVoucherDiscount(20);
-    } else if (voucherCode === 'SAVE10') {
-      setVoucherDiscount(10);
-    } else {
-      setVoucherDiscount(0);
-    }
+  const handleResendEmail = () => {
+    setResendLoading(true);
+    setTimeout(() => {
+      setResendLoading(false);
+      Alert.alert(
+        'Email sent',
+        'A new activation code has been sent to your email.',
+      );
+    }, 1000);
   };
 
-  const selectedPlanData = SUBSCRIPTION_PLANS.find(p => p.id === selectedPlan);
-  const total = selectedPlanData ? calculateTotal(selectedPlanData, voucherDiscount) : 0;
-
-  const { theme } = useThemeMode();
-
-  const renderStep1 = () => (
-    <>
-      <FormField
-        control={control}
-        name="firstName"
-        label="First Name"
-        error={errors.firstName?.message}
-        inputProps={{
-          accessibilityLabel: "First Name",
-          autoCapitalize: "words",
-        }}
-      />
-      
-      <FormField
-        control={control}
-        name="lastName"
-        label="Last Name"
-        error={errors.lastName?.message}
-        inputProps={{
-          accessibilityLabel: "Last Name",
-          autoCapitalize: "words",
-        }}
-      />
-      
-      <FormField
-        control={control}
-        name="email"
-        label="Email"
-        error={errors.email?.message}
-        inputProps={{
-          accessibilityLabel: "Email",
-          autoCapitalize: "none",
-          keyboardType: "email-address",
-        }}
-      />
-      
-      <FormField
-        control={control}
-        name="password"
-        label="Password"
-        error={errors.password?.message}
-        showInfoIcon
-        onInfoPress={() => setShowPasswordInfo(true)}
-        inputProps={{
-          accessibilityLabel: "Password",
-          autoCapitalize: "none",
-          secureTextEntry: true,
-        }}
-      />
-      
-      <PasswordStrengthMeter password={getValues('password')} />
-      
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 16 }}>
-        <PaperText style={{ color: theme.colors.text, marginRight: 8 }}>
-          Professional Account?
-        </PaperText>
-        <Controller
-          control={control}
-          name="pro"
-          render={({ field: { value, onChange } }) => (
-            <Switch value={value} onValueChange={onChange} />
-          )}
-        />
-      </View>
-    </>
-  );
-
-  const renderStep2 = () => (
-    <>
-      <PaperText style={{
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: theme.colors.text,
-        textAlign: 'center',
-        marginBottom: 16,
-      }}>
-        Account Activation
-      </PaperText>
-      
-      <PaperText style={{
-        fontSize: 14,
-        color: theme.colors.text,
-        textAlign: 'center',
-        marginBottom: 24,
-      }}>
-        We've sent a 6-digit code to {getValues('email')}
-      </PaperText>
-      
-      <FormField
-        control={control}
-        name="activationCode"
-        label="Activation Code"
-        error={errors.activationCode?.message}
-        inputProps={{
-          accessibilityLabel: "Activation Code",
-          keyboardType: "number-pad",
-          maxLength: 6,
-        }}
-      />
-      
-      <PaperButton
-        mode="text"
-        onPress={() => console.log('Resending activation code')}
-        style={{ marginTop: 8 }}
-      >
-        Resend Code
-      </PaperButton>
-    </>
-  );
-
-  const renderStep3 = () => (
-    <>
-      <SubscriptionOptions
-        plans={SUBSCRIPTION_PLANS}
-        selectedPlan={selectedPlan || '3'}
-        onSelectPlan={(planId) => setValue('selectedPlan', planId)}
-      />
-      
-      <View style={{ width: '100%', marginTop: 16 }}>
-        <PaperTextInput
-          label="Voucher Code (Optional)"
-          value={voucherCode}
-          onChangeText={(text) => setValue('voucherCode', text)}
-          onBlur={handleVoucherValidation}
-          mode="outlined"
-          style={{ marginBottom: 16 }}
-        />
-        
-        {voucherDiscount > 0 && (
-          <PaperText style={{
-            color: theme.colors.success,
-            textAlign: 'center',
-            marginBottom: 16,
-          }}>
-            {voucherDiscount}% discount applied!
-          </PaperText>
-        )}
-        
-        <View style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingVertical: 16,
-          borderTopWidth: 1,
-          borderColor: theme.colors.border,
-        }}>
-          <PaperText style={{ fontSize: 18, fontWeight: 'bold' }}>Total:</PaperText>
-          <PaperText style={{ fontSize: 18, fontWeight: 'bold' }}>${total.toFixed(2)}</PaperText>
-        </View>
-        
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <Controller
-            control={control}
-            name="agreeToTerms"
-            render={({ field: { value, onChange } }) => (
-              <Checkbox
-                status={value ? 'checked' : 'unchecked'}
-                onPress={() => onChange(!value)}
-              />
-            )}
-          />
-          <PaperText style={{ flex: 1, marginLeft: 8 }}>
-            I agree to the Terms & Conditions and Privacy Policy
-          </PaperText>
-        </View>
-        
-        {errors.agreeToTerms && (
-          <PaperText style={{
-            color: theme.colors.error,
-            textAlign: 'center',
-            marginBottom: 16,
-          }}>
-            {errors.agreeToTerms.message}
-          </PaperText>
-        )}
-      </View>
-    </>
-  );
-
-  const renderStep4 = () => (
-    <>
-      <PaperText style={{
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: theme.colors.text,
-        textAlign: 'center',
-        marginBottom: 16,
-      }}>
-        Professional Validation
-      </PaperText>
-      
-      <FormField
-        control={control}
-        name="orgId"
-        label="Organization ID"
-        error={errors.orgId?.message}
-        inputProps={{
-          accessibilityLabel: "Organization ID",
-        }}
-      />
-      
-      <PaperText style={{
-        fontSize: 12,
-        color: theme.colors.accent,
-        textAlign: 'center',
-        marginTop: 8,
-      }}>
-        Your professional credentials will be verified within 24 hours
-      </PaperText>
-    </>
-  );
-
-  const getStepTitle = () => {
-    switch (step) {
-      case 1: return 'CREATE ACCOUNT';
-      case 2: return 'ACTIVATE ACCOUNT';
-      case 3: return 'CHOOSE PLAN';
-      case 4: return 'PROFESSIONAL SETUP';
-      default: return 'CREATE ACCOUNT';
+  const handlePay = () => {
+    if (!agreeTerms) {
+      setTermsError('You must agree to the terms to continue.');
+      Alert.alert('Error', 'Please agree to the terms.');
+      return;
     }
+    setTermsError('');
+    setPayLoading(true);
+    setTimeout(() => {
+      setPayLoading(false);
+      Alert.alert('Success', 'Subscription activated!');
+      navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+    }, 1200);
   };
 
-  const renderCurrentStep = () => {
-    switch (step) {
-      case 1: return renderStep1();
-      case 2: return renderStep2();
-      case 3: return renderStep3();
-      case 4: return renderStep4();
-      default: return renderStep1();
-    }
-  };
-
-  const maxSteps = pro ? 4 : 3;
-  const isLastStep = step === maxSteps;
+  // Subscription plans
+  const plans = [
+    { id: '1', label: '1 MONTH', price: 25, color: '#3CB6A6', icon: '🧠' },
+    { id: '2', label: '2 MONTHS', price: 20, color: '#F9C846', icon: '🧠' },
+    { id: '3', label: '3 MONTHS', price: 15, color: '#F97C46', icon: '🧠' },
+  ];
 
   return (
-    <KeyboardAvoidingView
-      style={{
-        flex: 1,
-        width: '100%',
-        backgroundColor: 'transparent',
-      }}
-      behavior="height"
-      keyboardVerticalOffset={0}
-    >
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'flex-start',
-          alignItems: 'center',
-          paddingTop: 24,
-          paddingBottom: 32,
-        }}
-        style={{ backgroundColor: 'transparent', flex: 1 }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={DesignAssetColors.teal.gradient}
+        style={styles.backgroundGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
       >
-        <SafeAreaView style={{ flex: 1, width: '100%', backgroundColor: 'transparent' }}>
-          <LinearGradient
-            colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
-            style={[styles.gradient, { flex: 1, backgroundColor: 'transparent', minHeight: '100%' }]}
+        <KeyboardAvoidingView
+          style={styles.keyboardView}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            {/* Header Section: WELCOME, App Icon, App Name */}
-            <View style={{ alignItems: 'center', marginBottom: 8 }}>
-              <PaperText
-                style={{
-                  fontSize: 18,
-                  fontWeight: 'bold',
-                  color: theme.colors.primary,
-                  letterSpacing: 1,
-                  marginTop: 8,
-                  fontFamily: theme.fonts.heading,
-                }}
-              >
-                WELCOME
-              </PaperText>
-              <View
-                style={{
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: 36,
-                  padding: 4,
-                  marginTop: 4,
-                  marginBottom: 4,
-                }}
-              >
-                <Image
-                  source={require('../../../assets/icon.png')}
-                  style={{ width: 72, height: 72, borderRadius: 36 }}
-                />
-              </View>
-              <PaperText
-                style={{
-                  fontSize: 22,
-                  fontWeight: 'bold',
-                  color: theme.colors.primary,
-                  marginBottom: 4,
-                  letterSpacing: 1.2,
-                  fontFamily: theme.fonts.heading,
-                }}
-              >
-                BRAINFITSOCIETY
-              </PaperText>
+            <View style={styles.contentCard}>
+              <BrandHeader />
+              {/* Step 1: Account */}
+              {step === 0 && (
+                <View style={styles.formContainer}>
+                  <Text style={styles.formTitle}>CREATE ACCOUNT</Text>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.inputSmall}
+                      placeholder="First name"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={firstName}
+                      onChangeText={setFirstName}
+                      autoCapitalize="words"
+                      autoCorrect={false}
+                    />
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.inputSmall}
+                      placeholder="Last name"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={lastName}
+                      onChangeText={setLastName}
+                      autoCapitalize="words"
+                      autoCorrect={false}
+                    />
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.inputSmall}
+                      placeholder="E-mail"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                    />
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.inputSmall}
+                      placeholder="Password"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                    />
+                    <TouchableOpacity
+                      style={styles.eyeIcon}
+                      onPress={() => setShowPassword((prev) => !prev)}
+                    >
+                      <MaterialCommunityIcons
+                        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                        size={22}
+                        color={DesignAssetColors.text.white}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.nextButton}
+                    onPress={handleAccountNext}
+                    disabled={isLoading}
+                  >
+                    <Text style={styles.nextButtonText}>
+                      {isLoading ? 'CREATING...' : 'NEXT'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              {/* Step 2: Activation */}
+              {step === 1 && (
+                <View style={styles.formContainer}>
+                  <Text style={styles.formTitle}>ACTIVATION CODE</Text>
+                  <Text style={styles.activationDesc}>
+                    We sent you an email with a code. Please fill in the code to
+                    activate your account.
+                  </Text>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Code"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={activationCode}
+                      onChangeText={setActivationCode}
+                      autoCapitalize="characters"
+                    />
+                  </View>
+                  <TouchableOpacity
+                    style={styles.nextButton}
+                    onPress={handleActivationNext}
+                    disabled={isLoading}
+                  >
+                    <Text style={styles.nextButtonText}>
+                      {isLoading ? 'CHECKING...' : 'NEXT'}
+                    </Text>
+                  </TouchableOpacity>
+                  {activationError ? (
+                    <Text style={styles.errorText}>{activationError}</Text>
+                  ) : null}
+
+                  <View>
+                    <Text>
+                      We sent you an email with a code. Please fill in the code
+                      to activate your account.
+                    </Text>
+
+                    <TouchableOpacity
+                      style={styles.resendButton}
+                      onPress={handleResendEmail}
+                      disabled={resendLoading}
+                    >
+                      <Text style={styles.resendButtonText}>
+                        {resendLoading ? 'SENDING...' : 'RESEND EMAIL'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {/* Step 3: Subscription */}
+              {step === 2 && (
+                <View style={styles.formContainer}>
+                  <Text style={styles.formTitle}>CHOOSE YOUR SUBSCRIPTION</Text>
+                  <View style={styles.plansRow}>
+                    {plans.map((plan) => (
+                      <TouchableOpacity
+                        key={plan.id}
+                        style={[
+                          styles.planCard,
+                          selectedPlan === plan.id && styles.planCardSelected,
+                          { backgroundColor: plan.color },
+                        ]}
+                        onPress={() => setSelectedPlan(plan.id)}
+                      >
+                        <Text style={styles.planIcon}>{plan.icon}</Text>
+                        <Text style={styles.planLabel}>{plan.label}</Text>
+                        <Text style={styles.planPrice}>
+                          €{plan.price} <Text style={styles.planPm}>pm</Text>
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Discount code"
+                      placeholderTextColor={DesignAssetColors.text.white}
+                      value={discountCode}
+                      onChangeText={setDiscountCode}
+                      autoCapitalize="characters"
+                    />
+
+                    <TouchableOpacity style={styles.nextButton}>
+                      <Text style={styles.nextButtonText}>ACTIVATE</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <View style={styles.paymentRow}>
+                    <Text style={styles.paymentText}>
+                      Total to pay: €
+                      {selectedPlan === '1'
+                        ? 25
+                        : selectedPlan === '2'
+                          ? 20
+                          : 15}{' '}
+                      (
+                      {selectedPlan === '1'
+                        ? '1 month'
+                        : selectedPlan === '2'
+                          ? '2 months'
+                          : '3 months'}
+                      )
+                    </Text>
+                  </View>
+                  <View style={styles.termsRowCheckbox}>
+                    <TouchableOpacity
+                      style={styles.checkbox}
+                      onPress={() => setAgreeTerms(!agreeTerms)}
+                    >
+                      <MaterialCommunityIcons
+                        name={
+                          agreeTerms
+                            ? 'checkbox-marked'
+                            : 'checkbox-blank-outline'
+                        }
+                        size={22}
+                        color={
+                          agreeTerms
+                            ? DesignAssetColors.teal.primary
+                            : DesignAssetColors.text.secondary
+                        }
+                      />
+                    </TouchableOpacity>
+                    <Text style={styles.termsTextCheckbox}>
+                      Agree to the terms
+                    </Text>
+                  </View>
+                  {termsError ? (
+                    <Text style={styles.errorText}>{termsError}</Text>
+                  ) : null}
+                  <TouchableOpacity
+                    style={styles.payButton}
+                    onPress={handlePay}
+                    disabled={payLoading}
+                  >
+                    <Text style={styles.payButtonText}>
+                      {payLoading ? 'PROCESSING...' : 'Pay'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              {/* Login Link (bottom) */}
+              {step === 0 && (
+                <View style={styles.loginContainer}>
+                  <Text style={styles.loginText}>Already an account? </Text>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Login')}
+                  >
+                    <Text style={styles.loginLink}>Log in</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
-            <View
-              style={{
-                alignSelf: 'center',
-                width: 340,
-                padding: 16,
-                borderRadius: 16,
-                shadowColor: theme.colors.primary,
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                shadowOffset: { width: 0, height: 4 },
-                backgroundColor: 'transparent',
-              }}
-            >
-              <PaperText
-                style={{
-                  fontSize: 20,
-                  fontWeight: 'bold',
-                  color: theme.colors.text,
-                  marginBottom: 18,
-                  textAlign: 'center',
-                  letterSpacing: 0.5,
-                  fontFamily: theme.fonts.heading,
-                }}
-              >
-                {getStepTitle()}
-              </PaperText>
-              
-              {renderCurrentStep()}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end',
-                  width: '100%',
-                }}
-              >
-                <PaperButton
-                  mode="contained"
-                  onPress={handleNext}
-                  style={[buttonStyle(theme), { width: 120 }]}
-                  accessibilityLabel={
-                    step < (pro ? 4 : 3) ? 'Next step' : 'Register'
-                  }
-                  labelStyle={{
-                    color: '#fff',
-                    fontWeight: 'bold',
-                    fontSize: 18,
-                  }}
-                >
-                  {step < (pro ? 4 : 3) ? 'Next' : 'Register'}
-                </PaperButton>
-              </View>
-            </View>
-            {/* Bottom login prompt - single line */}
-            <View style={{ marginTop: 12, alignItems: 'center' }}>
-              <PaperText
-                style={{
-                  color: theme.colors.accent,
-                  fontSize: 15,
-                  fontFamily: theme.fonts.medium,
-                }}
-              >
-                Already have an account?{' '}
-                <PaperText
-                  style={{
-                    color: theme.colors.primary,
-                    fontWeight: 'bold',
-                    textDecorationLine: 'underline',
-                    fontFamily: theme.fonts.heading,
-                  }}
-                >
-                  Click here to login!
-                </PaperText>
-              </PaperText>
-            </View>
-          </LinearGradient>
-        </SafeAreaView>
-      </ScrollView>
-      
-      {/* Password Info Dialog */}
-      <Portal>
-        <Dialog
-          visible={showPasswordInfo}
-          onDismiss={() => setShowPasswordInfo(false)}
-        >
-          <Dialog.Title>Password Requirements</Dialog.Title>
-          <Dialog.Content>
-            <PaperText>
-              Your password should be comprised of at least 12 characters. Use a combo of uppercase letters, lowercase letters, numbers, and even some special characters (!, @, $, %, ^, &, *, +, #). Change your password several times a year! Make sure that your new password is not similar to your older ones.
-            </PaperText>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <PaperButton onPress={() => setShowPasswordInfo(false)}>
-              Got it!
-            </PaperButton>
-          </Dialog.Actions>
-        </Dialog>
-        
-        <Dialog
-          visible={showEmailExists}
-          onDismiss={() => setShowEmailExists(false)}
-        >
-          <Dialog.Title>Email Already Exists</Dialog.Title>
-          <Dialog.Content>
-            <PaperText>
-              An account with this email already exists. Would you like to login instead?
-            </PaperText>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <PaperButton
-              onPress={() => {
-                setShowEmailExists(false);
-                // Navigate to login screen
-              }}
-            >
-              Login
-            </PaperButton>
-            <PaperButton onPress={() => setShowEmailExists(false)}>
-              Cancel
-            </PaperButton>
-          </Dialog.Actions>
-        </Dialog>
-        
-        <Dialog
-          visible={showSuccess}
-          onDismiss={() => setShowSuccess(false)}
-        >
-          <Dialog.Title>Registration Successful!</Dialog.Title>
-          <Dialog.Content>
-            <PaperText>
-              Welcome to BrainFit Society! Your account has been created successfully.
-            </PaperText>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <PaperButton onPress={() => setShowSuccess(false)}>
-              Continue
-            </PaperButton>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
-    </KeyboardAvoidingView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </LinearGradient>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  gradient: {
+  container: {
     flex: 1,
-    width: '100%',
+  },
+  backgroundGradient: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.xl,
+  },
+  contentCard: {
+    backgroundColor: DesignAssetColors.background.white,
+    borderRadius: DesignAssetLayout.borderRadius.large,
+    padding: DesignAssetLayout.spacing.xl,
+    ...DesignAssetLayout.shadows.card,
+  },
+  formContainer: {
+    marginBottom: DesignAssetLayout.spacing.xl,
+  },
+  formTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: DesignAssetColors.text.primary,
+    textAlign: 'center',
+    marginBottom: DesignAssetLayout.spacing.xl,
+  },
+  inputContainer: {
+    marginBottom: DesignAssetLayout.spacing.lg,
+    position: 'relative',
+  },
+  input: {
+    backgroundColor: DesignAssetColors.teal.primary,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.lg,
+    fontSize: 16,
+    color: DesignAssetColors.text.white,
+    fontWeight: '400',
+  },
+  inputSmall: {
+    backgroundColor: DesignAssetColors.teal.primary,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingHorizontal: DesignAssetLayout.spacing.md,
+    paddingVertical: DesignAssetLayout.spacing.md,
+    fontSize: 14,
+    color: DesignAssetColors.text.white,
+    fontWeight: '400',
+  },
+  nextButton: {
+    // marginTop: DesignAssetLayout.spacing.md,
+    backgroundColor: DesignAssetColors.buttons.primary.background,
+    borderRadius: DesignAssetLayout.borderRadius.large,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.md,
     justifyContent: 'center',
     alignItems: 'center',
+    minWidth: 80,
+    alignSelf: 'flex-end',
+    elevation: 2,
+    shadowColor: DesignAssetColors.buttons.primary.background,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
-  createAccount: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 18,
+  nextButtonText: {
+    color: DesignAssetColors.buttons.primary.text,
+    fontSize: 16,
+    fontWeight: '700' as const,
+    letterSpacing: 1,
+  },
+  errorText: {
+    color: DesignAssetColors.status.error,
+    fontSize: 14,
+    marginTop: DesignAssetLayout.spacing.sm,
     textAlign: 'center',
-    letterSpacing: 0.5,
   },
-  card: {},
-  fieldGroup: {
-    marginBottom: 16,
-    width: '100%',
-  },
-  label: {
+  activationDesc: {
     fontSize: 15,
-    color: '#333',
+    color: DesignAssetColors.text.secondary,
+    textAlign: 'center',
+    marginBottom: DesignAssetLayout.spacing.lg,
+  },
+  resendButton: {
+    alignSelf: 'center',
+    backgroundColor: DesignAssetColors.buttons.primary.background,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: 8,
+    marginTop: DesignAssetLayout.spacing.md,
+  },
+  resendButtonText: {
+    color: DesignAssetColors.buttons.primary.text,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  plansRow: {
+    flexDirection: 'row',
+    gap: DesignAssetLayout.spacing.md,
+    marginBottom: DesignAssetLayout.spacing.lg,
+    justifyContent: 'center',
+  },
+  planCard: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 12,
+    alignItems: 'center',
+    marginHorizontal: 2,
+    opacity: 0.8,
+  },
+  planCardSelected: {
+    opacity: 1,
+    borderWidth: 2,
+    borderColor: DesignAssetColors.teal.primary,
+  },
+  planIcon: {
+    fontSize: 32,
     marginBottom: 4,
-    fontWeight: 'bold',
   },
-  error: {
-    color: '#d32f2f',
-    textAlign: 'center',
-    marginTop: 8,
+  planLabel: {
     fontSize: 15,
+    fontWeight: '700',
+    color: DesignAssetColors.text.white,
+    marginBottom: 2,
+  },
+  planPrice: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: DesignAssetColors.text.white,
+  },
+  planPm: {
+    fontSize: 12,
+    color: DesignAssetColors.text.white,
+  },
+  activateButton: {
+    // position: 'absolute',
+    right: 4,
+    top: 4,
+    bottom: 4,
+    backgroundColor: DesignAssetColors.buttons.primary.background,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 80,
+  },
+  activateButtonText: {
+    color: DesignAssetColors.buttons.primary.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  paymentRow: {
+    alignItems: 'center',
+    marginBottom: DesignAssetLayout.spacing.md,
+  },
+  paymentText: {
+    fontSize: 16,
+    color: DesignAssetColors.text.primary,
+    fontWeight: '600',
+  },
+  payButton: {
+    backgroundColor: DesignAssetColors.buttons.primary.background,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginTop: DesignAssetLayout.spacing.md,
+    marginBottom: DesignAssetLayout.spacing.sm,
+  },
+  payButtonText: {
+    color: DesignAssetColors.buttons.primary.text,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  termsRow: {
+    alignItems: 'center',
+    marginTop: DesignAssetLayout.spacing.sm,
+  },
+  termsRowCheckbox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: DesignAssetLayout.spacing.sm,
+    marginBottom: DesignAssetLayout.spacing.sm,
+  },
+  checkbox: {
+    marginRight: 8,
+    padding: 2,
+  },
+  termsText: {
+    color: DesignAssetColors.text.secondary,
+    textDecorationLine: 'underline',
+    fontWeight: '500',
+    fontSize: 14,
+  },
+  termsTextCheckbox: {
+    color: DesignAssetColors.text.secondary,
+    fontWeight: '500',
+    fontSize: 14,
+  },
+  termsTextChecked: {
+    color: DesignAssetColors.teal.primary,
+  },
+  loginContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: DesignAssetLayout.spacing.lg,
+  },
+  loginText: {
+    fontSize: 14,
+    color: DesignAssetColors.text.secondary,
+  },
+  loginLink: {
+    fontSize: 14,
+    color: DesignAssetColors.teal.primary,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
+  },
+  eyeIcon: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    transform: [{ translateY: -11 }],
+    padding: 4,
+    zIndex: 1,
   },
 });
 

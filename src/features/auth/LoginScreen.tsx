@@ -1,277 +1,250 @@
+// LoginScreen - Design Asset Compliant (design-02)
 import React, { useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { login } from '../../utils/api';
-import { useThemeMode } from '../../app/ThemeContext';
-import { 
-  Provider as PaperProvider, 
-  Button as PaperButton, 
-  Title, 
-  Text as PaperText 
-} from 'react-native-paper';
-import LottieView from 'lottie-react-native';
-import { 
-  Animated, 
-  KeyboardAvoidingView, 
-  Platform, 
-  ScrollView 
+import {
+  View,
+  StyleSheet,
+  Text,
+  SafeAreaView,
+  TouchableOpacity,
+  TextInput,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import FormField from '../../components/FormField';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-type RootStackParamList = {
-  Splash: undefined;
-  Login: undefined;
-  Home: undefined;
-  Activation: undefined;
-  TwoFA: undefined;
-  ForgotPassword: undefined;
-  Register: undefined;
-};
-
-// Form validation schema
-const schema = yup.object().shape({
-  email: yup.string().email('Invalid email').required('Email is required'),
-  password: yup.string().required('Password is required'),
-});
-
-interface FormData {
-  email: string;
-  password: string;
-}
+import { useAuth } from '../../contexts/AuthContext';
+import { 
+  DesignAssetColors, 
+  DesignAssetTypography, 
+  DesignAssetLayout,
+  DesignAssetComponents 
+} from '../../theme/DesignAssetSystem';
+import type { RootStackParamList } from '../../types';
+import BrandHeader from '../../components/BrandHeader';
 
 const LoginScreen = () => {
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { theme } = useThemeMode();
-
-  const cardAnim = React.useRef(new Animated.Value(0)).current;
+  const { login, state } = useAuth();
   
-  React.useEffect(() => {
-    Animated.spring(cardAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      friction: 6,
-    }).start();
-  }, [cardAnim]);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormData>({
-    resolver: yupResolver(schema),
-    mode: 'onChange',
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  });
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
 
-  const onSubmit = async (data: FormData) => {
-    setError('');
-    setIsLoading(true);
-    
     try {
-      const res = await login(data.email, data.password);
-      if (res.requiresActivation) {
-        navigation.navigate('Activation');
-        return;
-      }
-      if (res.requires2FA) {
-        navigation.navigate('TwoFA');
-        return;
-      }
-      if (res.token) {
-        // Save token in SecureStore in real app
-        navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-        return;
-      }
-      setError('Unable to login. Please try again later.');
-    } catch (e: any) {
-      if (e?.message && typeof e.message === 'string') {
-        setError(e.message);
-      } else {
-        setError('Unable to login. Please check your credentials or try again later.');
-      }
-    } finally {
-      setIsLoading(false);
+      await login({ email, password });
+      // Navigation will be handled by auth context
+    } catch (error) {
+      Alert.alert('Login Failed', 'Please check your credentials');
     }
   };
 
-  const paperTheme = {
-    dark: theme.dark,
-    roundness: theme.roundness,
-    colors: {
-      primary: theme.colors.primary,
-      accent: theme.colors.accent,
-      background: theme.colors.background,
-      surface: theme.colors.surface,
-      text: theme.colors.text,
-      error: theme.colors.error,
-      card: theme.colors.card,
-      border: theme.colors.border,
-      notification: theme.colors.notification,
-    },
-  };
-
   return (
-    <PaperProvider theme={paperTheme}>
+    <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
-        style={{ flex: 1 }}
+        colors={DesignAssetColors.teal.gradient}
+        style={styles.backgroundGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
       >
-        <SafeAreaView style={{ flex: 1 }}>
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            keyboardVerticalOffset={64}
+        <KeyboardAvoidingView 
+          style={styles.keyboardView}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView 
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            <ScrollView 
-              contentContainerStyle={{ 
-                flexGrow: 1, 
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                paddingTop: 40,
-                paddingBottom: 32,
-                paddingHorizontal: 24,
-                minHeight: '100%',
-              }} 
-              keyboardShouldPersistTaps="handled"
-            >
-              <Animated.View style={{ 
-                opacity: cardAnim, 
-                transform: [{ scale: cardAnim }], 
-                width: '100%', 
-                alignItems: 'center',
-                padding: 32,
-              }}>
-                <LottieView
-                  source={require('../../../assets/success-lottie.json')}
-                  autoPlay
-                  loop
-                  style={{ width: 140, height: 140, marginBottom: 16 }}
-                />
-                
-                <Title style={{ 
-                  textAlign: 'center', 
-                  color: theme.colors.primary, 
-                  marginBottom: 18, 
-                  fontSize: 32, 
-                  fontFamily: theme.fonts.heading 
-                }}>
-                  Welcome Back
-                </Title>
-                  
-                  <FormField
-                    control={control}
-                    name="email"
-                    label="Email"
-                    error={errors.email?.message}
-                    inputProps={{
-                      keyboardType: "email-address",
-                      autoCapitalize: "none",
-                      accessibilityLabel: "Email",
-                      placeholder: "Enter your email",
-                    }}
+            {/* Main Content Card */}
+            <View style={styles.contentCard}>
+              {/* Header with Logo */}
+              <BrandHeader />
+
+              {/* Login Form */}
+              <View style={styles.formContainer}>
+                <Text style={styles.formTitle}>LOG IN</Text>
+
+                {/* Email Input */}
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Your e-mail address"
+                    placeholderTextColor={DesignAssetColors.text.white}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
-                  
-                  <FormField
-                    control={control}
-                    name="password"
-                    label="Password"
-                    error={errors.password?.message}
-                    inputProps={{
-                      secureTextEntry: true,
-                      autoCapitalize: "none",
-                      accessibilityLabel: "Password",
-                      placeholder: "Enter your password",
-                    }}
+                </View>
+
+                {/* Password Input */}
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Your Password"
+                    placeholderTextColor={DesignAssetColors.text.white}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
                   />
-                  
-                  {error ? (
-                    <PaperText style={{ 
-                      color: theme.colors.error, 
-                      textAlign: 'center', 
-                      marginBottom: 12, 
-                      fontSize: 15 
-                    }}>
-                      {error}
-                    </PaperText>
-                  ) : null}
-                  
-                  <PaperButton
-                    mode="contained"
-                    onPress={handleSubmit(onSubmit)}
-                    loading={isLoading}
-                    disabled={isLoading}
-                    style={{ 
-                      marginBottom: 16, 
-                      backgroundColor: theme.colors.primary, 
-                      borderRadius: theme.roundness * 2, 
-                      width: 260, 
-                      height: 48, 
-                      justifyContent: 'center', 
-                      elevation: 2 
-                    }}
-                    labelStyle={{ 
-                      color: '#fff', 
-                      fontWeight: 'bold', 
-                      fontSize: 18, 
-                      letterSpacing: 1 
-                    }}
+                  <TouchableOpacity
+                    style={styles.eyeIcon}
+                    onPress={() => setShowPassword((prev) => !prev)}
                   >
-                    {isLoading ? 'Logging in...' : 'Login'}
-                  </PaperButton>
-                  
-                  <PaperButton
-                    mode="text"
-                    onPress={() => navigation.navigate('ForgotPassword')}
-                    style={{ 
-                      marginBottom: 8, 
-                      borderRadius: theme.roundness * 2, 
-                      width: 260, 
-                      height: 40, 
-                      justifyContent: 'center' 
-                    }}
-                    labelStyle={{ 
-                      color: theme.colors.accent, 
-                      fontWeight: 'bold', 
-                      fontSize: 16 
-                    }}
-                  >
-                    Forgot Password?
-                  </PaperButton>
-                  
-                  <PaperButton
-                    mode="text"
-                    onPress={() => navigation.navigate('Register')}
-                    style={{ 
-                      borderRadius: theme.roundness * 2, 
-                      width: 260, 
-                      height: 40, 
-                      justifyContent: 'center' 
-                    }}
-                    labelStyle={{ 
-                      color: theme.colors.accent, 
-                      fontWeight: 'bold', 
-                      fontSize: 16 
-                    }}
-                  >
-                    Create Account
-                  </PaperButton>
-              </Animated.View>
-            </ScrollView>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
+                    <MaterialCommunityIcons
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={24}
+                      color={DesignAssetColors.text.white}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity 
+                  style={styles.loginButtonRight}
+                  onPress={handleLogin}
+                  disabled={state.isLoading}
+                >
+                  <Text style={styles.loginButtonText}>
+                    {state.isLoading ? 'LOADING...' : 'LOGIN'}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Forgot Password */}
+                <TouchableOpacity 
+                  style={styles.forgotPassword}
+                  onPress={() => navigation.navigate('ForgotPassword')}
+                >
+                  <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Register Link */}
+              <View style={styles.registerContainer}>
+                <Text style={styles.registerText}>No account yet? </Text>
+                <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+                  <Text style={styles.registerLink}>Register here</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </LinearGradient>
-    </PaperProvider>
+    </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  backgroundGradient: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.xl,
+  },
+  contentCard: {
+    backgroundColor: DesignAssetColors.background.white,
+    borderRadius: DesignAssetLayout.borderRadius.large,
+    padding: DesignAssetLayout.spacing.xl,
+    ...DesignAssetLayout.shadows.card,
+  },
+  formContainer: {
+    marginBottom: DesignAssetLayout.spacing.xl,
+  },
+  formTitle: {
+    fontSize: 20,
+    fontWeight: '700' as const,
+    color: DesignAssetColors.text.primary,
+    textAlign: 'center',
+    marginBottom: DesignAssetLayout.spacing.xl,
+  },
+  inputContainer: {
+    marginBottom: DesignAssetLayout.spacing.lg,
+    position: 'relative',
+  },
+  input: {
+    backgroundColor: DesignAssetColors.teal.primary,
+    borderRadius: DesignAssetLayout.borderRadius.medium,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.lg,
+    fontSize: 16,
+    color: DesignAssetColors.text.white,
+    fontWeight: '400' as const,
+  },
+  loginButtonRight: {
+    // marginTop: DesignAssetLayout.spacing.md,
+    backgroundColor: DesignAssetColors.buttons.primary.background,
+    borderRadius: DesignAssetLayout.borderRadius.large,
+    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignAssetLayout.spacing.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 80,
+    alignSelf: 'flex-end',
+    elevation: 2,
+    shadowColor: DesignAssetColors.buttons.primary.background,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  loginButtonText: {
+    color: DesignAssetColors.buttons.primary.text,
+    fontSize: 16,
+    fontWeight: '700' as const,
+    letterSpacing: 1,
+  },
+  eyeIcon: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    transform: [{ translateY: -12 }],
+    padding: 4,
+    zIndex: 1,
+  },
+  forgotPassword: {
+    alignItems: 'center',
+    marginTop: DesignAssetLayout.spacing.md,
+  },
+  forgotPasswordText: {
+    color: DesignAssetColors.teal.primary,
+    fontSize: 14,
+    fontWeight: '400' as const,
+    textDecorationLine: 'underline',
+  },
+  registerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  registerText: {
+    fontSize: 14,
+    color: DesignAssetColors.text.secondary,
+  },
+  registerLink: {
+    fontSize: 14,
+    color: DesignAssetColors.teal.primary,
+    fontWeight: '500' as const,
+    textDecorationLine: 'underline',
+  },
+});
 
 export default LoginScreen;

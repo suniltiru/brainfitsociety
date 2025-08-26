@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Favicon - simplified version for small sizes -->
+  <defs>
+    <linearGradient id="faviconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8F67E8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F6C46C;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="256" height="256" rx="45" ry="45" fill="url(#faviconGradient)"/>
+  
+  <!-- Simplified brain icon for favicon -->
+  <g transform="translate(128, 128)">
+    <!-- Simple brain shape -->
+    <path d="M-50,-25 C-56,-38 -44,-47 -31,-44 C-25,-50 -13,-47 -6,-41 C0,-44 13,-41 19,-34 C25,-38 38,-31 44,-22 C50,-13 47,0 41,9 C44,19 38,28 28,31 C19,34 6,31 -3,28 C-13,31 -25,28 -34,22 C-44,16 -50,3 -50,-13 Z" 
+          fill="white" 
+          opacity="0.95"/>
+    
+    <!-- Simple brain line -->
+    <path d="M-35,-13 Q-19,-19 -6,-13 Q6,-6 19,-13 Q31,-6 38,-3" 
+          stroke="rgba(143, 103, 232, 0.6)" 
+          stroke-width="2" 
+          fill="none"/>
+    <path d="M-31,6 Q-19,0 -6,6 Q6,13 19,6 Q31,13 38,19" 
+          stroke="rgba(143, 103, 232, 0.6)" 
+          stroke-width="2" 
+          fill="none"/>
+    
+    <!-- Central dot -->
+    <circle cx="0" cy="-3" r="8" fill="#8F67E8" opacity="0.8"/>
+    <circle cx="0" cy="-3" r="4" fill="white"/>
+  </g>
+</svg>

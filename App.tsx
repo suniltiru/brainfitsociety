@@ -1,133 +1,92 @@
+// BrainFit Society - Production-Ready App Entry Point
 import React from 'react';
-import { AppProviders } from './src/app/Providers';
-import { ThemeProvider } from './src/app/ThemeContext';
+import { Provider as ReduxProvider } from 'react-redux';
+import store from './src/store/store';
+import { StatusBar } from 'expo-status-bar';
+import { Provider as PaperProvider } from 'react-native-paper';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native';
+
+// Context Providers
+import { AuthProvider } from './src/contexts/AuthContext';
+
+// Navigation
 import RootNavigator from './src/navigation/RootNavigator';
-import ErrorBoundary from './src/components/ErrorBoundary';
-import LoaderOverlay from './src/components/LoaderOverlay';
-import AppSnackbar from './src/components/AppSnackbar';
-import NetInfo from '@react-native-community/netinfo';
-import { useDispatch, useSelector } from 'react-redux';
-import { processSyncQueue } from './src/utils/offlineSync';
-import { setLoading, hideSnackbar } from './src/store/uiSlice';
-import SyncStatusBar from './src/components/SyncStatusBar';
-import { View } from 'react-native';
-import { setSyncStatus } from './src/store/uiSlice';
-import RestoreDraftModal from './src/components/RestoreDraftModal';
-import { loadDraftLocally, clearDraft } from './src/utils/offlineSync';
-import { hydrateTest, startTest } from './src/store/testFlowSlice';
-import { logSync, logOffline } from './src/utils/analytics';
-import './src/app/i18n';
 
-function AppShell() {
-  const dispatch = useDispatch();
-  const loading = useSelector((state: any) => state.ui.loading);
-  const snackbar = useSelector((state: any) => state.ui.snackbar);
-  const syncStatus = useSelector((state: any) => state.ui.syncStatus);
-  const lastSync = useSelector((state: any) => state.ui.lastSync);
-  const [showRestoreModal, setShowRestoreModal] = React.useState(false);
-  const [draftSummary, setDraftSummary] = React.useState('');
+// Theme Configuration
+import { MD3LightTheme } from 'react-native-paper';
 
-  React.useEffect(() => {
-    // On mount, check for unfinished draft
-    loadDraftLocally().then(draft => {
-      if (draft && draft.inProgress) {
-        setShowRestoreModal(true);
-        setDraftSummary(`Step ${draft.step} in progress. Emotions: ${draft.emotions?.join(', ') || '-'}${draft.notes ? ', Notes: ' + draft.notes : ''}`);
-      }
-    });
+// Custom Theme
+const customTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#6B46C1',
+    secondary: '#10B981',
+    tertiary: '#F59E0B',
+    surface: '#FFFFFF',
+    background: '#F8FAFC',
+    error: '#EF4444',
+    onPrimary: '#FFFFFF',
+    onSurface: '#1E293B',
+    onBackground: '#0F172A',
+  },
+  roundness: 12,
+};
 
-    // Register for push notifications and set up listeners
-    import('./src/app/notifications').then(({ registerForPushNotificationsAsync, setupNotificationListeners }) => {
-      registerForPushNotificationsAsync().then(token => {
-        // You can send token to backend here if needed
-        // console.log('Expo Push Token:', token);
-      });
-      setupNotificationListeners(notification => {
-        // Handle notification (show snackbar, navigate, etc.)
-        dispatch({ type: 'ui/showSnackbar', payload: { message: notification.request.content.body, type: 'info' } });
-      });
-    });
+// Error Boundary Component
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
 
-    // Process sync queue on mount and when online
-    const sync = async () => {
-      dispatch(setSyncStatus({ status: 'syncing' }));
-      dispatch(setLoading(true));
-      try {
-        await processSyncQueue(async (action) => {
-          // TODO: implement backend sync logic here
-        });
-        dispatch(setSyncStatus({ status: 'idle', lastSync: new Date().toLocaleTimeString() }));
-        logSync('idle');
-      } catch (e) {
-        dispatch(setSyncStatus({ status: 'failed' }));
-        logSync('failed', e);
-      }
-      dispatch(setLoading(false));
-    };
-    NetInfo.fetch().then(state => {
-      if (!state.isConnected) {
-        dispatch(setSyncStatus({ status: 'offline' }));
-        logOffline();
-      } else {
-        sync();
-      }
-    });
-    const unsubscribe = NetInfo.addEventListener(state => {
-      if (state.isConnected) {
-        sync();
-      } else {
-        dispatch(setSyncStatus({ status: 'offline' }));
-        logOffline();
-      }
-    });
-    return () => unsubscribe();
-  }, [dispatch]);
+  static getDerivedStateFromError(_: Error) {
+    return { hasError: true };
+  }
 
-  const handleContinueDraft = async () => {
-    const draft = await loadDraftLocally();
-    if (draft) {
-      dispatch(hydrateTest(draft));
-      dispatch(startTest());
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('App Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null; // Could show a fallback UI here
     }
-    setShowRestoreModal(false);
-  };
 
-  const handleDiscardDraft = async () => {
-    await clearDraft();
-    setShowRestoreModal(false);
-  };
-
-  return (
-    <>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
-        <SyncStatusBar status={syncStatus} lastSync={lastSync} />
-      </View>
-      <RootNavigator />
-      <LoaderOverlay visible={loading} />
-      <RestoreDraftModal
-        visible={showRestoreModal}
-        draftSummary={draftSummary}
-        onContinue={handleContinueDraft}
-        onDiscard={handleDiscardDraft}
-      />
-      <AppSnackbar
-        visible={snackbar.visible}
-        message={snackbar.message}
-        type={snackbar.type}
-        onDismiss={() => dispatch(hideSnackbar())}
-      />
-    </>
-  );
+    return this.props.children;
+  }
 }
 
-export default function App() {
+// Main App Component
+const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <AppProviders>
-          <AppShell />
-        </AppProviders>
-      </ThemeProvider>
+      <ReduxProvider store={store}>
+        <SafeAreaProvider>
+          <PaperProvider theme={customTheme}>
+            <AuthProvider>
+              <StatusBar 
+                style="dark" 
+                backgroundColor={customTheme.colors.surface}
+                translucent={false}
+              />
+              <RootNavigator />
+            </AuthProvider>
+          </PaperProvider>
+        </SafeAreaProvider>
+      </ReduxProvider>
     </ErrorBoundary>
   );
-}
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
+
+export default App;

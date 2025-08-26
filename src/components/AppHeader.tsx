@@ -1,10 +1,16 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
-import { Appbar, Avatar, Text as PaperText, IconButton } from 'react-native-paper';
+import { View, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import { Appbar, Avatar, Text as PaperText, IconButton, Badge } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from '../app/ThemeContext';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store/store';
+import { 
+  useEnhancedTheme, 
+  useThemeColors, 
+  useThemeSpacing, 
+  useThemeTextStyles,
+  useThemeGradients 
+} from '../theme/ThemeHooks';
 
 interface AppHeaderProps {
   title: string;
@@ -13,6 +19,7 @@ interface AppHeaderProps {
   onBackPress?: () => void;
   onMenuPress?: () => void;
   onProfilePress?: () => void;
+  onNotificationPress?: () => void;
 }
 
 const AppHeader = ({ 
@@ -21,90 +28,69 @@ const AppHeader = ({
   showProfileInfo = true,
   onBackPress,
   onMenuPress,
-  onProfilePress 
+  onProfilePress,
+  onNotificationPress 
 }: AppHeaderProps) => {
-  const { theme } = useThemeMode();
+  const theme = useEnhancedTheme();
+  const colors = useThemeColors();
+  const spacing = useThemeSpacing();
+  const textStyles = useThemeTextStyles();
+  const gradients = useThemeGradients();
   const { width } = Dimensions.get('window');
   
   // Mock user data - replace with actual user selector
   const user = {
     firstName: 'Peter-Jan',
-    lastName: 'Doe',
-    avatar: null
+    lastName: 'Smith',
+    avatar: null,
+    status: 'Premium Member'
   };
 
   const styles = StyleSheet.create({
     container: {
-      backgroundColor: theme.colors.surface,
-      elevation: 4,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
+      backgroundColor: colors.surface,
+      elevation: 8,
+      shadowColor: colors.neutral.gray900,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      borderBottomLeftRadius: spacing.lg,
+      borderBottomRightRadius: spacing.lg,
     },
     gradientHeader: {
-      paddingHorizontal: 16,
-      paddingVertical: 12,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      paddingTop: spacing.sm,
+      borderBottomLeftRadius: spacing.lg,
+      borderBottomRightRadius: spacing.lg,
     },
     topRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: showProfileInfo ? 8 : 0,
+      paddingVertical: spacing.sm,
     },
     leftSection: {
       flexDirection: 'row',
       alignItems: 'center',
-      flex: 1,
     },
     rightSection: {
       flexDirection: 'row',
       alignItems: 'center',
+      gap: spacing.sm,
     },
-    title: {
-      fontSize: 20,
-      fontWeight: 'bold',
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.heading,
-      marginLeft: showBackButton ? 8 : 0,
+    welcomeContainer: {
+      alignItems: 'flex-end',
     },
-    profileSection: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+    welcomeUserText: {
+      ...textStyles.bodyPrimary,
+      fontWeight: '600',
+      color: theme.colors.textColors.inverse,
     },
-    welcomeSection: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    avatar: {
-      marginRight: 12,
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    },
-    welcomeText: {
-      fontSize: 16,
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.regular,
-      opacity: 0.9,
-    },
-    nameText: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.heading,
-    },
-    profileLabel: {
-      fontSize: 12,
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.regular,
-      opacity: 0.8,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
-    },
-    profileButton: {
-      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-      borderRadius: theme.roundness,
+    userAvatar: {
+      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+      borderWidth: 2,
+      borderColor: 'rgba(255, 255, 255, 0.3)',
     },
   });
 
@@ -115,69 +101,45 @@ const AppHeader = ({
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.accent]}
+        colors={[theme.colors.brand.primary, theme.colors.brand.secondary]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradientHeader}
       >
-        {/* Top Row - Title and Navigation */}
+        {/* Header Row */}
         <View style={styles.topRow}>
+          {/* Left Section - Menu Icon */}
           <View style={styles.leftSection}>
-            {showBackButton && (
-              <IconButton
-                icon="arrow-left"
-                iconColor="#FFFFFF"
-                size={24}
-                onPress={onBackPress}
-                accessibilityLabel="Go back"
-              />
-            )}
-            <PaperText style={styles.title}>{title}</PaperText>
-          </View>
-          
-          <View style={styles.rightSection}>
-            {onMenuPress && (
-              <IconButton
-                icon="menu"
-                iconColor="#FFFFFF"
-                size={24}
-                onPress={onMenuPress}
-                accessibilityLabel="Open menu"
-              />
-            )}
-          </View>
-        </View>
-
-        {/* Profile Section */}
-        {showProfileInfo && (
-          <View style={styles.profileSection}>
-            <View style={styles.welcomeSection}>
-              <Avatar.Text
-                size={40}
-                label={getInitials(user.firstName, user.lastName)}
-                style={styles.avatar}
-                labelStyle={{ fontSize: 16, fontWeight: 'bold' }}
-              />
-              <View>
-                <PaperText style={styles.welcomeText}>Welcome</PaperText>
-                <PaperText style={styles.nameText}>{user.firstName}</PaperText>
-              </View>
-            </View>
-            
             <IconButton
-              icon="account-circle"
-              iconColor="#FFFFFF"
+              icon="menu"
+              iconColor={theme.colors.textColors.inverse}
               size={24}
-              style={styles.profileButton}
-              onPress={onProfilePress}
-              accessibilityLabel="View profile"
+              onPress={onMenuPress}
+              accessibilityLabel="Open menu"
             />
           </View>
-        )}
-        
-        {showProfileInfo && (
-          <PaperText style={styles.profileLabel}>YOUR PROFILE</PaperText>
-        )}
+          
+          {/* Right Section - Welcome Username + User Icon */}
+          <View style={styles.rightSection}>
+            <View style={styles.welcomeContainer}>
+              <PaperText style={styles.welcomeUserText}>
+                Welcome {user.firstName}
+              </PaperText>
+            </View>
+            <TouchableOpacity onPress={onProfilePress}>
+              <Avatar.Text
+                size={36}
+                label={getInitials(user.firstName, user.lastName)}
+                style={styles.userAvatar}
+                labelStyle={{ 
+                  fontSize: 14, 
+                  fontWeight: 'bold', 
+                  color: theme.colors.brand.primary 
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
       </LinearGradient>
     </View>
   );

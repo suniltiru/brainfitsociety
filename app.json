@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "brainfitsociety",
+    "name": "BrainFit Society",
     "slug": "brainfitsociety",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,18 +10,23 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#8F67E8"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
-      "associatedDomains": ["applinks:brainfitsociety.com"]
+      "associatedDomains": ["applinks:brainfitsociety.com"],
+      "bundleIdentifier": "com.brainfitsociety.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#8F67E8"
       },
       "edgeToEdgeEnabled": true,
+      "package": "com.brainfitsociety.app",
       "intentFilters": [
         {
           "action": "VIEW",
@@ -34,7 +39,8 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
     }
   }
 }
