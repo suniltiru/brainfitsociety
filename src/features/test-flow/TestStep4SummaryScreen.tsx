@@ -1,3 +1,5 @@
+import AppHeader from '../../components/AppHeader';
+import { useSelector } from 'react-redux';
 // Enhanced Test Step 4 - Summary & Results Screen - Design-Compliant
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -17,6 +19,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
 import type { RootStackParamList } from '../../types';
+import TestFlowHeader from '../../components/TestFlowHeader';
 
 const { width } = Dimensions.get('window');
 
@@ -40,7 +43,9 @@ const TestStep4SummaryScreen: React.FC = () => {
   const [animatedValue] = useState(new Animated.Value(0));
   const [scoreAnimation] = useState(new Animated.Value(0));
   const [circleAnimation] = useState(new Animated.Value(0));
+  const user = useSelector((state: any) => state.user);
   
+
   // Mock results - would come from actual test data
   const [results] = useState<WellnessResult>({
     score: 78,
@@ -149,208 +154,199 @@ const TestStep4SummaryScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerContent}>
-            <Text style={styles.stepIndicator}>Assessment Complete!</Text>
-            <Text style={styles.headerTitle}>Your Wellness Report</Text>
-          </View>
+  <AppHeader />
+      <TestFlowHeader
+        step={4}
+        totalSteps={4}
+        title="Your Wellness Report"
+        subtitle="Assessment Complete!"
+        showBack={false}
+      />
+      {/* Progress Bar */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBar}>
+          <View style={[styles.progressFill, { width: '100%' }]} />
         </View>
-
-        {/* Progress Bar */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '100%' }]} />
+        <Text style={styles.progressText}>100% complete</Text>
+      </View>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        {/* Score Card */}
+        <Animated.View 
+          style={[
+            styles.scoreCard,
+            {
+              opacity: animatedValue,
+              transform: [{
+                translateY: animatedValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <View style={styles.scoreContainer}>
+            <View style={styles.scoreCircle}>
+              <Animated.Text style={[
+                styles.scoreText,
+                { color: getScoreColor(results.score) }
+              ]}>
+                {Math.round(results.score)}
+              </Animated.Text>
+              <Text style={styles.scoreOutOf}>/100</Text>
+            </View>
+            
+            <View style={styles.scoreDetails}>
+              <Text style={styles.scoreEmoji}>{scoreCategory.emoji}</Text>
+              <Text style={styles.categoryText}>{scoreCategory.label} Wellness</Text>
+              <Text style={styles.descriptionText}>{results.description}</Text>
+            </View>
           </View>
-          <Text style={styles.progressText}>100% complete</Text>
-        </View>
+        </Animated.View>
 
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-          {/* Score Card */}
-          <Animated.View 
-            style={[
-              styles.scoreCard,
-              {
-                opacity: animatedValue,
-                transform: [{
-                  translateY: animatedValue.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [30, 0],
-                  }),
-                }],
-              },
-            ]}
-          >
-            <View style={styles.scoreContainer}>
-              <View style={styles.scoreCircle}>
-                <Animated.Text style={[
-                  styles.scoreText,
-                  { color: getScoreColor(results.score) }
-                ]}>
-                  {Math.round(results.score)}
-                </Animated.Text>
-                <Text style={styles.scoreOutOf}>/100</Text>
-              </View>
-              
-              <View style={styles.scoreDetails}>
-                <Text style={styles.scoreEmoji}>{scoreCategory.emoji}</Text>
-                <Text style={styles.categoryText}>{scoreCategory.label} Wellness</Text>
-                <Text style={styles.descriptionText}>{results.description}</Text>
-              </View>
-            </View>
-          </Animated.View>
+        {/* Wellness Insights */}
+        <Animated.View 
+          style={[
+            styles.sectionCard,
+            {
+              opacity: animatedValue,
+              transform: [{
+                translateY: animatedValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <Text style={styles.sectionTitle}>📊 Wellness Breakdown</Text>
+          {renderInsightBar('Emotional Wellbeing', results.insights.emotionalWellbeing, '💚')}
+          {renderInsightBar('Physical Health', results.insights.physicalHealth, '💪')}
+          {renderInsightBar('Mindfulness', results.insights.mindfulness, '🧘‍♀️')}
+          {renderInsightBar('Social Connection', results.insights.socialConnection, '👥')}
+        </Animated.View>
 
-          {/* Wellness Insights */}
-          <Animated.View 
-            style={[
-              styles.sectionCard,
-              {
-                opacity: animatedValue,
-                transform: [{
-                  translateY: animatedValue.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [30, 0],
-                  }),
-                }],
-              },
-            ]}
-          >
-            <Text style={styles.sectionTitle}>📊 Wellness Breakdown</Text>
-            {renderInsightBar('Emotional Wellbeing', results.insights.emotionalWellbeing, '💚')}
-            {renderInsightBar('Physical Health', results.insights.physicalHealth, '💪')}
-            {renderInsightBar('Mindfulness', results.insights.mindfulness, '🧘‍♀️')}
-            {renderInsightBar('Social Connection', results.insights.socialConnection, '👥')}
-          </Animated.View>
-
-          {/* Strengths */}
-          <Animated.View 
-            style={[
-              styles.sectionCard,
-              {
-                opacity: animatedValue,
-                transform: [{
-                  translateY: animatedValue.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [30, 0],
-                  }),
-                }],
-              },
-            ]}
-          >
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionIcon}>🌟</Text>
-              <Text style={styles.sectionTitle}>Your Strengths</Text>
-            </View>
-            <Text style={styles.sectionSubtitle}>Keep up these positive habits!</Text>
-            
-            <View style={styles.itemsGrid}>
-              {results.strengths.map((strength, index) => (
-                <View key={index} style={[styles.itemCard, styles.strengthCard]}>
-                  <Text style={styles.itemText}>{strength}</Text>
-                  <View style={styles.strengthIndicator}>
-                    <Text style={styles.strengthIcon}>✓</Text>
-                  </View>
+        {/* Strengths */}
+        <Animated.View 
+          style={[
+            styles.sectionCard,
+            {
+              opacity: animatedValue,
+              transform: [{
+                translateY: animatedValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionIcon}>🌟</Text>
+            <Text style={styles.sectionTitle}>Your Strengths</Text>
+          </View>
+          <Text style={styles.sectionSubtitle}>Keep up these positive habits!</Text>
+          
+          <View style={styles.itemsGrid}>
+            {results.strengths.map((strength, index) => (
+              <View key={index} style={[styles.itemCard, styles.strengthCard]}>
+                <Text style={styles.itemText}>{strength}</Text>
+                <View style={styles.strengthIndicator}>
+                  <Text style={styles.strengthIcon}>✓</Text>
                 </View>
-              ))}
-            </View>
-          </Animated.View>
-
-          {/* Improvement Areas */}
-          <Animated.View 
-            style={[
-              styles.sectionCard,
-              {
-                opacity: animatedValue,
-                transform: [{
-                  translateY: animatedValue.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [30, 0],
-                  }),
-                }],
-              },
-            ]}
-          >
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionIcon}>🎯</Text>
-              <Text style={styles.sectionTitle}>Areas to Focus On</Text>
-            </View>
-            <Text style={styles.sectionSubtitle}>Small improvements can make a big difference</Text>
-            
-            <View style={styles.itemsGrid}>
-              {results.improvementAreas.map((area, index) => (
-                <View key={index} style={[styles.itemCard, styles.improvementCard]}>
-                  <Text style={styles.itemText}>{area}</Text>
-                  <View style={styles.improvementIndicator}>
-                    <Text style={styles.improvementIcon}>→</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </Animated.View>
-
-          {/* Recommendations */}
-          <Animated.View 
-            style={[
-              styles.sectionCard,
-              {
-                opacity: animatedValue,
-                transform: [{
-                  translateY: animatedValue.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [30, 0],
-                  }),
-                }],
-              },
-            ]}
-          >
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionIcon}>💡</Text>
-              <Text style={styles.sectionTitle}>Personalized Recommendations</Text>
-            </View>
-            <Text style={styles.sectionSubtitle}>Actionable steps for your wellness journey</Text>
-            
-            {results.recommendations.map((recommendation, index) => (
-              <View key={index} style={styles.recommendationItem}>
-                <View style={styles.recommendationBullet}>
-                  <Text style={styles.recommendationNumber}>{index + 1}</Text>
-                </View>
-                <Text style={styles.recommendationText}>{recommendation}</Text>
               </View>
             ))}
-          </Animated.View>
-
-          <View style={styles.spacer} />
-        </ScrollView>
-
-        {/* Footer */}
-        <View style={styles.footer}>
-          <View style={styles.footerButtons}>
-            <TouchableOpacity
-              style={styles.retakeButton}
-              onPress={handleRetakeTest}
-            >
-              <Text style={styles.retakeButtonText}>Retake Assessment</Text>
-            </TouchableOpacity>
-            
-            <Button
-              mode="contained"
-              onPress={handleFinish}
-              style={styles.finishButton}
-              contentStyle={styles.buttonContent}
-              buttonColor={Colors.primary.main}
-              textColor={Colors.neutral.white}
-            >
-              Complete & Continue
-            </Button>
           </View>
+        </Animated.View>
+
+        {/* Improvement Areas */}
+        <Animated.View 
+          style={[
+            styles.sectionCard,
+            {
+              opacity: animatedValue,
+              transform: [{
+                translateY: animatedValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionIcon}>🎯</Text>
+            <Text style={styles.sectionTitle}>Areas to Focus On</Text>
+          </View>
+          <Text style={styles.sectionSubtitle}>Small improvements can make a big difference</Text>
+          
+          <View style={styles.itemsGrid}>
+            {results.improvementAreas.map((area, index) => (
+              <View key={index} style={[styles.itemCard, styles.improvementCard]}>
+                <Text style={styles.itemText}>{area}</Text>
+                <View style={styles.improvementIndicator}>
+                  <Text style={styles.improvementIcon}>→</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        {/* Recommendations */}
+        <Animated.View 
+          style={[
+            styles.sectionCard,
+            {
+              opacity: animatedValue,
+              transform: [{
+                translateY: animatedValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionIcon}>💡</Text>
+            <Text style={styles.sectionTitle}>Personalized Recommendations</Text>
+          </View>
+          <Text style={styles.sectionSubtitle}>Actionable steps for your wellness journey</Text>
+          
+          {results.recommendations.map((recommendation, index) => (
+            <View key={index} style={styles.recommendationItem}>
+              <View style={styles.recommendationBullet}>
+                <Text style={styles.recommendationNumber}>{index + 1}</Text>
+              </View>
+              <Text style={styles.recommendationText}>{recommendation}</Text>
+            </View>
+          ))}
+        </Animated.View>
+
+        <View style={styles.spacer} />
+      </ScrollView>
+      {/* Footer */}
+      <View style={styles.footer}>
+        <View style={styles.footerButtons}>
+          <TouchableOpacity
+            style={styles.retakeButton}
+            onPress={handleRetakeTest}
+          >
+            <Text style={styles.retakeButtonText}>Retake Assessment</Text>
+          </TouchableOpacity>
+          
+          <Button
+            mode="contained"
+            onPress={handleFinish}
+            style={styles.finishButton}
+            contentStyle={styles.buttonContent}
+            buttonColor={Colors.primary.main}
+            textColor={Colors.neutral.white}
+          >
+            Complete & Continue
+          </Button>
         </View>
-      </LinearGradient>
+      </View>
     </SafeAreaView>
   );
 };

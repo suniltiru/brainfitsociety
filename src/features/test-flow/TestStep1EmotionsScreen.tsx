@@ -1,5 +1,7 @@
 // Enhanced Test Step 1 - Emotions Selection Screen
 import React, { useState, useCallback } from 'react';
+import AppHeader from '../../components/AppHeader';
+import { useSelector } from 'react-redux';
 import {
   View,
   StyleSheet,
@@ -15,6 +17,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import TestFlowHeader from '../../components/TestFlowHeader';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -43,6 +46,7 @@ const emotions = [
 ];
 
 const TestStep1EmotionsScreen: React.FC = () => {
+  const user = useSelector((state: any) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [selectedEmotions, setSelectedEmotions] = useState<Emotion[]>([]);
 
@@ -110,33 +114,25 @@ const TestStep1EmotionsScreen: React.FC = () => {
     );
   };
 
+
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-            <Text style={styles.backButtonText}>←</Text>
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.stepText}>Step 1 of 4</Text>
-            <Text style={styles.headerTitle}>How are you feeling?</Text>
-            <Text style={styles.headerSubtitle}>
-              Select up to 5 emotions that describe how you feel today
-            </Text>
-          </View>
+  <AppHeader />
+      <TestFlowHeader
+        step={1}
+        totalSteps={4}
+        title="How are you feeling?"
+        subtitle="Select up to 5 emotions that describe how you feel today"
+        onBack={handleBack}
+        showBack={true}
+      />
+      {/* Progress Bar */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBackground}>
+          <View style={[styles.progressFill, { width: '25%' }]} />
         </View>
-
-        {/* Progress Bar */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBackground}>
-            <View style={[styles.progressFill, { width: '25%' }]} />
-          </View>
-          <Text style={styles.progressText}>25% Complete</Text>
-        </View>
-      </LinearGradient>
+        <Text style={styles.progressText}>25% Complete</Text>
+      </View>
 
       <ScrollView
         style={styles.scrollView}

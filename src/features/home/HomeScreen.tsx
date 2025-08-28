@@ -22,6 +22,7 @@ import {
   DesignAssetComponents 
 } from '../../theme/DesignAssetSystem';
 import type { RootStackParamList } from '../../types';
+import AppHeader from '../../components/AppHeader';
 
 const HomeScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -31,49 +32,8 @@ const HomeScreen = () => {
   // Use real user data from auth state
   const user = state.user || { firstName: 'User', avatar: '👤' };
 
-  const menuItems = [
-    { id: 'profile', title: 'My profile', onPress: () => navigation.navigate('Profile') },
-    { id: 'tests', title: 'My tests', onPress: () => navigation.navigate('MyTests') },
-    { id: 'thermometer', title: 'My mental thermometer', onPress: () => console.log('Thermometer') },
-    { id: 'subscriptions', title: 'Invoices & subscriptions', onPress: () => navigation.navigate('MyAccount') },
-    { id: 'settings', title: 'Settings', onPress: () => navigation.navigate('Settings') },
-    { id: 'logout', title: 'Log out', onPress: async () => {
-        await logout();
-        navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
-      }
-    },
-  ];
 
-  const SideMenu = () => (
-    <Modal
-      visible={showMenu}
-      transparent
-      animationType="slide"
-      onRequestClose={() => setShowMenu(false)}
-    >
-      <TouchableOpacity 
-        style={styles.menuOverlay}
-        onPress={() => setShowMenu(false)}
-      >
-        <View style={styles.menuContainer}>
-          <View style={styles.menuContent}>
-            {menuItems.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.menuItem}
-                onPress={() => {
-                  setShowMenu(false);
-                  item.onPress();
-                }}
-              >
-                <Text style={styles.menuItemText}>{item.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      </TouchableOpacity>
-    </Modal>
-  );
+  // SideMenu removed; menu logic now handled by AppHeader
 
   return (
     <SafeAreaView style={styles.container}>
@@ -84,24 +44,7 @@ const HomeScreen = () => {
         end={{ x: 0, y: 1 }}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.menuButton}
-            onPress={() => setShowMenu(true)}
-          >
-            <Text style={styles.menuIcon}>☰</Text>
-          </TouchableOpacity>
-          
-          <View style={styles.headerContent}>
-            <Text style={styles.welcomeText}>Welcome {user.firstName}</Text>
-          </View>
-          
-          <TouchableOpacity style={styles.profileButton}>
-            <View style={styles.profileIcon}>
-              <Text style={styles.profileIconText}>👤</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+  <AppHeader />
 
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {/* Welcome Card (design-13) */}
@@ -160,7 +103,7 @@ const HomeScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <SideMenu />
+  {/* SideMenu removed; handled by AppHeader */}
       </LinearGradient>
     </SafeAreaView>
   );
@@ -172,50 +115,6 @@ const styles = StyleSheet.create({
   },
   backgroundGradient: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingTop: DesignAssetLayout.spacing.md,
-    height: 80,
-  },
-  menuButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  menuIcon: {
-    fontSize: 24,
-    color: DesignAssetColors.text.white,
-  },
-  headerContent: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  welcomeText: {
-    ...DesignAssetTypography.styles.bodyLarge,
-    color: DesignAssetColors.text.white,
-    fontWeight: '500',
-  },
-  profileButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: DesignAssetColors.background.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileIconText: {
-    fontSize: 16,
   },
   content: {
     flex: 1,
@@ -337,6 +236,22 @@ const styles = StyleSheet.create({
   menuItemText: {
     ...DesignAssetTypography.styles.bodyMedium,
     color: DesignAssetColors.text.primary,
+  },
+  rightHeaderGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  thermometerButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  thermometerIcon: {
+    fontSize: 24,
+    color: DesignAssetColors.text.white,
   },
 });
 

@@ -1,5 +1,7 @@
 // Enhanced Test Step 3 - Behaviors Screen - Design-Compliant
 import React, { useState, useCallback } from 'react';
+import AppHeader from '../../components/AppHeader';
+import { useSelector } from 'react-redux';
 import {
   View,
   StyleSheet,
@@ -15,6 +17,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import TestFlowHeader from '../../components/TestFlowHeader';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -45,8 +48,10 @@ const behaviors: Omit<Behavior, 'frequency'>[] = [
 const frequencyLabels = ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'];
 
 const TestStep3BehaviorsScreen: React.FC = () => {
+  const user = useSelector((state: any) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [selectedBehaviors, setSelectedBehaviors] = useState<Behavior[]>([]);
+
 
   const handleBehaviorSelect = useCallback((behavior: typeof behaviors[0]) => {
     setSelectedBehaviors(prev => {
@@ -85,7 +90,6 @@ const TestStep3BehaviorsScreen: React.FC = () => {
 
   const renderBehaviorCard = (behavior: typeof behaviors[0], isPositive: boolean) => {
     const isSelected = isBehaviorSelected(behavior.id);
-    
     return (
       <TouchableOpacity
         key={behavior.id}
@@ -106,10 +110,7 @@ const TestStep3BehaviorsScreen: React.FC = () => {
           {behavior.name}
         </Text>
         {isSelected && (
-          <View style={[
-            styles.checkmark,
-            isPositive ? styles.checkmarkPositive : styles.checkmarkNegative,
-          ]}>
+          <View style={[styles.checkmark, isPositive ? styles.checkmarkPositive : styles.checkmarkNegative]}>
             <Text style={styles.checkmarkText}>✓</Text>
           </View>
         )}
@@ -117,132 +118,115 @@ const TestStep3BehaviorsScreen: React.FC = () => {
     );
   };
 
-  const renderFrequencySelector = (behavior: Behavior) => (
-    <View key={behavior.id} style={styles.frequencyItem}>
-      <View style={styles.frequencyHeader}>
-        <Text style={styles.frequencyIcon}>{behavior.icon}</Text>
-        <Text style={styles.frequencyLabel}>{behavior.name}</Text>
+  const renderFrequencySelector = (behavior: Behavior) => {
+    return (
+      <View key={behavior.id} style={styles.frequencyItem}>
+        <View style={styles.frequencyHeader}>
+          <Text style={styles.frequencyIcon}>{behavior.icon}</Text>
+          <Text style={styles.frequencyLabel}>{behavior.name}</Text>
+        </View>
+        <View style={styles.frequencySelector}>
+          {frequencyLabels.map((label, index) => {
+            const isSelected = behavior.frequency === index + 1;
+            return (
+              <TouchableOpacity
+                key={label}
+                style={[
+                  styles.frequencyButton,
+                  isSelected && styles.frequencyButtonSelected,
+                ]}
+                onPress={() => handleFrequencyChange(behavior.id, isSelected ? 0 : index + 1)}
+              >
+                <Text
+                  style={[
+                    styles.frequencyButtonText,
+                    isSelected && styles.frequencyButtonTextSelected,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <Text style={styles.frequencyDescription}>
+          {behavior.frequency > 0 ? `You selected "${frequencyLabels[behavior.frequency - 1]}"` : 'Select frequency'}
+        </Text>
       </View>
-      
-      <View style={styles.frequencySelector}>
-        {[1, 2, 3, 4, 5].map(frequency => (
-          <TouchableOpacity
-            key={frequency}
-            style={[
-              styles.frequencyButton,
-              behavior.frequency === frequency && styles.frequencyButtonSelected,
-            ]}
-            onPress={() => handleFrequencyChange(behavior.id, frequency)}
-          >
-            <Text
-              style={[
-                styles.frequencyButtonText,
-                behavior.frequency === frequency && styles.frequencyButtonTextSelected,
-              ]}
-            >
-              {frequency}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      
-      <Text style={styles.frequencyDescription}>
-        {frequencyLabels[behavior.frequency - 1]}
-      </Text>
-    </View>
-  );
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-            <Text style={styles.backButtonText}>←</Text>
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.stepIndicator}>Step 3 of 4</Text>
-            <Text style={styles.headerTitle}>Your Behaviors</Text>
-            <Text style={styles.headerSubtitle}>
-              Select behaviors and rate their frequency
+  <AppHeader />
+      <TestFlowHeader
+        step={3}
+        totalSteps={4}
+        title="Your Behaviors"
+        subtitle="Select behaviors and rate their frequency"
+        onBack={handleBack}
+        showBack={true}
+      />
+      {/* Progress Bar */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBar}>
+          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+        </View>
+        <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
+      </View>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        {/* Positive Behaviors Section */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionIcon}>🌟</Text>
+            <Text style={styles.sectionTitle}>Healthy Habits</Text>
+          </View>
+          <Text style={styles.sectionSubtitle}>Select healthy habits you practice</Text>
+          <View style={styles.behaviorsGrid}>
+            {positiveBehaviors.map(behavior => renderBehaviorCard(behavior, true))}
+          </View>
+        </View>
+        {/* Negative Behaviors Section */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionIcon}>⚠️</Text>
+            <Text style={styles.sectionTitle}>Areas to Improve</Text>
+          </View>
+          <Text style={styles.sectionSubtitle}>Select challenges you want to work on</Text>
+          <View style={styles.behaviorsGrid}>
+            {negativeBehaviors.map(behavior => renderBehaviorCard(behavior, false))}
+          </View>
+        </View>
+        {/* Frequency Rating Section */}
+        {selectedBehaviors.length > 0 && (
+          <View style={styles.frequencyCard}>
+            <Text style={styles.frequencyTitle}>
+              How often do you engage in these behaviors?
             </Text>
+            {selectedBehaviors.map(behavior => renderFrequencySelector(behavior))}
           </View>
+        )}
+        <View style={styles.spacer} />
+      </ScrollView>
+      {/* Footer */}
+      <View style={styles.footer}>
+        <View style={styles.selectionIndicator}>
+          <Text style={styles.selectionText}>
+            {selectedBehaviors.length} behavior{selectedBehaviors.length !== 1 ? 's' : ''} selected
+          </Text>
         </View>
-
-        {/* Progress Bar */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-          </View>
-          <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
-        </View>
-
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-          {/* Positive Behaviors Section */}
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionIcon}>✨</Text>
-              <Text style={styles.sectionTitle}>Positive Behaviors</Text>
-            </View>
-            <Text style={styles.sectionSubtitle}>Select healthy habits you practice</Text>
-            
-            <View style={styles.behaviorsGrid}>
-              {positiveBehaviors.map(behavior => renderBehaviorCard(behavior, true))}
-            </View>
-          </View>
-
-          {/* Negative Behaviors Section */}
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionIcon}>⚠️</Text>
-              <Text style={styles.sectionTitle}>Areas to Improve</Text>
-            </View>
-            <Text style={styles.sectionSubtitle}>Select challenges you want to work on</Text>
-            
-            <View style={styles.behaviorsGrid}>
-              {negativeBehaviors.map(behavior => renderBehaviorCard(behavior, false))}
-            </View>
-          </View>
-
-          {/* Frequency Rating Section */}
-          {selectedBehaviors.length > 0 && (
-            <View style={styles.frequencyCard}>
-              <Text style={styles.frequencyTitle}>
-                How often do you engage in these behaviors?
-              </Text>
-              {selectedBehaviors.map(renderFrequencySelector)}
-            </View>
-          )}
-
-          <View style={styles.spacer} />
-        </ScrollView>
-
-        {/* Footer */}
-        <View style={styles.footer}>
-          <View style={styles.selectionIndicator}>
-            <Text style={styles.selectionText}>
-              {selectedBehaviors.length} behavior{selectedBehaviors.length !== 1 ? 's' : ''} selected
-            </Text>
-          </View>
-          
-          <Button
-            mode="contained"
-            onPress={handleNext}
-            disabled={!canProceed}
-            style={[styles.nextButton, !canProceed && styles.nextButtonDisabled]}
-            contentStyle={styles.buttonContent}
-            buttonColor={canProceed ? Colors.primary.main : Colors.neutral[300]}
-            textColor={Colors.neutral.white}
-          >
-            Complete Assessment
-          </Button>
-        </View>
-      </LinearGradient>
+        <Button
+          mode="contained"
+          onPress={handleNext}
+          disabled={!canProceed}
+          style={[styles.nextButton, !canProceed && styles.nextButtonDisabled]}
+          contentStyle={styles.buttonContent}
+          buttonColor={canProceed ? Colors.primary.main : Colors.neutral[300]}
+          textColor={Colors.neutral.white}
+        >
+          Complete Assessment
+        </Button>
+      </View>
     </SafeAreaView>
   );
 };

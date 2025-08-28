@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AppHeader from '../../components/AppHeader';
 import { View, StyleSheet, Dimensions } from 'react-native';
 import { Button, Card, Text as PaperText, Chip } from 'react-native-paper';
 import { useSelector, useDispatch } from 'react-redux';
@@ -10,6 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 
 const TestFinishedScreen = ({ navigation }: any) => {
+  const user = useSelector((state: any) => state.user);
   const dispatch = useDispatch();
   const { emotions, questions, behaviors, notes } = useSelector((state: RootState) => state.testFlow);
   const { theme } = useThemeMode();
@@ -225,8 +227,10 @@ const TestFinishedScreen = ({ navigation }: any) => {
   const answeredQuestions = questions.filter(q => q.answer.trim());
   const selectedBehaviors = behaviors.filter(b => b.selected);
 
+
   return (
     <View style={styles.container}>
+  <AppHeader />
       <View style={styles.scrollContent}>
         {/* Congratulations Header */}
         <Card style={styles.congratsCard}>
@@ -325,7 +329,7 @@ const TestFinishedScreen = ({ navigation }: any) => {
             icon={saved ? "check-circle" : saving ? "loading" : "cloud-upload"} 
             style={styles.statusChip}
           >
-            {saved ? "Saved Successfully" : saving ? "Saving..." : "Saving..."}
+            {saved ? "Saved Successfully" : saving ? "Saving..." : "Not Saved"}
           </Chip>
         </Card>
       </View>

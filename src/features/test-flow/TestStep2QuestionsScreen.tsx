@@ -1,5 +1,7 @@
 // Enhanced Test Step 2 - Questions Screen - Design-Compliant
 import React, { useState, useCallback } from 'react';
+import AppHeader from '../../components/AppHeader';
+import { useSelector } from 'react-redux';
 import {
   View,
   StyleSheet,
@@ -15,6 +17,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import TestFlowHeader from '../../components/TestFlowHeader';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -69,6 +72,7 @@ const questions: Question[] = [
 ];
 
 const TestStep2QuestionsScreen: React.FC = () => {
+  const user = useSelector((state: any) => state.user);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | number>>({});
@@ -175,62 +179,49 @@ const TestStep2QuestionsScreen: React.FC = () => {
 
   const hasAnswer = currentQuestion.id in answers;
 
+
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-            <Text style={styles.backButtonText}>←</Text>
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.stepIndicator}>
-              Step 2 of 4 • Question {currentQuestionIndex + 1} of {questions.length}
-            </Text>
-            <Text style={styles.headerTitle}>Quick Assessment</Text>
-          </View>
+  <AppHeader />
+      <TestFlowHeader
+        step={2}
+        totalSteps={4}
+        title={`Quick Assessment`}
+        subtitle={`Question ${currentQuestionIndex + 1} of ${questions.length}`}
+        onBack={handleBack}
+        showBack={true}
+      />
+      {/* Progress Bar */}
+      <View style={styles.progressContainer}>
+        <View style={styles.progressBar}>
+          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
         </View>
-
-        {/* Progress Bar */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-          </View>
-          <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
+        <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
+      </View>
+      {/* Question Card */}
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <View style={styles.questionCard}>
+          <Text style={styles.questionText}>{currentQuestion.text}</Text>
+          {currentQuestion.type === 'scale' 
+            ? renderScaleQuestion() 
+            : renderMultipleChoiceQuestion()
+          }
         </View>
-
-        {/* Question Card */}
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-          <View style={styles.questionCard}>
-            <Text style={styles.questionText}>{currentQuestion.text}</Text>
-            
-            {currentQuestion.type === 'scale' 
-              ? renderScaleQuestion() 
-              : renderMultipleChoiceQuestion()
-            }
-          </View>
-        </ScrollView>
-
-        {/* Navigation */}
-        <View style={styles.footer}>
-          <Button
-            mode="contained"
-            onPress={handleNext}
-            disabled={!hasAnswer}
-            style={[styles.nextButton, !hasAnswer && styles.nextButtonDisabled]}
-            contentStyle={styles.buttonContent}
-            buttonColor={hasAnswer ? Colors.primary.main : Colors.neutral[300]}
-            textColor={Colors.neutral.white}
-          >
-            {isLastQuestion ? 'Continue to Behaviors' : 'Next Question'}
-          </Button>
-        </View>
-      </LinearGradient>
+      </ScrollView>
+      {/* Navigation */}
+      <View style={styles.footer}>
+        <Button
+          mode="contained"
+          onPress={handleNext}
+          disabled={!hasAnswer}
+          style={[styles.nextButton, !hasAnswer && styles.nextButtonDisabled]}
+          contentStyle={styles.buttonContent}
+          buttonColor={hasAnswer ? Colors.primary.main : Colors.neutral[300]}
+          textColor={Colors.neutral.white}
+        >
+          {isLastQuestion ? 'Continue to Behaviors' : 'Next Question'}
+        </Button>
+      </View>
     </SafeAreaView>
   );
 };
