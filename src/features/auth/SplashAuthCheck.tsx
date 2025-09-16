@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignAssetColors, DesignAssetTypography, DesignAssetLayout } from '../../theme/DesignAssetSystem';
+import { DesignSystem } from '../../theme/DesignSystem';
 import {
   Provider as PaperProvider,
   Text as PaperText,
@@ -48,7 +48,7 @@ const SplashAuthCheck = () => {
 
   return (
     <LinearGradient
-      colors={[DesignAssetColors.background.primary, DesignAssetColors.background.secondary]}
+      colors={DesignSystem.colors.gradients.primary}
       style={{ flex: 1 }}
     >
         <SafeAreaView style={{ flex: 1 }}>
@@ -56,50 +56,44 @@ const SplashAuthCheck = () => {
             flex: 1, 
             justifyContent: 'center', 
             alignItems: 'center',
-            paddingHorizontal: 24,
+            paddingHorizontal: DesignSystem.spacing.lg,
           }}>
             {/* App Logo/Icon */}
             <View style={{
               width: 120,
               height: 120,
               borderRadius: 60,
-              backgroundColor: DesignAssetColors.teal.primary,
+              backgroundColor: DesignSystem.colors.primary.main,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: 32,
-              elevation: 8,
-              shadowColor: DesignAssetColors.teal.secondary,
-              shadowOpacity: 0.3,
-              shadowRadius: 16,
-              shadowOffset: { width: 0, height: 8 }
+              marginBottom: DesignSystem.spacing.xl,
+              ...DesignSystem.shadows.lg,
+              shadowColor: DesignSystem.colors.secondary.main,
             }}>
               <PaperText style={{
-                color: DesignAssetColors.text.white,
+                color: DesignSystem.colors.neutral.white,
                 fontSize: 48,
                 fontWeight: 'bold',
-                // fontFamily: DesignAssetTypography.fonts.primary,
+                fontFamily: DesignSystem.typography.h1.fontFamily,
               }}>
                 BF
               </PaperText>
             </View>
             
             <PaperText style={{
-              fontSize: 36,
-              fontWeight: 'bold',
-              color: DesignAssetColors.teal.primary,
+              ...DesignSystem.typography.h1,
+              color: DesignSystem.colors.primary.main,
               textAlign: 'center',
-              marginBottom: 8,
-              // fontFamily: DesignAssetTypography.fonts.primary,
+              marginBottom: DesignSystem.spacing.xs,
             }}>
               BrainFit Society
             </PaperText>
             
             <PaperText style={{
-              fontSize: 16,
-              color: DesignAssetColors.teal.secondary,
+              ...DesignSystem.typography.body1,
+              color: DesignSystem.colors.secondary.main,
               textAlign: 'center',
-              marginBottom: 48,
-              // fontFamily: DesignAssetTypography.fonts.medium,
+              marginBottom: DesignSystem.spacing.xl,
             }}>
               Train Your Mind, Transform Your Life
             </PaperText>
@@ -108,14 +102,13 @@ const SplashAuthCheck = () => {
             <View style={{ alignItems: 'center' }}>
               <PaperActivityIndicator 
                 size="large" 
-                color={DesignAssetColors.teal.primary}
-                style={{ marginBottom: 16 }}
+                color={DesignSystem.colors.primary.main}
+                style={{ marginBottom: DesignSystem.spacing.md }}
               />
               <PaperText style={{
-                fontSize: 14,
-                color: DesignAssetColors.text.primary,
+                ...DesignSystem.typography.caption,
+                color: DesignSystem.colors.neutral[700],
                 textAlign: 'center',
-                // fontFamily: DesignAssetTypography.fonts.primary,
               }}>
                 Loading your experience...
               </PaperText>
@@ -123,7 +116,6 @@ const SplashAuthCheck = () => {
           </View>
         </SafeAreaView>
       </LinearGradient>
-    // End of LinearGradient
   );
 };
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import {
   View,
   KeyboardAvoidingView,
@@ -24,7 +24,7 @@ import LottieView from 'lottie-react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import FormField from '../../components/FormField';
+import FormField from '../../components/forms/FormField';
 
 type RootStackParamList = {
   Login: undefined;
@@ -147,7 +147,7 @@ const ActivationScreen = () => {
       <Dialog visible={showSuccess} dismissable={false}>
         <Dialog.Content style={{ alignItems: 'center' }}>
           <LottieView
-            source={require('../../../assets/success-lottie.json')}
+            source={require('../../../assets/animations/success-lottie.json')}
             autoPlay
             loop={false}
             style={{ width: 100, height: 100, marginBottom: 16 }}
@@ -201,7 +201,7 @@ const ActivationScreen = () => {
                 padding: 32,
               }}>
                 <LottieView
-                  source={require('../../../assets/success-lottie.json')}
+                  source={require('../../../assets/animations/success-lottie.json')}
                   autoPlay
                   loop
                   style={{ width: 120, height: 120, marginBottom: 24 }}

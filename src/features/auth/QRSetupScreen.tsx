@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import {
   View,
   KeyboardAvoidingView,

@@ -2,9 +2,9 @@
 import React from 'react';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text, View } from 'react-native';
 
 import { useAuth } from '../contexts/AuthContext';
+import { EnhancedLoadingScreen } from '../components/feedback/LoadingComponents';
 import type { RootStackParamList } from '../types';
 
 // Screens
@@ -48,19 +48,17 @@ const navigationTheme = {
   },
 };
 
-// Loading Component
-const LoadingScreen: React.FC = () => (
-  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
-    <Text style={{ fontSize: 18, color: '#6B46C1' }}>Loading BrainFit Society...</Text>
-  </View>
-);
-
 const RootNavigator: React.FC = () => {
   const { state: authState } = useAuth();
 
-  // Show loading screen during auth state determination
+  // Show enhanced loading screen during auth state determination
   if (authState.isLoading) {
-    return <LoadingScreen />;
+    return (
+      <EnhancedLoadingScreen
+        message="Welcome to BrainFit Society"
+        subtitle="Preparing your wellness journey..."
+      />
+    );
   }
 
   return (

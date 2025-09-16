@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
 import { API_URL } from '../../utils/api';
@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSyncStatus, showSnackbar } from '../../store/uiSlice';
 import { processSyncQueue } from '../../utils/offlineSync';
 import { useTranslation } from 'react-i18next';
-import MainLayout from '../../components/MainLayout';
+import MainLayout from '../../components/layout/MainLayout';
 
 const SettingsScreen = () => {
   const { t, i18n } = useTranslation();

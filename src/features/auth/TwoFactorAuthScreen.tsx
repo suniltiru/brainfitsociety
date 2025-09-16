@@ -18,7 +18,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');

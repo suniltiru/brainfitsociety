@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS, UI_CONSTANTS } from '../constants';
-import { DashboardService } from '../services/api';
+import { DashboardService } from '../services';
 import type { ApiResponse } from '../types';
 
 // Theme Hook
@@ -153,10 +153,11 @@ export const useDashboardData = () => {
     setError(null);
 
     try {
+      const dashboardService = DashboardService.getInstance();
       const [metricsResponse, activitiesResponse, progressResponse] = await Promise.all([
-        DashboardService.getMetrics(),
-        DashboardService.getActivities(),
-        DashboardService.getProgress(),
+        dashboardService.getMetrics(),
+        dashboardService.getActivities(),
+        dashboardService.getProgress(),
       ]);
 
       if (metricsResponse.success) {
@@ -164,11 +165,13 @@ export const useDashboardData = () => {
       }
 
       if (activitiesResponse.success) {
-        setActivities(activitiesResponse.data || []);
+        const activitiesData = activitiesResponse.data;
+        setActivities(activitiesData ? activitiesData.items || [] : []);
       }
 
       if (progressResponse.success) {
-        setProgress(progressResponse.data);
+        const progressData = progressResponse.data;
+        setProgress(progressData ? progressData.items || [] : []);
       }
 
       // Set error if any request failed

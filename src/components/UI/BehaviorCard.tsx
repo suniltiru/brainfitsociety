@@ -3,7 +3,7 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 
 interface BehaviorCardProps {
   behavior: string;
@@ -60,12 +60,12 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
 
   const getFrequencyColor = (freq: string): string => {
     switch (freq) {
-      case 'never': return DesignSystem.colors.neutral.gray400;
+      case 'never': return DesignSystem.colors.neutral[400];
       case 'rarely': return DesignSystem.colors.semantic.warning;
       case 'sometimes': return DesignSystem.colors.secondary.main;
-      case 'often': return DesignSystem.colors.wellness.good;
-      case 'always': return DesignSystem.colors.wellness.excellent;
-      default: return DesignSystem.colors.neutral.gray400;
+      case 'often': return DesignSystem.colors.semantic.success;
+      case 'always': return DesignSystem.colors.semantic.success;
+      default: return DesignSystem.colors.neutral[400];
     }
   };
 
@@ -119,7 +119,7 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
                       : theme.colors.background,
                     borderColor: frequency === freq 
                       ? getFrequencyColor(freq) 
-                      : DesignSystem.colors.neutral.gray300,
+                      : DesignSystem.colors.neutral[300],
                   }
                 ]}
                 onPress={() => onFrequencyChange(freq)}

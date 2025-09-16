@@ -1,8 +1,7 @@
-// WelcomeScreen - Design Asset Compliant (design-14)
+// WelcomeScreen - Clean DRY Styled Implementation
 import React from 'react';
 import {
   View,
-  StyleSheet,
   Text,
   SafeAreaView,
   TouchableOpacity,
@@ -11,16 +10,73 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  DesignAssetColors,
-  DesignAssetTypography,
-  DesignAssetLayout,
-  DesignAssetComponents,
-} from '../../theme/DesignAssetSystem';
+import { DesignSystem } from '../../theme/DesignSystem';
+import { useStyles } from '../../hooks/useStyles';
+import { CommonStyles } from '../../theme/StyleUtilities';
 import type { RootStackParamList } from '../../types';
 
 const WelcomeScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const styles = useStyles({
+    container: 'screenContainer',
+    backgroundGradient: 'screenWithGradient',
+    content: 'screenContent',
+    alternativeLayout: {
+      marginTop: DesignSystem.spacing.xl,
+      alignItems: 'center',
+    },
+    userWelcome: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: DesignSystem.spacing.lg,
+    },
+    altWelcomeTitle: {
+      ...DesignSystem.typography.h2,
+      marginRight: DesignSystem.spacing.md,
+    },
+    userAvatar: {
+      ...CommonStyles.avatars.medium,
+    },
+    avatarIcon: {
+      fontSize: 24,
+    },
+    questionCard: {
+      ...CommonStyles.cards.centered,
+    },
+    questionText: {
+      ...DesignSystem.typography.body1,
+      textAlign: 'center',
+      color: DesignSystem.colors.neutral[900],
+    },
+    actionButtons: {
+      marginTop: DesignSystem.spacing.lg,
+      alignItems: 'center',
+    },
+    testButton: {
+      ...CommonStyles.buttons.primary,
+      backgroundColor: DesignSystem.colors.secondary.main,
+    },
+    testButtonText: {
+      ...CommonStyles.text.buttonText,
+      color: DesignSystem.colors.neutral.white,
+    },
+    libraryInfo: {
+      marginBottom: DesignSystem.spacing.md,
+    },
+    libraryText: {
+      ...CommonStyles.text.caption,
+    },
+    actionButton: {
+      ...CommonStyles.buttons.secondary,
+      backgroundColor: DesignSystem.colors.secondary[600],
+    },
+    actionButtonText: {
+      ...CommonStyles.text.buttonText,
+      color: DesignSystem.colors.neutral.white,
+      fontWeight: '600',
+    },
+  });
 
   // When user presses TEST, go to TestStep1EmotionsScreen
   const handleTestPress = () => {
@@ -30,7 +86,7 @@ const WelcomeScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={DesignAssetColors.teal.gradient}
+        colors={DesignSystem.colors.gradients.secondary}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -84,88 +140,5 @@ const WelcomeScreen = () => {
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  backgroundGradient: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: DesignAssetLayout.spacing.md,
-  },
-  alternativeLayout: {
-    marginTop: DesignAssetLayout.spacing.xl,
-    alignItems: 'center',
-  },
-  userWelcome: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: DesignAssetLayout.spacing.lg,
-  },
-  altWelcomeTitle: {
-    ...DesignAssetTypography.styles.headerMedium,
-    marginRight: DesignAssetLayout.spacing.md,
-  },
-  userAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: DesignAssetColors.background.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarIcon: {
-    fontSize: 24,
-  },
-  questionCard: {
-    ...DesignAssetComponents.contentCard,
-    alignItems: 'center',
-    marginBottom: DesignAssetLayout.spacing.lg,
-    padding: DesignAssetLayout.spacing.lg,
-  },
-  questionText: {
-    ...DesignAssetTypography.styles.bodyLarge,
-    textAlign: 'center',
-    color: DesignAssetColors.text.primary,
-  },
-  actionButtons: {
-    marginTop: DesignAssetLayout.spacing.lg,
-    alignItems: 'center',
-  },
-  testButton: {
-    backgroundColor: DesignAssetColors.teal.primary,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.xl,
-    paddingVertical: DesignAssetLayout.spacing.md,
-    marginBottom: DesignAssetLayout.spacing.md,
-  },
-  testButtonText: {
-    color: DesignAssetColors.text.white,
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  libraryInfo: {
-    marginBottom: DesignAssetLayout.spacing.md,
-  },
-  libraryText: {
-    color: DesignAssetColors.text.secondary,
-    fontSize: 14,
-  },
-  actionButton: {
-    backgroundColor: DesignAssetColors.teal.secondary,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.md,
-    marginBottom: DesignAssetLayout.spacing.sm,
-  },
-  actionButtonText: {
-    color: DesignAssetColors.text.white,
-    fontWeight: '600',
-    fontSize: 15,
-  },
-});
 
 export default WelcomeScreen;

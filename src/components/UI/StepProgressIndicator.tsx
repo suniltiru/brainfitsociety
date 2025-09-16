@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 
 interface StepProgressIndicatorProps {
   currentStep: number;
@@ -80,7 +80,7 @@ export const StepProgressIndicator: React.FC<StepProgressIndicatorProps> = ({
                   : theme.colors.background,
                 borderColor: index < currentStep 
                   ? gradient[0] 
-                  : DesignSystem.colors.neutral.gray300,
+                  : DesignSystem.colors.neutral[300],
               }
             ]}
           />

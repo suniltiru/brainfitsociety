@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Modal, StyleSheet, Dimensions } from 'react-native';
 import { Button, Card, Text as PaperText, Chip, Portal } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 
 interface TestInProgressModalProps {
   visible: boolean;

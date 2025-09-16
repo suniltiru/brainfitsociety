@@ -4,7 +4,7 @@ import { Button } from 'react-native-paper';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { API_URL } from '../../utils/api';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import GradientBackground from '../../app/GradientBackground';
 
 const InvoicesScreen = () => {

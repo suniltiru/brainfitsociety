@@ -16,13 +16,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { 
-  DesignAssetColors, 
-  DesignAssetTypography, 
-  DesignAssetLayout,
-  DesignAssetComponents 
-} from '../../theme/DesignAssetSystem';
+  DesignSystem,
+} from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
-import AppHeader from '../../components/AppHeader';
+import AppHeader from '../../components/layout/AppHeader';
 
 const HomeScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -38,7 +35,7 @@ const HomeScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={DesignAssetColors.teal.gradient}
+        colors={['#14B8A6', '#0D9488']}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -118,21 +115,21 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: DesignAssetLayout.spacing.md,
+    paddingHorizontal: DesignSystem.spacing.md,
   },
   welcomeCard: {
-    ...DesignAssetComponents.contentCard,
+    ...DesignSystem.components.card,
     alignItems: 'center',
-    paddingVertical: DesignAssetLayout.spacing.xl,
-    marginBottom: DesignAssetLayout.spacing.lg,
+    paddingVertical: DesignSystem.spacing.xl,
+    marginBottom: DesignSystem.spacing.lg,
   },
   welcomeTitle: {
-    ...DesignAssetTypography.styles.headerMedium,
-    marginBottom: DesignAssetLayout.spacing.lg,
+    ...DesignSystem.typography.h4,
+    marginBottom: DesignSystem.spacing.lg,
   },
   brainContainer: {
     alignItems: 'center',
-    marginVertical: DesignAssetLayout.spacing.xl,
+    marginVertical: DesignSystem.spacing.xl,
     position: 'relative',
   },
   brainIllustration: {
@@ -145,7 +142,7 @@ const styles = StyleSheet.create({
   },
   brainRight: {
     transform: [{ rotate: '-10deg' }],
-    marginLeft: DesignAssetLayout.spacing.sm,
+    marginLeft: DesignSystem.spacing.sm,
   },
   brainEmoji: {
     fontSize: 40,
@@ -170,46 +167,44 @@ const styles = StyleSheet.create({
     color: '#FFD700',
   },
   welcomeMessage: {
-    ...DesignAssetTypography.styles.bodyMedium,
+    ...DesignSystem.typography.body1,
     textAlign: 'center',
-    marginBottom: DesignAssetLayout.spacing.lg,
+    marginBottom: DesignSystem.spacing.lg,
     lineHeight: 22,
   },
   regards: {
-    ...DesignAssetTypography.styles.bodyMedium,
+    ...DesignSystem.typography.body1,
     textAlign: 'center',
     fontStyle: 'italic',
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   startTestButton: {
-    ...DesignAssetComponents.primaryButton,
-    backgroundColor: DesignAssetColors.buttons.primary.background,
+    ...DesignSystem.components.button,
+    backgroundColor: DesignSystem.colors.primary.main,
     minWidth: 150,
   },
   startTestText: {
-    ...DesignAssetTypography.styles.buttonText,
-    color: DesignAssetColors.buttons.primary.text,
+    ...DesignSystem.typography.button,
+    color: DesignSystem.colors.neutral.white,
   },
-  // Remove design-14 layout styles
   bottomNav: {
     height: 80,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: DesignAssetLayout.spacing.lg,
+    paddingBottom: DesignSystem.spacing.lg,
   },
   homeButton: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral.white,
     justifyContent: 'center',
     alignItems: 'center',
-    ...DesignAssetLayout.shadows.button,
+    ...DesignSystem.shadows.md,
   },
   homeIcon: {
     fontSize: 24,
   },
-  // Menu styles
   menuOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -219,23 +214,23 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   menuContent: {
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral.white,
     marginTop: 100,
     marginLeft: 20,
     marginRight: 80,
-    borderRadius: DesignAssetLayout.borderRadius.large,
-    paddingVertical: DesignAssetLayout.spacing.lg,
-    ...DesignAssetLayout.shadows.card,
+    borderRadius: DesignSystem.borderRadius.lg,
+    paddingVertical: DesignSystem.spacing.lg,
+    ...DesignSystem.shadows.lg,
   },
   menuItem: {
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingVertical: DesignSystem.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: DesignAssetColors.background.gray,
+    borderBottomColor: DesignSystem.colors.neutral[200],
   },
   menuItemText: {
-    ...DesignAssetTypography.styles.bodyMedium,
-    color: DesignAssetColors.text.primary,
+    ...DesignSystem.typography.body1,
+    color: DesignSystem.colors.neutral[900],
   },
   rightHeaderGroup: {
     flexDirection: 'row',
@@ -251,7 +246,7 @@ const styles = StyleSheet.create({
   },
   thermometerIcon: {
     fontSize: 24,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral.white,
   },
 });
 

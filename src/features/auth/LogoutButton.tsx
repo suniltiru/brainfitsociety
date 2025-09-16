@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { Button } from 'react-native-paper';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 
 type RootStackParamList = {
   Login: undefined;

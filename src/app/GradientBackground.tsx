@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from './ThemeContext';
+import { useThemeMode } from '../hooks/useTheme';
 
 interface GradientBackgroundProps {
   style?: any;

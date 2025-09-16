@@ -1,6 +1,6 @@
 // Enhanced Test Step 1 - Emotions Selection Screen
 import React, { useState, useCallback } from 'react';
-import AppHeader from '../../components/AppHeader';
+import AppHeader from '../../components/layout/AppHeader';
 import { useSelector } from 'react-redux';
 import {
   View,
@@ -16,8 +16,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
-import TestFlowHeader from '../../components/TestFlowHeader';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import TestFlowHeader from '../../components/business/TestFlowHeader';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');

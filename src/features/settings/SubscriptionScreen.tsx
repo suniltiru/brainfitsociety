@@ -4,7 +4,7 @@ import { Button } from 'react-native-paper';
 import { useSelector, useDispatch } from 'react-redux';
 import { setSubscriptionStatus } from '../../store/userSlice';
 import type { RootState } from '../../store/store';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import GradientBackground from '../../app/GradientBackground';
 
 const SubscriptionScreen = () => {

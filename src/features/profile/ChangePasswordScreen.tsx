@@ -14,7 +14,7 @@ import { Button, Snackbar } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 import { API_URL } from '../../utils/api';
 
 // Enhanced Secure TextInput Component

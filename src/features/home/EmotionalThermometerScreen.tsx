@@ -4,7 +4,7 @@ import { Button } from 'react-native-paper';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import { API_URL } from '../../utils/api';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import GradientBackground from '../../app/GradientBackground';
 
 const EmotionalThermometerScreen = () => {

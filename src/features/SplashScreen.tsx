@@ -11,7 +11,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useAuth } from '../contexts/AuthContext';
-import { DesignAssetColors, DesignAssetTypography, DesignAssetLayout } from '../theme/DesignAssetSystem';
+import { DesignSystem } from '../theme/DesignSystem';
+import { FadeIn, ScaleIn, SlideIn, AnimatedProgress } from '../components/common/AnimationComponents';
 import type { RootStackParamList } from '../types';
 
 const { width, height } = Dimensions.get('window');
@@ -20,30 +21,20 @@ const SplashScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { state: authState } = useAuth();
   
-  // Animation values
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.8)).current;
-  const slideAnim = useRef(new Animated.Value(50)).current;
+  // Progress animation for loading
+  const [progress, setProgress] = React.useState(0);
 
   useEffect(() => {
-    // Start animations
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 1000,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    // Simulate loading progress
+    const progressInterval = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(progressInterval);
+          return 100;
+        }
+        return prev + 10;
+      });
+    }, 150);
 
     // Navigation timeout
     const timer = setTimeout(() => {
@@ -54,13 +45,16 @@ const SplashScreen: React.FC = () => {
       }
     }, 2500);
 
-    return () => clearTimeout(timer);
-  }, [authState.isAuthenticated, navigation, fadeAnim, scaleAnim, slideAnim]);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(progressInterval);
+    };
+  }, [authState.isAuthenticated, navigation]);
 
   return (
     <View style={styles.container}>
         <LinearGradient
-          colors={DesignAssetColors.teal.gradient}
+          colors={DesignSystem.colors.gradients.primary}
           style={styles.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
@@ -73,57 +67,48 @@ const SplashScreen: React.FC = () => {
         </View>
 
         {/* Main Content */}
-        <Animated.View 
-          style={[
-            styles.content,
-            {
-              opacity: fadeAnim,
-              transform: [
-                { scale: scaleAnim },
-                { translateY: slideAnim }
-              ],
-            },
-          ]}
-        >
-          {/* Logo/Icon */}
-          <View style={styles.logoContainer}>
-            <View style={styles.logo}>
-              <Text style={styles.logoIcon}>🧠</Text>
-            </View>
+        <ScaleIn delay={300}>
+          <View style={styles.content}>
+            {/* Logo/Icon */}
+            <FadeIn delay={500}>
+              <View style={styles.logoContainer}>
+                <View style={styles.logo}>
+                  <Text style={styles.logoIcon}>🧠</Text>
+                </View>
+              </View>
+            </FadeIn>
+
+            {/* Brand Name */}
+            <SlideIn direction="up" delay={800}>
+              <Text style={styles.brandName}>BrainFit Society</Text>
+            </SlideIn>
+
+            <SlideIn direction="up" delay={1000}>
+              <Text style={styles.tagline}>Your Wellness Journey Starts Here</Text>
+            </SlideIn>
+
+            {/* Loading Indicator */}
+            <FadeIn delay={1200}>
+              <View style={styles.loadingContainer}>
+                <AnimatedProgress
+                  progress={progress}
+                  width={width * 0.6}
+                  height={4}
+                  backgroundColor={DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.3)}
+                  progressColor={DesignSystem.colors.neutral.white}
+                />
+              </View>
+            </FadeIn>
           </View>
-
-          {/* Brand Name */}
-          <Text style={styles.brandName}>BrainFit Society</Text>
-          <Text style={styles.tagline}>Your Wellness Journey Starts Here</Text>
-
-          {/* Loading Indicator */}
-          <Animated.View style={styles.loadingContainer}>
-            <View style={styles.loadingBar}>
-              <Animated.View 
-                style={[
-                  styles.loadingProgress,
-                  {
-                    opacity: fadeAnim,
-                  },
-                ]} 
-              />
-            </View>
-          </Animated.View>
-        </Animated.View>
+        </ScaleIn>
 
         {/* Bottom Branding */}
-        <Animated.View 
-          style={[
-            styles.footer,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
-          <Text style={styles.version}>Version 2.0</Text>
-          <Text style={styles.copyright}>© 2025 BrainFit Society</Text>
-        </Animated.View>
+        <SlideIn direction="up" delay={1400}>
+          <View style={styles.footer}>
+            <Text style={styles.version}>Version 2.0</Text>
+            <Text style={styles.copyright}>© 2025 BrainFit Society</Text>
+          </View>
+        </SlideIn>
       </LinearGradient>
     </View>
   );
@@ -137,7 +122,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    // Use teal-to-dark gradient for background
   },
   backgroundPattern: {
     position: 'absolute',
@@ -149,7 +133,7 @@ const styles = StyleSheet.create({
   circle: {
     position: 'absolute',
     borderRadius: 999,
-    backgroundColor: DesignAssetColors.teal.light,
+    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.08),
     opacity: 0.08,
   },
   circle1: {
@@ -172,49 +156,42 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: DesignAssetLayout.spacing.xl,
+    paddingHorizontal: DesignSystem.spacing.xl,
   },
   logoContainer: {
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   logo: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: DesignAssetColors.teal.primary,
+    backgroundColor: DesignSystem.colors.primary.main,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: DesignAssetColors.teal.dark,
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 12,
+    ...DesignSystem.shadows.xl,
+    shadowColor: DesignSystem.colors.primary.dark,
   },
   logoIcon: {
     fontSize: 48,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral.white,
     fontWeight: 'bold',
   },
   brandName: {
-    ...DesignAssetTypography.styles.headerLarge,
-    color: DesignAssetColors.text.white,
+    ...DesignSystem.typography.h1,
+    fontSize: 32,
+    color: DesignSystem.colors.neutral.white,
     textAlign: 'center',
-    marginBottom: DesignAssetLayout.spacing.sm,
+    marginBottom: DesignSystem.spacing.sm,
     fontWeight: '800',
     letterSpacing: 1.2,
-    // Use fontFamily if available: Typography.brand or heading
   },
   tagline: {
-    ...DesignAssetTypography.styles.bodyLarge,
-    color: DesignAssetColors.text.white,
+    ...DesignSystem.typography.body1,
+    color: DesignSystem.colors.neutral.white,
     textAlign: 'center',
     opacity: 0.85,
-    marginBottom: DesignAssetLayout.spacing.xxl,
+    marginBottom: DesignSystem.spacing.xxxl,
     fontWeight: '500',
-    // Use accent color for tagline if desired: DesignAssetColors.teal.light
   },
   loadingContainer: {
     width: width * 0.6,
@@ -223,30 +200,30 @@ const styles = StyleSheet.create({
   loadingBar: {
     width: '100%',
     height: 4,
-    backgroundColor: DesignAssetColors.teal.light + '60',
+    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.6),
     borderRadius: 2,
     overflow: 'hidden',
   },
   loadingProgress: {
     height: '100%',
     width: '70%',
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral.white,
     borderRadius: 2,
   },
   footer: {
     position: 'absolute',
-    bottom: DesignAssetLayout.spacing.xxl,
+    bottom: DesignSystem.spacing.xxxl,
     alignItems: 'center',
   },
   version: {
-    ...DesignAssetTypography.styles.caption,
-    color: DesignAssetColors.teal.light,
+    ...DesignSystem.typography.caption,
+    color: DesignSystem.colors.primary.light,
     opacity: 0.8,
-    marginBottom: DesignAssetLayout.spacing.xs,
+    marginBottom: DesignSystem.spacing.xs,
   },
   copyright: {
-    ...DesignAssetTypography.styles.caption,
-    color: DesignAssetColors.teal.light,
+    ...DesignSystem.typography.caption,
+    color: DesignSystem.colors.primary.light,
     opacity: 0.6,
   },
 });

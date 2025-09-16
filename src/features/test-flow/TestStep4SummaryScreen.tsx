@@ -1,4 +1,4 @@
-import AppHeader from '../../components/AppHeader';
+import AppHeader from '../../components/layout/AppHeader';
 import { useSelector } from 'react-redux';
 // Enhanced Test Step 4 - Summary & Results Screen - Design-Compliant
 import React, { useState, useEffect, useCallback } from 'react';
@@ -17,9 +17,9 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
-import TestFlowHeader from '../../components/TestFlowHeader';
+import TestFlowHeader from '../../components/business/TestFlowHeader';
 
 const { width } = Dimensions.get('window');
 

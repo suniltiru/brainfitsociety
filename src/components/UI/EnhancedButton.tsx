@@ -2,8 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 import { Text } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../app/ThemeContext';
+import { DesignSystem } from '../../theme/DesignSystem';
 
 interface EnhancedButtonProps {
   title: string;
@@ -30,13 +29,11 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
   style,
   textStyle,
 }) => {
-  const { theme } = useThemeMode();
-
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
-      height: DesignSystem.components.button.height[size],
-      paddingHorizontal: DesignSystem.components.button.padding[size].horizontal,
-      paddingVertical: DesignSystem.components.button.padding[size].vertical,
+      height: size === 'sm' ? 36 : size === 'lg' ? 56 : 48,
+      paddingHorizontal: size === 'sm' ? DesignSystem.spacing.md : size === 'lg' ? DesignSystem.spacing.xl : DesignSystem.spacing.lg,
+      paddingVertical: size === 'sm' ? DesignSystem.spacing.sm : DesignSystem.spacing.md,
       borderRadius: DesignSystem.borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
@@ -77,15 +74,15 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
 
     switch (variant) {
       case 'primary':
-        return { ...baseTextStyle, color: '#FFFFFF' };
+        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
       case 'secondary':
-        return { ...baseTextStyle, color: '#FFFFFF' };
+        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
       case 'outline':
         return { ...baseTextStyle, color: DesignSystem.colors.primary.main };
       case 'ghost':
-        return { ...baseTextStyle, color: theme.colors.text };
+        return { ...baseTextStyle, color: DesignSystem.colors.neutral[700] };
       default:
-        return { ...baseTextStyle, color: '#FFFFFF' };
+        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
     }
   };
 
@@ -93,11 +90,11 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
     if (gradient && gradient.length >= 2) return [gradient[0], gradient[1]];
     switch (variant) {
       case 'primary':
-        return [GradientPresets.primary[0], GradientPresets.primary[1]];
+        return DesignSystem.colors.gradients.primary;
       case 'secondary':
-        return [GradientPresets.secondary[0], GradientPresets.secondary[1]];
+        return DesignSystem.colors.gradients.secondary;
       default:
-        return [GradientPresets.primary[0], GradientPresets.primary[1]];
+        return DesignSystem.colors.gradients.primary;
     }
   };
 
@@ -147,7 +144,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconContainer: {
-    marginRight: 8,
+    marginRight: DesignSystem.spacing.sm,
   },
 });
 

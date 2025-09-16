@@ -1,7 +1,7 @@
 // Clean AuthContext - Production-Ready Authentication
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AuthService } from '../services/api';
+import { authService } from '../services';
 import { STORAGE_KEYS, ERROR_MESSAGES } from '../constants';
 import type { User, AuthState, LoginCredentials } from '../types';
 
@@ -26,9 +26,13 @@ interface AuthContextType {
 const initialState: AuthState = {
   isLoading: false,
   isAuthenticated: false,
+  isInitialized: false,
   user: null,
+  tokens: null,
   token: null,
   refreshToken: null,
+  session: null,
+  permissions: [],
   error: null,
 };
 
@@ -134,18 +138,39 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     dispatch({ type: 'AUTH_LOADING', payload: true });
 
     try {
-      const response = await AuthService.login(credentials.email, credentials.password);
+      const response = await authService.login({
+        email: credentials.email,
+        password: credentials.password
+      });
       
       if (response.success && response.data) {
-        const { user, token, refreshToken } = response.data;
+        const { user, tokens } = response.data;
+
+        // Transform the service user to our app User type
+        const appUser: User = {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatar: user.avatar,
+          createdAt: user.createdAt || new Date().toISOString(),
+          updatedAt: user.updatedAt || new Date().toISOString(),
+        };
 
         await Promise.all([
-          SecureStorageService.setItem(STORAGE_KEYS.auth.token, token),
-          SecureStorageService.setItem(STORAGE_KEYS.auth.refreshToken, refreshToken),
-          SecureStorageService.setItem(STORAGE_KEYS.auth.user, JSON.stringify(user)),
+          SecureStorageService.setItem(STORAGE_KEYS.auth.token, tokens.accessToken),
+          SecureStorageService.setItem(STORAGE_KEYS.auth.refreshToken, tokens.refreshToken),
+          SecureStorageService.setItem(STORAGE_KEYS.auth.user, JSON.stringify(appUser)),
         ]);
 
-        dispatch({ type: 'AUTH_SUCCESS', payload: { user, token, refreshToken } });
+        dispatch({ 
+          type: 'AUTH_SUCCESS', 
+          payload: { 
+            user: appUser, 
+            token: tokens.accessToken, 
+            refreshToken: tokens.refreshToken 
+          } 
+        });
       } else {
         throw new Error(response.error || ERROR_MESSAGES.unknown);
       }
@@ -159,7 +184,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Logout function
   const logout = async (): Promise<void> => {
     try {
-      await AuthService.logout();
+      await authService.logout();
     } catch (error) {
       console.error('Logout error:', error);
     } finally {

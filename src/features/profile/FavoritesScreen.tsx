@@ -14,7 +14,7 @@ import { Button, Snackbar } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 
 interface FavoriteItem {
   id: string;
@@ -117,7 +117,7 @@ const FavoritesScreen = () => {
   const getTypeColor = (type: string) => {
     switch (type) {
       case 'video': return Colors.semantic.error;
-      case 'book': return Colors.tertiary.main;
+      case 'book': return Colors.accent.main;
       case 'quote': return Colors.secondary.main;
       case 'article': return Colors.primary.main;
       case 'meditation': return Colors.semantic.success;

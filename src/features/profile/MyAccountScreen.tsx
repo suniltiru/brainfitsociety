@@ -15,12 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { 
-  DesignAssetColors, 
-  DesignAssetTypography, 
-  DesignAssetLayout,
-  DesignAssetComponents 
-} from '../../theme/DesignAssetSystem';
+import { DesignSystem } from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
 
 const MyAccountScreen = () => {
@@ -162,7 +157,7 @@ const MyAccountScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={DesignAssetColors.teal.gradient}
+        colors={[DesignSystem.colors.primary[500], DesignSystem.colors.primary[600]]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -317,7 +312,7 @@ const MyAccountScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: DesignAssetColors.teal.primary,
+    backgroundColor: DesignSystem.colors.primary[500],
   },
   backgroundGradient: {
     flex: 1,
@@ -326,8 +321,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingTop: DesignAssetLayout.spacing.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingTop: DesignSystem.spacing.md,
     height: 80,
   },
   menuButton: {
@@ -338,15 +333,15 @@ const styles = StyleSheet.create({
   },
   menuIcon: {
     fontSize: 24,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
   },
   headerContent: {
     flex: 1,
     alignItems: 'center',
   },
   welcomeText: {
-    ...DesignAssetTypography.styles.bodyLarge,
-    color: DesignAssetColors.text.white,
+    ...DesignSystem.typography.bodyLarge,
+    color: DesignSystem.colors.neutral[50],
     fontWeight: '500',
   },
   profileButton: {
@@ -359,7 +354,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -367,99 +362,101 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   titleContainer: {
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingVertical: DesignSystem.spacing.md,
   },
   pageTitle: {
-    ...DesignAssetTypography.styles.headerMedium,
-    color: DesignAssetColors.text.white,
+    ...DesignSystem.typography.h3,
+    color: DesignSystem.colors.neutral[50],
     textAlign: 'center',
   },
   tabContainer: {
-    ...DesignAssetComponents.tabContainer,
+    flexDirection: "row", 
+    justifyContent: "space-around", 
+    backgroundColor: DesignSystem.colors.neutral[100]
   },
   tab: {
     flex: 1,
-    paddingVertical: DesignAssetLayout.spacing.md,
+    paddingVertical: DesignSystem.spacing.md,
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: DesignAssetColors.background.gray,
+    backgroundColor: DesignSystem.colors.neutral[100],
   },
   inactiveTab: {
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral[50],
   },
   tabText: {
-    ...DesignAssetTypography.styles.tabText,
+    ...DesignSystem.typography.body1,
   },
   activeTabText: {
-    color: DesignAssetColors.text.primary,
+    color: DesignSystem.colors.neutral[800],
   },
   inactiveTabText: {
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
   },
   content: {
     flex: 1,
-    paddingTop: DesignAssetLayout.spacing.md,
+    paddingTop: DesignSystem.spacing.md,
   },
   contentCard: {
-    ...DesignAssetComponents.contentCard,
-    marginBottom: DesignAssetLayout.spacing.xl,
+    ...{},
+    marginBottom: DesignSystem.spacing.xl,
   },
   subscriptionHeader: {
     alignItems: 'flex-end',
-    marginBottom: DesignAssetLayout.spacing.md,
+    marginBottom: DesignSystem.spacing.md,
   },
   infoIcon: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: DesignAssetColors.teal.primary,
+    backgroundColor: DesignSystem.colors.primary[500],
     justifyContent: 'center',
     alignItems: 'center',
   },
   infoIconText: {
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
     fontWeight: 'bold',
     fontSize: 14,
   },
   subscriptionDetails: {
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: DesignAssetLayout.spacing.sm,
+    paddingVertical: DesignSystem.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: DesignAssetColors.background.gray,
+    borderBottomColor: DesignSystem.colors.neutral[100],
   },
   detailLabel: {
-    ...DesignAssetTypography.styles.bodyMedium,
+    ...DesignSystem.typography.body1,
     fontWeight: '500',
   },
   detailValue: {
-    ...DesignAssetTypography.styles.bodyMedium,
+    ...DesignSystem.typography.body1,
   },
   actionButton: {
-    ...DesignAssetComponents.primaryButton,
-    backgroundColor: DesignAssetColors.buttons.cancel.background,
+    ...{},
+    backgroundColor: DesignSystem.colors.neutral[300],
   },
   actionButtonText: {
-    ...DesignAssetTypography.styles.buttonText,
-    color: DesignAssetColors.buttons.cancel.text,
+    ...DesignSystem.typography.button,
+    color: DesignSystem.colors.neutral[700],
   },
   invoiceTable: {
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   tableHeader: {
     flexDirection: 'row',
-    paddingVertical: DesignAssetLayout.spacing.sm,
+    paddingVertical: DesignSystem.spacing.sm,
     borderBottomWidth: 2,
-    borderBottomColor: DesignAssetColors.background.gray,
+    borderBottomColor: DesignSystem.colors.neutral[100],
     alignItems: 'center',
   },
   tableHeaderText: {
-    ...DesignAssetTypography.styles.caption,
+    ...DesignSystem.typography.caption,
     fontWeight: '600',
     flex: 1,
     textAlign: 'center',
@@ -470,18 +467,18 @@ const styles = StyleSheet.create({
   },
   tableRow: {
     flexDirection: 'row',
-    paddingVertical: DesignAssetLayout.spacing.md,
+    paddingVertical: DesignSystem.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: DesignAssetColors.background.gray,
+    borderBottomColor: DesignSystem.colors.neutral[100],
     alignItems: 'center',
   },
   tableCellPeriod: {
-    ...DesignAssetTypography.styles.bodySmall,
+    ...DesignSystem.typography.body3,
     flex: 2,
     textAlign: 'center',
   },
   tableCell: {
-    ...DesignAssetTypography.styles.bodySmall,
+    ...DesignSystem.typography.body3,
     flex: 1,
     textAlign: 'center',
   },
@@ -493,30 +490,30 @@ const styles = StyleSheet.create({
   },
   downloadIcon: {
     fontSize: 16,
-    color: DesignAssetColors.teal.primary,
+    color: DesignSystem.colors.primary[500],
   },
   reactivateButton: {
-    ...DesignAssetComponents.primaryButton,
-    backgroundColor: DesignAssetColors.buttons.primary.background,
+    ...{},
+    backgroundColor: DesignSystem.colors.primary[500],
   },
   reactivateButtonText: {
-    ...DesignAssetTypography.styles.buttonText,
-    color: DesignAssetColors.buttons.primary.text,
+    ...DesignSystem.typography.button,
+    color: DesignSystem.colors.neutral[50],
   },
   bottomNav: {
     height: 80,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: DesignAssetLayout.spacing.lg,
+    paddingBottom: DesignSystem.spacing.lg,
   },
   homeButton: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: DesignAssetColors.background.white,
+    backgroundColor: DesignSystem.colors.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
-    ...DesignAssetLayout.shadows.button,
+    ...{},
   },
   homeIcon: {
     fontSize: 24,
@@ -528,17 +525,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modal: {
-    backgroundColor: DesignAssetColors.background.white,
-    borderRadius: DesignAssetLayout.borderRadius.large,
-    padding: DesignAssetLayout.spacing.xl,
-    marginHorizontal: DesignAssetLayout.spacing.xl,
+    backgroundColor: DesignSystem.colors.neutral[50],
+    borderRadius: DesignSystem.borderRadius.lg,
+    padding: DesignSystem.spacing.xl,
+    marginHorizontal: DesignSystem.spacing.xl,
     maxWidth: 350,
   },
   infoModal: {
-    backgroundColor: DesignAssetColors.background.white,
-    borderRadius: DesignAssetLayout.borderRadius.large,
-    padding: DesignAssetLayout.spacing.xl,
-    marginHorizontal: DesignAssetLayout.spacing.xl,
+    backgroundColor: DesignSystem.colors.neutral[50],
+    borderRadius: DesignSystem.borderRadius.lg,
+    padding: DesignSystem.spacing.xl,
+    marginHorizontal: DesignSystem.spacing.xl,
     maxWidth: 300,
     position: 'relative',
   },
@@ -553,45 +550,45 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontSize: 24,
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
   },
   modalTitle: {
-    ...DesignAssetTypography.styles.headerSmall,
+    ...DesignSystem.typography.h6,
     textAlign: 'center',
-    marginBottom: DesignAssetLayout.spacing.md,
+    marginBottom: DesignSystem.spacing.md,
   },
   modalContent: {
-    ...DesignAssetTypography.styles.bodyMedium,
+    ...DesignSystem.typography.body1,
     textAlign: 'center',
     lineHeight: 20,
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   modalButtons: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: DesignAssetLayout.spacing.md,
+    gap: DesignSystem.spacing.md,
   },
   cancelButton: {
     flex: 1,
-    paddingVertical: DesignAssetLayout.spacing.md,
-    borderRadius: DesignAssetLayout.borderRadius.button,
-    backgroundColor: DesignAssetColors.buttons.cancel.background,
+    paddingVertical: DesignSystem.spacing.md,
+    borderRadius: DesignSystem.borderRadius.md,
+    backgroundColor: DesignSystem.colors.neutral[300],
     alignItems: 'center',
   },
   cancelButtonText: {
-    ...DesignAssetTypography.styles.buttonText,
-    color: DesignAssetColors.buttons.cancel.text,
+    ...DesignSystem.typography.button,
+    color: DesignSystem.colors.neutral[700],
   },
   confirmButton: {
     flex: 1,
-    paddingVertical: DesignAssetLayout.spacing.md,
-    borderRadius: DesignAssetLayout.borderRadius.button,
-    backgroundColor: DesignAssetColors.buttons.secondary.background,
+    paddingVertical: DesignSystem.spacing.md,
+    borderRadius: DesignSystem.borderRadius.md,
+    backgroundColor: DesignSystem.colors.secondary[100],
     alignItems: 'center',
   },
   confirmButtonText: {
-    ...DesignAssetTypography.styles.buttonText,
-    color: DesignAssetColors.buttons.secondary.text,
+    ...DesignSystem.typography.button,
+    color: DesignSystem.colors.secondary[700],
   },
 });
 

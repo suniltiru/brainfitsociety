@@ -13,25 +13,29 @@ import { AuthProvider } from './src/contexts/AuthContext';
 // Navigation
 import RootNavigator from './src/navigation/RootNavigator';
 
+// Global Components
+import GlobalSnackbar from './src/components/feedback/GlobalSnackbar';
+
 // Theme Configuration
 import { MD3LightTheme } from 'react-native-paper';
+import { DesignSystem } from './src/theme/DesignSystem';
 
-// Custom Theme
+// Custom Theme - Adobe XD Aligned Colors
 const customTheme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
-    primary: '#6B46C1',
-    secondary: '#10B981',
-    tertiary: '#F59E0B',
-    surface: '#FFFFFF',
-    background: '#F8FAFC',
-    error: '#EF4444',
-    onPrimary: '#FFFFFF',
-    onSurface: '#1E293B',
-    onBackground: '#0F172A',
+    primary: DesignSystem.colors.primary.main,        // Adobe XD Teal (#43988E)
+    secondary: DesignSystem.colors.secondary.main,    // Wellness Green (#10B981) 
+    tertiary: DesignSystem.colors.accent.main,        // Accent Orange (#F59E0B)
+    surface: DesignSystem.colors.neutral.white,       // Clean white surface
+    background: DesignSystem.colors.neutral[50],      // Light gray background
+    error: DesignSystem.colors.semantic.error,        // Semantic error red
+    onPrimary: DesignSystem.colors.neutral.white,     // White text on primary
+    onSurface: DesignSystem.colors.neutral[800],      // Dark text on surface
+    onBackground: DesignSystem.colors.neutral[900],   // Darkest text on background
   },
-  roundness: 12,
+  roundness: DesignSystem.borderRadius.md,            // Consistent border radius
 };
 
 // Error Boundary Component
@@ -61,22 +65,25 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+// Theme-Aware App Component
+const ThemedApp: React.FC = () => {
+  return (
+    <PaperProvider theme={customTheme}>
+      <AuthProvider>
+        <RootNavigator />
+        <GlobalSnackbar />
+      </AuthProvider>
+    </PaperProvider>
+  );
+};
+
 // Main App Component
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <ReduxProvider store={store}>
         <SafeAreaProvider>
-          <PaperProvider theme={customTheme}>
-            <AuthProvider>
-              <StatusBar 
-                style="dark" 
-                backgroundColor={customTheme.colors.surface}
-                translucent={false}
-              />
-              <RootNavigator />
-            </AuthProvider>
-          </PaperProvider>
+          <ThemedApp />
         </SafeAreaProvider>
       </ReduxProvider>
     </ErrorBoundary>

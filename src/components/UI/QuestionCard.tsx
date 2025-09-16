@@ -3,7 +3,7 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text, RadioButton } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 
 interface QuestionCardProps {
   question: string;
@@ -44,7 +44,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
     const gradientMap: { [key: string]: [string, string] } = {
       general: [GradientPresets.primary[0], GradientPresets.primary[1]],
       sleep: [GradientPresets.calm[0], GradientPresets.calm[1]],
-      stress: [GradientPresets.warning[0], GradientPresets.warning[1]],
+      stress: [GradientPresets.error[0], GradientPresets.error[1]],
       mood: [GradientPresets.emotional[0], GradientPresets.emotional[1]],
       relationships: [GradientPresets.success[0], GradientPresets.success[1]],
       work: [GradientPresets.info[0], GradientPresets.info[1]],
@@ -93,7 +93,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                     : theme.colors.background,
                   borderColor: selectedAnswer === option 
                     ? categoryGradient[0] 
-                    : DesignSystem.colors.neutral.gray200,
+                    : DesignSystem.colors.neutral[200],
                 }
               ]}
               onPress={() => onAnswerSelect(option)}

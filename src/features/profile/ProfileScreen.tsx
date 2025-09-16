@@ -19,7 +19,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { updateProfile } from '../../store/userSlice';
 import type { RootState } from '../../store/store';
 import { API_URL } from '../../utils/api';
-import { Colors, Typography, Spacing } from '../../theme/EnhancedDesignSystem';
+import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 import LogoutButton from '../auth/LogoutButton';
 
 // Enhanced TextInput Component

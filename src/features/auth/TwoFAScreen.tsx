@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
+import { DesignSystem } from '../../theme/DesignSystem';
 import {
   View,
   KeyboardAvoidingView,
@@ -25,7 +26,7 @@ import LottieView from 'lottie-react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import FormField from '../../components/FormField';
+import FormField from '../../components/forms/FormField';
 
 type RootStackParamList = {
   Login: undefined;
@@ -195,21 +196,21 @@ const TwoFAScreen = () => {
                 </View>
                   
                   <Title style={{ 
+                    // Migration: theme.fonts.heading → unified typography system
+                    ...DesignSystem.typography.headlineSmall,
                     textAlign: 'center', 
                     color: theme.colors.primary, 
                     marginBottom: 8,
-                    fontSize: 24,
-                    fontFamily: theme.fonts.heading 
                   }}>
                     WELCOME TO
                   </Title>
                   
                   <Title style={{ 
+                    // Migration: theme.fonts.heading → unified typography system
+                    ...DesignSystem.typography.titleLarge,
                     textAlign: 'center', 
                     color: theme.colors.text, 
                     marginBottom: 24,
-                    fontSize: 20,
-                    fontFamily: theme.fonts.heading 
                   }}>
                     BrainFit Society
                   </Title>

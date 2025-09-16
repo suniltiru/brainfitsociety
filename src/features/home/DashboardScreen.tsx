@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Appbar, Button } from 'react-native-paper';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import GradientBackground from '../../app/GradientBackground';
 
 const DashboardScreen = ({ navigation }: any) => {

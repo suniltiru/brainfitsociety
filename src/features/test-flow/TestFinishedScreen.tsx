@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import AppHeader from '../../components/AppHeader';
+import AppHeader from '../../components/layout/AppHeader';
 import { View, StyleSheet, Dimensions } from 'react-native';
 import { Button, Card, Text as PaperText, Chip } from 'react-native-paper';
 import { useSelector, useDispatch } from 'react-redux';
 import { completeTest } from '../../store/testFlowSlice';
 import { saveTestToBackend } from '../../utils/api';
 import type { RootState } from '../../store/store';
-import { useThemeMode } from '../../app/ThemeContext';
+import { useThemeMode } from '../../hooks/useTheme';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 
@@ -242,7 +242,7 @@ const TestFinishedScreen = ({ navigation }: any) => {
           >
             <View style={styles.lottieContainer}>
               <LottieView
-                source={require('../../../assets/success-lottie.json')}
+                source={require('../../../assets/animations/success-lottie.json')}
                 autoPlay
                 loop={false}
                 style={{ width: 120, height: 120 }}

@@ -15,12 +15,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import BrandHeader from '../../components/BrandHeader';
-import {
-  DesignAssetColors,
-  DesignAssetTypography,
-  DesignAssetLayout,
-} from '../../theme/DesignAssetSystem';
+import BrandHeader from '../../components/layout/BrandHeader';
+import { DesignSystem } from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -117,7 +113,7 @@ const RegisterScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={DesignAssetColors.teal.gradient}
+        colors={[DesignSystem.colors.primary[500], DesignSystem.colors.primary[600]]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -140,7 +136,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.inputSmall}
                       placeholder="First name"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={firstName}
                       onChangeText={setFirstName}
                       autoCapitalize="words"
@@ -151,7 +147,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.inputSmall}
                       placeholder="Last name"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={lastName}
                       onChangeText={setLastName}
                       autoCapitalize="words"
@@ -162,7 +158,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.inputSmall}
                       placeholder="E-mail"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={email}
                       onChangeText={setEmail}
                       keyboardType="email-address"
@@ -174,7 +170,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.inputSmall}
                       placeholder="Password"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={password}
                       onChangeText={setPassword}
                       secureTextEntry={!showPassword}
@@ -187,7 +183,7 @@ const RegisterScreen = () => {
                       <MaterialCommunityIcons
                         name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                         size={22}
-                        color={DesignAssetColors.text.white}
+                        color={DesignSystem.colors.neutral[50]}
                       />
                     </TouchableOpacity>
                   </View>
@@ -214,7 +210,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.input}
                       placeholder="Code"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={activationCode}
                       onChangeText={setActivationCode}
                       autoCapitalize="characters"
@@ -278,7 +274,7 @@ const RegisterScreen = () => {
                     <TextInput
                       style={styles.input}
                       placeholder="Discount code"
-                      placeholderTextColor={DesignAssetColors.text.white}
+                      placeholderTextColor={DesignSystem.colors.neutral[50]}
                       value={discountCode}
                       onChangeText={setDiscountCode}
                       autoCapitalize="characters"
@@ -319,8 +315,8 @@ const RegisterScreen = () => {
                         size={22}
                         color={
                           agreeTerms
-                            ? DesignAssetColors.teal.primary
-                            : DesignAssetColors.text.secondary
+                            ? DesignSystem.colors.primary[500]
+                            : DesignSystem.colors.neutral[600]
                         }
                       />
                     </TouchableOpacity>
@@ -374,98 +370,98 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.xl,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingVertical: DesignSystem.spacing.xl,
   },
   contentCard: {
-    backgroundColor: DesignAssetColors.background.white,
-    borderRadius: DesignAssetLayout.borderRadius.large,
-    padding: DesignAssetLayout.spacing.xl,
-    ...DesignAssetLayout.shadows.card,
+    backgroundColor: DesignSystem.colors.neutral[50],
+    borderRadius: DesignSystem.borderRadius.lg,
+    padding: DesignSystem.spacing.xl,
+    ...DesignSystem.shadows.md,
   },
   formContainer: {
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   formTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: DesignAssetColors.text.primary,
+    color: DesignSystem.colors.neutral[800],
     textAlign: 'center',
-    marginBottom: DesignAssetLayout.spacing.xl,
+    marginBottom: DesignSystem.spacing.xl,
   },
   inputContainer: {
-    marginBottom: DesignAssetLayout.spacing.lg,
+    marginBottom: DesignSystem.spacing.lg,
     position: 'relative',
   },
   input: {
-    backgroundColor: DesignAssetColors.teal.primary,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.lg,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingVertical: DesignSystem.spacing.lg,
     fontSize: 16,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
     fontWeight: '400',
   },
   inputSmall: {
-    backgroundColor: DesignAssetColors.teal.primary,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.md,
-    paddingVertical: DesignAssetLayout.spacing.md,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.md,
+    paddingHorizontal: DesignSystem.spacing.md,
+    paddingVertical: DesignSystem.spacing.md,
     fontSize: 14,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
     fontWeight: '400',
   },
   nextButton: {
-    // marginTop: DesignAssetLayout.spacing.md,
-    backgroundColor: DesignAssetColors.buttons.primary.background,
-    borderRadius: DesignAssetLayout.borderRadius.large,
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
-    paddingVertical: DesignAssetLayout.spacing.md,
+    // marginTop: DesignSystem.spacing.md,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.lg,
+    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingVertical: DesignSystem.spacing.md,
     justifyContent: 'center',
     alignItems: 'center',
     minWidth: 80,
     alignSelf: 'flex-end',
     elevation: 2,
-    shadowColor: DesignAssetColors.buttons.primary.background,
+    shadowColor: DesignSystem.colors.primary[500],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
   nextButtonText: {
-    color: DesignAssetColors.buttons.primary.text,
+    color: DesignSystem.colors.neutral[50],
     fontSize: 16,
     fontWeight: '700' as const,
     letterSpacing: 1,
   },
   errorText: {
-    color: DesignAssetColors.status.error,
+    color: DesignSystem.colors.semantic.error,
     fontSize: 14,
-    marginTop: DesignAssetLayout.spacing.sm,
+    marginTop: DesignSystem.spacing.sm,
     textAlign: 'center',
   },
   activationDesc: {
     fontSize: 15,
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
     textAlign: 'center',
-    marginBottom: DesignAssetLayout.spacing.lg,
+    marginBottom: DesignSystem.spacing.lg,
   },
   resendButton: {
     alignSelf: 'center',
-    backgroundColor: DesignAssetColors.buttons.primary.background,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
     paddingVertical: 8,
-    marginTop: DesignAssetLayout.spacing.md,
+    marginTop: DesignSystem.spacing.md,
   },
   resendButtonText: {
-    color: DesignAssetColors.buttons.primary.text,
+    color: DesignSystem.colors.neutral[50],
     fontWeight: '600',
     fontSize: 14,
   },
   plansRow: {
     flexDirection: 'row',
-    gap: DesignAssetLayout.spacing.md,
-    marginBottom: DesignAssetLayout.spacing.lg,
+    gap: DesignSystem.spacing.md,
+    marginBottom: DesignSystem.spacing.lg,
     justifyContent: 'center',
   },
   planCard: {
@@ -479,7 +475,7 @@ const styles = StyleSheet.create({
   planCardSelected: {
     opacity: 1,
     borderWidth: 2,
-    borderColor: DesignAssetColors.teal.primary,
+    borderColor: DesignSystem.colors.primary[500],
   },
   planIcon: {
     fontSize: 32,
@@ -488,98 +484,98 @@ const styles = StyleSheet.create({
   planLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
     marginBottom: 2,
   },
   planPrice: {
     fontSize: 18,
     fontWeight: '700',
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
   },
   planPm: {
     fontSize: 12,
-    color: DesignAssetColors.text.white,
+    color: DesignSystem.colors.neutral[50],
   },
   activateButton: {
     // position: 'absolute',
     right: 4,
     top: 4,
     bottom: 4,
-    backgroundColor: DesignAssetColors.buttons.primary.background,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
-    paddingHorizontal: DesignAssetLayout.spacing.lg,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.md,
+    paddingHorizontal: DesignSystem.spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',
     minWidth: 80,
   },
   activateButtonText: {
-    color: DesignAssetColors.buttons.primary.text,
+    color: DesignSystem.colors.neutral[50],
     fontSize: 14,
     fontWeight: '600',
   },
   paymentRow: {
     alignItems: 'center',
-    marginBottom: DesignAssetLayout.spacing.md,
+    marginBottom: DesignSystem.spacing.md,
   },
   paymentText: {
     fontSize: 16,
-    color: DesignAssetColors.text.primary,
+    color: DesignSystem.colors.neutral[800],
     fontWeight: '600',
   },
   payButton: {
-    backgroundColor: DesignAssetColors.buttons.primary.background,
-    borderRadius: DesignAssetLayout.borderRadius.medium,
+    backgroundColor: DesignSystem.colors.primary[500],
+    borderRadius: DesignSystem.borderRadius.md,
     paddingVertical: 12,
     alignItems: 'center',
-    marginTop: DesignAssetLayout.spacing.md,
-    marginBottom: DesignAssetLayout.spacing.sm,
+    marginTop: DesignSystem.spacing.md,
+    marginBottom: DesignSystem.spacing.sm,
   },
   payButtonText: {
-    color: DesignAssetColors.buttons.primary.text,
+    color: DesignSystem.colors.neutral[50],
     fontSize: 16,
     fontWeight: '700',
   },
   termsRow: {
     alignItems: 'center',
-    marginTop: DesignAssetLayout.spacing.sm,
+    marginTop: DesignSystem.spacing.sm,
   },
   termsRowCheckbox: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: DesignAssetLayout.spacing.sm,
-    marginBottom: DesignAssetLayout.spacing.sm,
+    marginTop: DesignSystem.spacing.sm,
+    marginBottom: DesignSystem.spacing.sm,
   },
   checkbox: {
     marginRight: 8,
     padding: 2,
   },
   termsText: {
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
     textDecorationLine: 'underline',
     fontWeight: '500',
     fontSize: 14,
   },
   termsTextCheckbox: {
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
     fontWeight: '500',
     fontSize: 14,
   },
   termsTextChecked: {
-    color: DesignAssetColors.teal.primary,
+    color: DesignSystem.colors.primary[500],
   },
   loginContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: DesignAssetLayout.spacing.lg,
+    marginTop: DesignSystem.spacing.lg,
   },
   loginText: {
     fontSize: 14,
-    color: DesignAssetColors.text.secondary,
+    color: DesignSystem.colors.neutral[600],
   },
   loginLink: {
     fontSize: 14,
-    color: DesignAssetColors.teal.primary,
+    color: DesignSystem.colors.primary[500],
     fontWeight: '500',
     textDecorationLine: 'underline',
   },
