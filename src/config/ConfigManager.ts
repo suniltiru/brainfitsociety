@@ -103,7 +103,7 @@ class ConfigurationManager {
 
   public getApiBaseUrl(): string {
     if (this.isDevelopment()) {
-      return process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
+      return process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001/api';
     }
     return process.env.EXPO_PUBLIC_API_URL || 'https://api.brainfitsociety.com';
   }

@@ -11,15 +11,20 @@ type AuthAction =
   | { type: 'AUTH_SUCCESS'; payload: { user: User; token: string; refreshToken: string } }
   | { type: 'AUTH_ERROR'; payload: string }
   | { type: 'AUTH_LOGOUT' }
-  | { type: 'UPDATE_USER'; payload: Partial<User> };
+  | { type: 'AUTH_INITIALIZED' }
+  | { type: 'UPDATE_USER'; payload: Partial<User> }
+  | { type: 'REQUIRE_2FA'; payload: { method: string; userEmail?: string; userPhone?: string } }
+  | { type: '2FA_SUCCESS' }
+  | { type: '2FA_ERROR'; payload: string };
 
 // Auth Context Type
 interface AuthContextType {
   state: AuthState;
   login: (credentials: LoginCredentials) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: () => Promise<{ redirectTo?: string }>;
   updateUser: (userData: Partial<User>) => void;
   clearError: () => void;
+  complete2FA: (code: string, method: 'sms' | 'totp' | 'backup') => Promise<void>;
 }
 
 // Initial State
@@ -34,6 +39,10 @@ const initialState: AuthState = {
   session: null,
   permissions: [],
   error: null,
+  requires2FA: false,
+  twoFAMethod: undefined,
+  twoFAUserEmail: undefined,
+  twoFAUserPhone: undefined,
 };
 
 // Auth Reducer
@@ -47,6 +56,7 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
         ...state,
         isLoading: false,
         isAuthenticated: true,
+        isInitialized: true,
         user: action.payload.user,
         token: action.payload.token,
         refreshToken: action.payload.refreshToken,
@@ -61,16 +71,59 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
         user: null,
         token: null,
         refreshToken: null,
+        requires2FA: false,
+        twoFAMethod: undefined,
+        twoFAUserEmail: undefined,
+        twoFAUserPhone: undefined,
         error: action.payload,
       };
 
     case 'AUTH_LOGOUT':
-      return initialState;
+      return {
+        ...initialState,
+        isInitialized: true, // Keep initialized state
+      };
+
+    case 'AUTH_INITIALIZED':
+      return {
+        ...state,
+        isLoading: false,
+        isInitialized: true,
+      };
 
     case 'UPDATE_USER':
       return {
         ...state,
         user: state.user ? { ...state.user, ...action.payload } : null,
+      };
+
+    case 'REQUIRE_2FA':
+      return {
+        ...state,
+        isLoading: false,
+        requires2FA: true,
+        twoFAMethod: action.payload.method,
+        twoFAUserEmail: action.payload.userEmail,
+        twoFAUserPhone: action.payload.userPhone,
+        error: null,
+      };
+
+    case '2FA_SUCCESS':
+      return {
+        ...state,
+        isLoading: false,
+        requires2FA: false,
+        twoFAMethod: undefined,
+        twoFAUserEmail: undefined,
+        twoFAUserPhone: undefined,
+        error: null,
+      };
+
+    case '2FA_ERROR':
+      return {
+        ...state,
+        isLoading: false,
+        error: action.payload,
       };
 
     default:
@@ -123,10 +176,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             payload: { user, token, refreshToken: refreshToken || '' },
           });
         } else {
-          dispatch({ type: 'AUTH_LOADING', payload: false });
+          dispatch({ type: 'AUTH_INITIALIZED' });
         }
       } catch (error) {
-        dispatch({ type: 'AUTH_LOADING', payload: false });
+        dispatch({ type: 'AUTH_INITIALIZED' });
       }
     };
 
@@ -144,6 +197,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
       
       if (response.success && response.data) {
+        // Check if 2FA is required
+        if (response.data.requires2FA) {
+          dispatch({
+            type: 'REQUIRE_2FA',
+            payload: {
+              method: response.data.user2FAMethod || 'sms',
+              userEmail: credentials.email,
+              userPhone: response.data.user?.phone,
+            },
+          });
+          return; // Don't complete login yet
+        }
+
+        // Complete normal login (no 2FA required)
         const { user, tokens } = response.data;
 
         // Transform the service user to our app User type
@@ -182,18 +249,38 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Logout function
-  const logout = async (): Promise<void> => {
+  const logout = async (): Promise<{ redirectTo?: string }> => {
+    console.log('🚪 AuthContext: logout() called');
     try {
-      await authService.logout();
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
+      const response = await authService.logout();
+      console.log('🚪 AuthContext: logout API response:', response);
+      
+      // Clear local storage
       await SecureStorageService.multiRemove([
         STORAGE_KEYS.auth.token,
         STORAGE_KEYS.auth.refreshToken,
         STORAGE_KEYS.auth.user,
       ]);
+      console.log('🚪 AuthContext: local storage cleared');
+      
       dispatch({ type: 'AUTH_LOGOUT' });
+      console.log('🚪 AuthContext: AUTH_LOGOUT dispatched');
+      
+      return response.data || { redirectTo: '/login' };
+    } catch (error) {
+      console.error('🚪 AuthContext: logout error:', error);
+      
+      // Even if API call fails, clear local data
+      await SecureStorageService.multiRemove([
+        STORAGE_KEYS.auth.token,
+        STORAGE_KEYS.auth.refreshToken,
+        STORAGE_KEYS.auth.user,
+      ]);
+      console.log('🚪 AuthContext: local storage cleared after error');
+      
+      dispatch({ type: 'AUTH_LOGOUT' });
+      console.log('🚪 AuthContext: AUTH_LOGOUT dispatched after error');
+      return { redirectTo: '/login' };
     }
   };
 
@@ -214,8 +301,54 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  // Complete 2FA verification and login
+  const complete2FA = async (code: string, method: 'sms' | 'totp' | 'backup'): Promise<void> => {
+    dispatch({ type: 'AUTH_LOADING', payload: true });
+
+    try {
+      const response = await authService.complete2FALogin(code, method);
+      
+      if (response.success && response.data) {
+        const { user, tokens } = response.data;
+
+        // Transform the service user to our app User type
+        const appUser: User = {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatar: user.avatar,
+          createdAt: user.createdAt || new Date().toISOString(),
+          updatedAt: user.updatedAt || new Date().toISOString(),
+        };
+
+        await Promise.all([
+          SecureStorageService.setItem(STORAGE_KEYS.auth.token, tokens.accessToken),
+          SecureStorageService.setItem(STORAGE_KEYS.auth.refreshToken, tokens.refreshToken),
+          SecureStorageService.setItem(STORAGE_KEYS.auth.user, JSON.stringify(appUser)),
+        ]);
+
+        dispatch({ type: '2FA_SUCCESS' });
+        dispatch({ 
+          type: 'AUTH_SUCCESS', 
+          payload: { 
+            user: appUser, 
+            token: tokens.accessToken, 
+            refreshToken: tokens.refreshToken 
+          } 
+        });
+      } else {
+        throw new Error(response.error || '2FA verification failed');
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '2FA verification failed';
+      dispatch({ type: '2FA_ERROR', payload: errorMessage });
+      throw error;
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ state, login, logout, updateUser, clearError }}>
+    <AuthContext.Provider value={{ state, login, logout, updateUser, clearError, complete2FA }}>
       {children}
     </AuthContext.Provider>
   );

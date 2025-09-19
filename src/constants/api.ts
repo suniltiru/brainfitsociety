@@ -3,7 +3,7 @@
 export const API_CONFIG = {
   version: '1.0.0',
   baseURL: {
-    development: 'http://localhost:3000/api',
+    development: 'http://localhost:3001/api',
     production: 'https://api.brainfitsociety.com',
   },
   timeout: 30000,

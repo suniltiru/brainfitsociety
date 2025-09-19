@@ -247,6 +247,11 @@ export class BaseHttpClient {
         throw new ApiError('Request timeout', ErrorCode.TIMEOUT, 408);
       }
       
+      // If it's already an ApiError (like from parseResponse), preserve it
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      
       throw new ApiError(
         'Network error',
         ErrorCode.NETWORK_ERROR,
@@ -267,7 +272,7 @@ export class BaseHttpClient {
     }
 
     if (!response.ok) {
-      const errorMessage = (data as any)?.message || `HTTP ${response.status}`;
+      const errorMessage = (data as any)?.error || (data as any)?.message || `HTTP ${response.status}`;
       const errorCode = (data as any)?.code || `HTTP_${response.status}`;
       
       const errorDetails = data ? [{ 
@@ -317,7 +322,7 @@ export class BaseHttpClient {
 
     // Add authorization header if token exists
     try {
-      const token = await AsyncStorage.getItem('@auth_token');
+      const token = await AsyncStorage.getItem('@brainfitsociety:auth_token');
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }

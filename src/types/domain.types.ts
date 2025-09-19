@@ -15,7 +15,14 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;
-  TwoFactorAuth: { email: string };
+  TwoFactorSetup: undefined;
+  TwoFactorAuth: {
+    method: 'sms' | 'totp' | 'email';
+    phone?: string;
+    email?: string;
+    totpSecret?: string;
+    isSetup?: boolean;
+  };
   Home: undefined;
   Profile: undefined;
   Overview: undefined;
@@ -200,6 +207,11 @@ export interface AuthState {
   session: SessionInfo | null;
   permissions: string[];
   error: string | null;
+  // 2FA-related state
+  requires2FA: boolean;
+  twoFAMethod?: string;
+  twoFAUserEmail?: string;
+  twoFAUserPhone?: string;
 }
 
 // Authentication request/response types

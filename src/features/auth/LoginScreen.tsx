@@ -1,5 +1,5 @@
 // LoginScreen - Adobe XD Design Implementation with Correct Colors
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -31,6 +31,18 @@ const LoginScreen = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  // Handle 2FA navigation when state changes
+  useEffect(() => {
+    if (state.requires2FA) {
+      navigation.navigate('TwoFactorAuth', {
+        method: (state.twoFAMethod || 'sms') as 'sms' | 'totp' | 'email',
+        phone: state.twoFAUserPhone,
+        email: state.twoFAUserEmail,
+        isSetup: false,
+      });
+    }
+  }, [state.requires2FA, state.twoFAMethod, state.twoFAUserPhone, state.twoFAUserEmail, navigation]);
+
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       showError('validation');
@@ -39,7 +51,7 @@ const LoginScreen = () => {
 
     try {
       await login({ email, password });
-      // Navigation will be handled by auth context
+      // 2FA navigation will be handled by useEffect when state changes
     } catch (error) {
       showError('unauthorized');
     }

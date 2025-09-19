@@ -1,6 +1,6 @@
 // Clean Root Navigator - Production-Ready Navigation
-import React from 'react';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import React, { useEffect, useRef } from 'react';
+import { NavigationContainer, DefaultTheme, NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useAuth } from '../contexts/AuthContext';
@@ -50,6 +50,28 @@ const navigationTheme = {
 
 const RootNavigator: React.FC = () => {
   const { state: authState } = useAuth();
+  const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
+
+  // Handle navigation reset when auth state changes
+  useEffect(() => {
+    console.log('🧭 RootNavigator: Auth state changed:', JSON.stringify({
+      isInitialized: authState.isInitialized,
+      isAuthenticated: authState.isAuthenticated,
+      requires2FA: authState.requires2FA,
+      isLoading: authState.isLoading
+    }));
+    
+    if (authState.isInitialized && navigationRef.current) {
+      if (!authState.isAuthenticated && !authState.requires2FA) {
+        console.log('🧭 RootNavigator: Resetting navigation to Splash');
+        // User logged out or session expired, reset to login
+        navigationRef.current.reset({
+          index: 0,
+          routes: [{ name: 'Splash' }],
+        });
+      }
+    }
+  }, [authState.isAuthenticated, authState.isInitialized, authState.requires2FA]);
 
   // Show enhanced loading screen during auth state determination
   if (authState.isLoading) {
@@ -62,7 +84,7 @@ const RootNavigator: React.FC = () => {
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer theme={navigationTheme} ref={navigationRef}>
       <Stack.Navigator
         initialRouteName={authState.isAuthenticated ? "Welcome" : "Splash"}
         screenOptions={{
