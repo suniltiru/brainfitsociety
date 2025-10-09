@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ActivityIndicator, StyleSheet, Modal, Text } from 'react-native';
 import LottieView from 'lottie-react-native';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme';
 
 interface LoaderOverlayProps {
   visible: boolean;
@@ -11,6 +11,33 @@ interface LoaderOverlayProps {
 }
 
 const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible, message, useLottie, lottieSource }) => {
+  const { colors, spacing, typography, borderRadius } = useAppTheme();
+
+  const styles = StyleSheet.create({
+    overlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: `rgba(0, 0, 0, 0.6)`,
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 999,
+    },
+    lottie: {
+      width: 120,
+      height: 120,
+    },
+    messageBox: {
+      marginTop: spacing.md,
+      backgroundColor: `rgba(0, 0, 0, 0.7)`,
+      padding: spacing.md,
+      borderRadius: borderRadius.sm,
+    },
+    messageText: {
+      ...typography.body1,
+      color: colors.neutral.white,
+      textAlign: 'center',
+    },
+  });
+
   if (!visible) return null;
   return (
     <Modal
@@ -26,7 +53,7 @@ const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible, message, useLott
         {useLottie && lottieSource ? (
           <LottieView source={lottieSource} autoPlay loop style={styles.lottie} />
         ) : (
-          <ActivityIndicator size="large" color={DesignSystem.colors.neutral.white} accessibilityLabel="Loading" />
+          <ActivityIndicator size="large" color={colors.neutral.white} accessibilityLabel="Loading" />
         )}
         {message ? (
           <View style={styles.messageBox} accessible accessibilityLabel={message}>
@@ -37,30 +64,5 @@ const LoaderOverlay: React.FC<LoaderOverlayProps> = ({ visible, message, useLott
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  overlay: {
-    ...DesignSystem.utils.layout.absoluteFill,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.black, 0.6),
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 999,
-  },
-  lottie: {
-    width: 120,
-    height: 120,
-  },
-  messageBox: {
-    marginTop: DesignSystem.spacing.md,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.black, 0.7),
-    padding: DesignSystem.spacing.md,
-    borderRadius: DesignSystem.borderRadius.sm,
-  },
-  messageText: {
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral.white,
-    textAlign: 'center',
-  },
-});
 
 export default LoaderOverlay;

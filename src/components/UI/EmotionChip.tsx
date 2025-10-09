@@ -2,8 +2,7 @@ import React from 'react';
 import { TouchableOpacity, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface EmotionChipProps {
   emotion: string;
@@ -20,14 +19,33 @@ export const EmotionChip: React.FC<EmotionChipProps> = ({
   emoji,
   color,
 }) => {
-  const { theme } = useThemeMode();
+  // Dynamic theme for proper dark/light mode support
+  const { colors, spacing, typography, isDark, theme } = useAppTheme();
 
   const getEmotionColor = (emotionName: string): string => {
     const name = emotionName.toLowerCase();
-    if (DesignSystem.colors.emotions[name as keyof typeof DesignSystem.colors.emotions]) {
-      return DesignSystem.colors.emotions[name as keyof typeof DesignSystem.colors.emotions];
-    }
-    return color || DesignSystem.colors.primary.main;
+    // Emotion color mapping using theme colors
+    const emotionColors: { [key: string]: string } = {
+      happy: colors.semantic.success,
+      sad: colors.semantic.info,
+      angry: colors.semantic.error,
+      anxious: colors.semantic.warning,
+      excited: colors.primary.main,
+      frustrated: colors.semantic.error,
+      calm: colors.accent.main,
+      overwhelmed: colors.semantic.warning,
+      grateful: colors.semantic.success,
+      lonely: colors.neutral[500],
+      confident: colors.primary.main,
+      worried: colors.semantic.warning,
+      content: colors.semantic.success,
+      stressed: colors.semantic.error,
+      hopeful: colors.primary.light,
+      disappointed: colors.neutral[600],
+      energetic: colors.secondary.main,
+      tired: colors.neutral[400],
+    };
+    return emotionColors[name] || color || colors.primary.main;
   };
 
   const getEmotionEmoji = (emotionName: string): string => {
@@ -59,6 +77,44 @@ export const EmotionChip: React.FC<EmotionChipProps> = ({
 
   const emotionColor = getEmotionColor(emotion);
   const emotionEmoji = getEmotionEmoji(emotion);
+  
+  // Dynamic styles that can access theme variables
+  const styles = StyleSheet.create({
+    chipContainer: {
+      margin: 6,
+    },
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      borderRadius: 24, // xl border radius
+      minHeight: 44,
+      shadowColor: colors.neutral[900],
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    selectedChip: {
+      borderWidth: 0,
+    },
+    unselectedChip: {
+      backgroundColor: colors.neutral.white,
+      borderWidth: 2,
+    },
+    emoji: {
+      fontSize: 18,
+      marginRight: 8,
+    },
+    chipText: {
+      ...typography.body2,
+      fontWeight: '600',
+    },
+    selectedText: {
+      color: colors.neutral.white,
+    },
+  });
 
   if (selected) {
     return (
@@ -85,38 +141,5 @@ export const EmotionChip: React.FC<EmotionChipProps> = ({
     </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({
-  chipContainer: {
-    margin: 6,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: DesignSystem.borderRadius.xl,
-    minHeight: 44,
-    ...DesignSystem.shadows.sm,
-  },
-  selectedChip: {
-    borderWidth: 0,
-  },
-  unselectedChip: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderWidth: 2,
-  },
-  emoji: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  chipText: {
-    ...DesignSystem.typography.body2,
-    fontWeight: '600',
-  },
-  selectedText: {
-    color: DesignSystem.colors.neutral.white,
-  },
-});
 
 export default EmotionChip;

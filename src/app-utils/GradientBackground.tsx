@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from '../hooks/useTheme';
+import { useAppTheme } from '../theme';
 
 interface GradientBackgroundProps {
   style?: any;
@@ -9,14 +9,14 @@ interface GradientBackgroundProps {
 }
 
 const GradientBackground: React.FC<GradientBackgroundProps> = ({ style, children }) => {
-  const { theme } = useThemeMode();
-  const colors: [string, string] = [
-    theme.colors.gradientStart || theme.colors.background,
-    theme.colors.gradientEnd || theme.colors.card,
+  const { colors } = useAppTheme();
+  const gradientColors: [string, string] = [
+    colors.gradients.primary[0],
+    colors.gradients.primary[1],
   ];
   return (
     <LinearGradient
-      colors={colors}
+      colors={gradientColors}
       style={[styles.gradient, style]}
       start={[0, 0]}
       end={[0, 1]}

@@ -7,13 +7,16 @@ import { useSelector } from 'react-redux';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import type { RootState } from '../../store/store';
 import type { RootStackParamList } from '../../types';
 
 const OverviewScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const testFlow = useSelector((state: RootState) => state.testFlow);
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   
   // Mock data - would come from API/Redux
   const stats = {
@@ -29,7 +32,7 @@ const OverviewScreen = () => {
       title: 'Take Assessment',
       description: 'Start a new wellness assessment',
       icon: '📋',
-      onPress: () => navigation.navigate('TestStep1Emotions')
+      onPress: () => navigation.navigate('EmotionsTestExplanation')
     },
     {
       id: 'view-history',
@@ -50,7 +53,7 @@ const OverviewScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
+        colors={[colors.primary.main, colors.primary.light]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -94,9 +97,9 @@ const OverviewScreen = () => {
               </Text>
               <Button
                 mode="contained"
-                onPress={() => navigation.navigate('TestStep1Emotions')}
+                onPress={() => navigation.navigate('EmotionsTestExplanation')}
                 style={styles.continueButton}
-                buttonColor={Colors.secondary.main}
+                buttonColor={colors.secondary.main}
               >
                 Continue Assessment
               </Button>
@@ -143,7 +146,7 @@ const OverviewScreen = () => {
               mode="outlined"
               onPress={() => navigation.navigate('MyTests')}
               style={styles.viewDetailsButton}
-              textColor={Colors.primary.main}
+              textColor={colors.primary.main}
             >
               View Details
             </Button>
@@ -154,7 +157,7 @@ const OverviewScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -162,44 +165,44 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
     alignItems: 'center',
   },
   headerTitle: {
-    ...Typography.h1,
-    color: Colors.neutral.white,
-    marginBottom: Spacing.xs,
+    ...typography.h1,
+    color: colors.neutral.white,
+    marginBottom: spacing.xs,
   },
   headerSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
+    ...typography.body2,
+    color: colors.neutral.white,
     opacity: 0.9,
     textAlign: 'center',
   },
   scrollView: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   scrollContent: {
-    paddingBottom: Spacing.xl,
+    paddingBottom: spacing.xl,
   },
   statsCard: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
+    shadowColor: colors.neutral[900],
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
     elevation: 12,
   },
   sectionTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.lg,
+    ...typography.h3,
+    color: colors.neutral[900],
+    marginBottom: spacing.lg,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -209,42 +212,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    ...Typography.h1,
-    color: Colors.primary.main,
-    marginBottom: Spacing.xs,
+    ...typography.h1,
+    color: colors.primary.main,
+    marginBottom: spacing.xs,
   },
   statLabel: {
-    ...Typography.caption,
-    color: Colors.neutral[600],
+    ...typography.caption,
+    color: colors.neutral[600],
     textAlign: 'center',
   },
   progressCard: {
-    backgroundColor: Colors.secondary.main + '15',
+    backgroundColor: colors.secondary.main + '15',
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
     borderLeftWidth: 4,
-    borderLeftColor: Colors.secondary.main,
+    borderLeftColor: colors.secondary.main,
   },
   progressTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.sm,
+    ...typography.h3,
+    color: colors.neutral[900],
+    marginBottom: spacing.sm,
   },
   progressDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.lg,
+    ...typography.body2,
+    color: colors.neutral[600],
+    marginBottom: spacing.lg,
   },
   continueButton: {
     borderRadius: 12,
   },
   actionsCard: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
+    shadowColor: colors.neutral[900],
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -253,18 +256,18 @@ const styles = StyleSheet.create({
   actionItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.md,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.neutral[200],
+    borderBottomColor: colors.neutral[200],
   },
   actionIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primary.main + '10',
+    backgroundColor: colors.primary.main + '10',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   actionIconText: {
     fontSize: 18,
@@ -273,23 +276,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionTitle: {
-    ...Typography.body1,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.xs,
+    ...typography.body1,
+    color: colors.neutral[900],
+    marginBottom: spacing.xs,
   },
   actionDescription: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
+    ...typography.caption,
+    color: colors.neutral[500],
   },
   actionArrow: {
-    ...Typography.h3,
-    color: Colors.neutral[400],
+    ...typography.h3,
+    color: colors.neutral[400],
   },
   lastTestCard: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    shadowColor: colors.neutral[900],
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -298,43 +301,43 @@ const styles = StyleSheet.create({
   lastTestContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   scoreCircle: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: Colors.primary.main + '20',
+    backgroundColor: colors.primary.main + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   scoreText: {
-    ...Typography.h3,
-    color: Colors.primary.main,
+    ...typography.h3,
+    color: colors.primary.main,
     fontWeight: 'bold',
   },
   lastTestInfo: {
     flex: 1,
   },
   lastTestTitle: {
-    ...Typography.body1,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.xs,
+    ...typography.body1,
+    color: colors.neutral[900],
+    marginBottom: spacing.xs,
   },
   lastTestDate: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
-    marginBottom: Spacing.xs,
+    ...typography.caption,
+    color: colors.neutral[500],
+    marginBottom: spacing.xs,
   },
   lastTestStatus: {
-    ...Typography.caption,
-    color: Colors.semantic.success,
+    ...typography.caption,
+    color: colors.semantic.success,
     fontWeight: '600',
   },
   viewDetailsButton: {
     borderRadius: 12,
-    borderColor: Colors.primary.main,
+    borderColor: colors.primary.main,
   },
 });
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 import { Text } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface BFButtonProps {
   title: string;
@@ -29,17 +29,32 @@ export const BFButton: React.FC<BFButtonProps> = ({
   style,
   textStyle,
 }) => {
+  // Dynamic theme for proper dark/light mode support
+  const { colors, spacing, typography, isDark, theme } = useAppTheme();
+  
+  // Dynamic styles that can access theme variables
+  const styles = StyleSheet.create({
+    contentContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconContainer: {
+      marginRight: spacing.sm,
+    },
+  });
+  
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
       height: size === 'sm' ? 36 : size === 'lg' ? 56 : 48,
-      paddingHorizontal: size === 'sm' ? DesignSystem.spacing.md : size === 'lg' ? DesignSystem.spacing.xl : DesignSystem.spacing.lg,
-      paddingVertical: size === 'sm' ? DesignSystem.spacing.sm : DesignSystem.spacing.md,
-      borderRadius: DesignSystem.borderRadius.md,
+      paddingHorizontal: size === 'sm' ? spacing.md : size === 'lg' ? spacing.xl : spacing.lg,
+      paddingVertical: size === 'sm' ? spacing.sm : spacing.md,
+      borderRadius: 12,
       justifyContent: 'center',
       alignItems: 'center',
       flexDirection: 'row',
       opacity: disabled ? 0.6 : 1,
-      ...DesignSystem.shadows.md,
+      ...{shadowOffset: {width: 0, height: 2}, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3},
     };
 
     if (fullWidth) {
@@ -51,7 +66,7 @@ export const BFButton: React.FC<BFButtonProps> = ({
         return {
           ...baseStyle,
           borderWidth: 2,
-          borderColor: DesignSystem.colors.primary.main,
+          borderColor: colors.primary.main,
           backgroundColor: 'transparent',
         };
       case 'ghost':
@@ -68,21 +83,21 @@ export const BFButton: React.FC<BFButtonProps> = ({
 
   const getTextStyle = () => {
     const baseTextStyle = {
-      ...DesignSystem.typography.button,
+      ...typography.button,
       fontSize: size === 'sm' ? 14 : size === 'lg' ? 18 : 16,
     };
 
     switch (variant) {
       case 'primary':
-        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
+        return { ...baseTextStyle, color: colors.neutral.white };
       case 'secondary':
-        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
+        return { ...baseTextStyle, color: colors.neutral.white };
       case 'outline':
-        return { ...baseTextStyle, color: DesignSystem.colors.primary.main };
+        return { ...baseTextStyle, color: colors.primary.main };
       case 'ghost':
-        return { ...baseTextStyle, color: DesignSystem.colors.neutral[700] };
+        return { ...baseTextStyle, color: colors.neutral[700] };
       default:
-        return { ...baseTextStyle, color: DesignSystem.colors.neutral.white };
+        return { ...baseTextStyle, color: colors.neutral.white };
     }
   };
 
@@ -90,11 +105,11 @@ export const BFButton: React.FC<BFButtonProps> = ({
     if (gradient && gradient.length >= 2) return [gradient[0], gradient[1]];
     switch (variant) {
       case 'primary':
-        return DesignSystem.colors.gradients.primary;
+        return [colors.primary.main, colors.primary.main];
       case 'secondary':
-        return DesignSystem.colors.gradients.secondary;
+        return [colors.secondary.main, colors.secondary.main];
       default:
-        return DesignSystem.colors.gradients.primary;
+        return [colors.primary.main, colors.primary.main];
     }
   };
 
@@ -136,16 +151,5 @@ export const BFButton: React.FC<BFButtonProps> = ({
     </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({
-  contentContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconContainer: {
-    marginRight: DesignSystem.spacing.sm,
-  },
-});
 
 export default BFButton;

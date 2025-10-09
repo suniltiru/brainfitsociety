@@ -2,8 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useAppTheme } from '../../theme';
 
 interface BehaviorCardProps {
   behavior: string;
@@ -22,7 +21,7 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
   onFrequencyChange,
   emoji,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const getCategoryEmoji = (cat: string): string => {
     if (emoji) return emoji;
@@ -44,28 +43,28 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
 
   const getCategoryGradient = (cat: string): [string, string] => {
     const gradientMap: { [key: string]: [string, string] } = {
-      health: [GradientPresets.wellness[0], GradientPresets.wellness[1]],
-      exercise: [GradientPresets.energetic[0], GradientPresets.energetic[1]],
-      sleep: [GradientPresets.calm[0], GradientPresets.calm[1]],
-      nutrition: [GradientPresets.success[0], GradientPresets.success[1]],
-      work: [GradientPresets.info[0], GradientPresets.info[1]],
-      social: [GradientPresets.emotional[0], GradientPresets.emotional[1]],
-      leisure: [GradientPresets.secondary[0], GradientPresets.secondary[1]],
-      mindfulness: [GradientPresets.calm[0], GradientPresets.calm[1]],
-      habits: [GradientPresets.primary[0], GradientPresets.primary[1]],
-      routine: [GradientPresets.info[0], GradientPresets.info[1]],
+      health: [colors.semantic.success, colors.primary.main],
+      exercise: [colors.semantic.warning, colors.secondary.main],
+      sleep: [colors.primary.light, colors.primary.main],
+      nutrition: [colors.semantic.success, colors.secondary.main],
+      work: [colors.primary.main, colors.primary.dark],
+      social: [colors.secondary.main, colors.secondary.dark],
+      leisure: [colors.secondary.main, colors.secondary.dark],
+      mindfulness: [colors.primary.light, colors.primary.main],
+      habits: [colors.primary.main, colors.primary.dark],
+      routine: [colors.primary.main, colors.primary.dark],
     };
-    return gradientMap[cat.toLowerCase()] || [GradientPresets.primary[0], GradientPresets.primary[1]];
+    return gradientMap[cat.toLowerCase()] || [colors.primary.main, colors.primary.dark];
   };
 
   const getFrequencyColor = (freq: string): string => {
     switch (freq) {
-      case 'never': return DesignSystem.colors.neutral[400];
-      case 'rarely': return DesignSystem.colors.semantic.warning;
-      case 'sometimes': return DesignSystem.colors.secondary.main;
-      case 'often': return DesignSystem.colors.semantic.success;
-      case 'always': return DesignSystem.colors.semantic.success;
-      default: return DesignSystem.colors.neutral[400];
+      case 'never': return colors.neutral[400];
+      case 'rarely': return colors.semantic.warning;
+      case 'sometimes': return colors.secondary.main;
+      case 'often': return colors.semantic.success;
+      case 'always': return colors.semantic.success;
+      default: return colors.neutral[400];
     }
   };
 
@@ -75,8 +74,81 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
   const categoryEmoji = getCategoryEmoji(category);
   const categoryGradient = getCategoryGradient(category);
 
+  const styles = StyleSheet.create({
+    container: {
+      borderRadius: borderRadius.lg,
+      marginVertical: spacing.sm,
+      marginHorizontal: spacing.md,
+      overflow: 'hidden',
+      backgroundColor: colors.neutral.white,
+      ...shadows.md,
+    },
+    header: {
+      padding: spacing.md,
+    },
+    headerContent: {
+      alignItems: 'center',
+    },
+    categoryText: {
+      ...typography.h6,
+      color: colors.neutral.white,
+      fontWeight: '600',
+    },
+    content: {
+      padding: spacing.lg,
+    },
+    behaviorTitle: {
+      ...typography.h5,
+      marginBottom: spacing.sm,
+      fontWeight: '600',
+      color: colors.neutral[900],
+    },
+    description: {
+      ...typography.body2,
+      marginBottom: spacing.lg,
+      opacity: 0.8,
+      lineHeight: 20,
+      color: colors.neutral[700],
+    },
+    frequencyContainer: {
+      marginTop: spacing.md,
+    },
+    frequencyLabel: {
+      ...typography.body1,
+      marginBottom: spacing.md,
+      fontWeight: '500',
+      color: colors.neutral[900],
+    },
+    frequencyOptions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      marginBottom: spacing.md,
+    },
+    frequencyButton: {
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: borderRadius.md,
+      borderWidth: 2,
+      marginVertical: spacing.xs,
+      minWidth: 60,
+      alignItems: 'center',
+    },
+    frequencyText: {
+      ...typography.caption,
+      fontSize: 12,
+    },
+    selectionDisplay: {
+      alignItems: 'center',
+      marginTop: spacing.sm,
+    },
+    selectionChip: {
+      elevation: 2,
+    },
+  });
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.surface }]}>
+    <View style={styles.container}>
       {/* Category Header */}
       <LinearGradient
         colors={categoryGradient}
@@ -91,19 +163,19 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
 
       {/* Behavior Content */}
       <View style={styles.content}>
-        <Text style={[styles.behaviorTitle, { color: theme.colors.text }]}>
+        <Text style={styles.behaviorTitle}>
           {behavior}
         </Text>
         
         {description && (
-          <Text style={[styles.description, { color: theme.colors.text }]}>
+          <Text style={styles.description}>
             {description}
           </Text>
         )}
 
         {/* Frequency Selector */}
         <View style={styles.frequencyContainer}>
-          <Text style={[styles.frequencyLabel, { color: theme.colors.text }]}>
+          <Text style={styles.frequencyLabel}>
             How often do you do this?
           </Text>
           
@@ -116,10 +188,10 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
                   {
                     backgroundColor: frequency === freq 
                       ? getFrequencyColor(freq) 
-                      : theme.colors.background,
+                      : colors.neutral.white,
                     borderColor: frequency === freq 
                       ? getFrequencyColor(freq) 
-                      : DesignSystem.colors.neutral[300],
+                      : colors.neutral[300],
                   }
                 ]}
                 onPress={() => onFrequencyChange(freq)}
@@ -130,8 +202,8 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
                     styles.frequencyText, 
                     { 
                       color: frequency === freq 
-                        ? DesignSystem.colors.neutral.white 
-                        : theme.colors.text,
+                        ? colors.neutral.white 
+                        : colors.neutral[900],
                       fontWeight: frequency === freq ? '600' : '400',
                     }
                   ]}
@@ -146,7 +218,7 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
           <View style={styles.selectionDisplay}>
             <Chip
               style={[styles.selectionChip, { backgroundColor: getFrequencyColor(frequency) }]}
-              textStyle={{ color: DesignSystem.colors.neutral.white, fontWeight: '600' }}
+              textStyle={{ color: colors.neutral.white, fontWeight: '600' }}
             >
               Currently: {frequency.charAt(0).toUpperCase() + frequency.slice(1)}
             </Chip>
@@ -156,74 +228,5 @@ export const BehaviorCard: React.FC<BehaviorCardProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: DesignSystem.borderRadius.lg,
-    marginVertical: DesignSystem.spacing.sm,
-    marginHorizontal: DesignSystem.spacing.md,
-    overflow: 'hidden',
-    ...DesignSystem.shadows.md,
-  },
-  header: {
-    padding: DesignSystem.spacing.md,
-  },
-  headerContent: {
-    alignItems: 'center',
-  },
-  categoryText: {
-    ...DesignSystem.typography.h6,
-    color: DesignSystem.colors.neutral.white,
-    fontWeight: '600',
-  },
-  content: {
-    padding: DesignSystem.spacing.lg,
-  },
-  behaviorTitle: {
-    ...DesignSystem.typography.h5,
-    marginBottom: DesignSystem.spacing.sm,
-    fontWeight: '600',
-  },
-  description: {
-    ...DesignSystem.typography.body2,
-    marginBottom: DesignSystem.spacing.lg,
-    opacity: 0.8,
-    lineHeight: 20,
-  },
-  frequencyContainer: {
-    marginTop: DesignSystem.spacing.md,
-  },
-  frequencyLabel: {
-    ...DesignSystem.typography.body1,
-    marginBottom: DesignSystem.spacing.md,
-    fontWeight: '500',
-  },
-  frequencyOptions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginBottom: DesignSystem.spacing.md,
-  },
-  frequencyButton: {
-    paddingHorizontal: DesignSystem.spacing.sm,
-    paddingVertical: DesignSystem.spacing.xs,
-    borderRadius: DesignSystem.borderRadius.md,
-    borderWidth: 2,
-    marginVertical: DesignSystem.spacing.xs,
-    minWidth: 60,
-    alignItems: 'center',
-  },
-  frequencyText: {
-    ...DesignSystem.typography.caption,
-    fontSize: 12,
-  },
-  selectionDisplay: {
-    alignItems: 'center',
-    marginTop: DesignSystem.spacing.sm,
-  },
-  selectionChip: {
-    elevation: 2,
-  },
-});
 
 export default BehaviorCard;

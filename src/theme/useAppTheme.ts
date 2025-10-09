@@ -119,11 +119,56 @@ const computeAppTheme = (mode: ThemeMode, brand: BrandTheme, systemColorScheme: 
     },
   };
 
+  // Create dynamic colors based on theme mode
+  const dynamicColors = isDark ? {
+    ...DesignSystem.colors,
+    primary: {
+      ...DesignSystem.colors.primary,
+      main: '#43988E',
+      light: '#5BA8A0',
+      dark: '#2C6B63',
+    },
+    secondary: {
+      ...DesignSystem.colors.secondary,
+      main: '#10B981',
+      light: '#34D399',
+      dark: '#059669',
+    },
+    accent: {
+      ...DesignSystem.colors.accent,
+      main: '#F59E0B',
+      light: '#FCD34D',
+      dark: '#D97706',
+    },
+    neutral: {
+      ...DesignSystem.colors.neutral,
+      white: '#1E293B',    // Dark background
+      black: '#F8FAFC',    // Light text
+      50: '#0F172A',       // Darkest
+      100: '#1E293B',
+      200: '#334155',
+      300: '#475569',
+      400: '#64748B',
+      500: '#94A3B8',
+      600: '#CBD5E1',
+      700: '#E2E8F0',
+      800: '#F1F5F9',
+      900: '#F8FAFC',      // Lightest
+    },
+    semantic: {
+      ...DesignSystem.colors.semantic,
+      success: '#10B981',
+      warning: '#F59E0B',
+      error: '#EF4444',
+      info: '#3B82F6',
+    },
+  } : DesignSystem.colors;
+
   return {
     mode,
     brand,
     isDark,
-    colors: DesignSystem.colors,
+    colors: dynamicColors,
     spacing: DesignSystem.spacing,
     typography: DesignSystem.typography,
     borderRadius: DesignSystem.borderRadius,

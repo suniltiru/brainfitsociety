@@ -8,7 +8,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, Dimensions } from 'react-native';
 import { SkeletonRect, SkeletonCircle } from './LoadingComponents';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -17,6 +17,9 @@ const { width } = Dimensions.get('window');
 // ===============================
 
 export const HomeScreenSkeleton: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header Section */}
@@ -73,6 +76,9 @@ export const HomeScreenSkeleton: React.FC = () => {
 // ===============================
 
 export const ProfileScreenSkeleton: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Profile Header */}
@@ -112,6 +118,9 @@ export const ProfileScreenSkeleton: React.FC = () => {
 // ===============================
 
 export const TestListSkeleton: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header */}
@@ -155,6 +164,9 @@ export const TestListSkeleton: React.FC = () => {
 // ===============================
 
 export const DashboardSkeleton: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header with greeting */}
@@ -215,14 +227,14 @@ export const DashboardSkeleton: React.FC = () => {
 // STYLES
 // ===============================
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: DesignSystem.colors.neutral[50],
+    backgroundColor: colors.neutral[50],
   },
   header: {
-    padding: DesignSystem.spacing.lg,
-    paddingTop: DesignSystem.spacing.xl,
+    padding: spacing.lg,
+    paddingTop: spacing.xl,
   },
   headerTop: {
     flexDirection: 'row',
@@ -230,94 +242,94 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   card: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    marginHorizontal: DesignSystem.spacing.md,
-    marginBottom: DesignSystem.spacing.md,
-    borderRadius: DesignSystem.borderRadius.lg,
-    padding: DesignSystem.spacing.lg,
-    ...DesignSystem.shadows.sm,
+    backgroundColor: colors.neutral.white,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    ...shadows.sm,
   },
   section: {
-    paddingHorizontal: DesignSystem.spacing.md,
-    paddingBottom: DesignSystem.spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
   },
   thermometerArea: {
-    paddingVertical: DesignSystem.spacing.xl,
+    paddingVertical: spacing.xl,
   },
   quickActions: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: DesignSystem.spacing.md,
+    marginTop: spacing.md,
   },
   actionCard: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.md,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
     alignItems: 'center',
     minWidth: 80,
-    ...DesignSystem.shadows.sm,
+    ...shadows.sm,
   },
   listItem: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.md,
-    marginTop: DesignSystem.spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    ...DesignSystem.shadows.sm,
+    ...shadows.sm,
   },
   listContent: {
     flex: 1,
-    marginLeft: DesignSystem.spacing.md,
+    marginLeft: spacing.md,
   },
   profileHeader: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    paddingVertical: DesignSystem.spacing.xxxl,
-    paddingHorizontal: DesignSystem.spacing.lg,
-    marginBottom: DesignSystem.spacing.md,
+    backgroundColor: colors.neutral.white,
+    paddingVertical: spacing.xxxl,
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.md,
   },
   statsContainer: {
     flexDirection: 'row',
-    backgroundColor: DesignSystem.colors.neutral.white,
-    marginHorizontal: DesignSystem.spacing.md,
-    marginBottom: DesignSystem.spacing.md,
-    borderRadius: DesignSystem.borderRadius.lg,
-    padding: DesignSystem.spacing.lg,
-    ...DesignSystem.shadows.sm,
+    backgroundColor: colors.neutral.white,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    ...shadows.sm,
   },
   statItem: {
     flex: 1,
     alignItems: 'center',
   },
   menuItem: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.md,
-    marginTop: DesignSystem.spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    ...DesignSystem.shadows.sm,
+    ...shadows.sm,
   },
   filterTabs: {
     flexDirection: 'row',
-    paddingHorizontal: DesignSystem.spacing.md,
-    marginBottom: DesignSystem.spacing.md,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
   },
   filterTab: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.sm,
-    marginRight: DesignSystem.spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.sm,
+    marginRight: spacing.sm,
     minWidth: 60,
     alignItems: 'center',
-    ...DesignSystem.shadows.sm,
+    ...shadows.sm,
   },
   testCard: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.lg,
-    padding: DesignSystem.spacing.md,
-    marginTop: DesignSystem.spacing.sm,
-    ...DesignSystem.shadows.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    ...shadows.sm,
   },
   testHeader: {
     flexDirection: 'row',
@@ -328,15 +340,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: DesignSystem.spacing.md,
+    marginTop: spacing.md,
   },
   progressSection: {
-    marginTop: DesignSystem.spacing.lg,
+    marginTop: spacing.lg,
   },
   progressStats: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: DesignSystem.spacing.lg,
+    marginTop: spacing.lg,
   },
   progressStat: {
     alignItems: 'center',
@@ -345,28 +357,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginTop: DesignSystem.spacing.md,
+    marginTop: spacing.md,
   },
   insightCard: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.md,
-    width: (width - DesignSystem.spacing.md * 3) / 2,
-    marginBottom: DesignSystem.spacing.sm,
-    ...DesignSystem.shadows.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    width: (width - spacing.md * 3) / 2,
+    marginBottom: spacing.sm,
+    ...shadows.sm,
   },
   activityItem: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.md,
-    padding: DesignSystem.spacing.md,
-    marginTop: DesignSystem.spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    ...DesignSystem.shadows.sm,
+    ...shadows.sm,
   },
   activityContent: {
     flex: 1,
-    marginLeft: DesignSystem.spacing.md,
+    marginLeft: spacing.md,
   },
 });
 

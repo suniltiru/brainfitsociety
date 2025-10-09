@@ -23,15 +23,29 @@ export type RootStackParamList = {
     totpSecret?: string;
     isSetup?: boolean;
   };
+  
+  // Main Tab Navigation
+  MainTabs: undefined;
+  
+  // Individual screens (now accessed via tabs or as modals)
   Home: undefined;
   Profile: undefined;
   Overview: undefined;
   MyAccount: undefined;
   QRScanner: undefined;
+  
+  // Test explanation screens
+  EmotionsTestExplanation: undefined;
+  QuestionsTestExplanation: undefined;
+  BehaviorsTestExplanation: undefined;
+  
+  // Test flow screens
   TestStep1Emotions: undefined;
+  TestStep1SelectedEmotions: { selectedEmotions: string[] };
   TestStep2Questions: undefined;
   TestStep3Behaviors: undefined;
   TestStep4Summary: undefined;
+  TestSummaryEdit: undefined;
   Dashboard: undefined;
   MyTests: undefined;
   ChangePassword: undefined;
@@ -39,6 +53,7 @@ export type RootStackParamList = {
   EmotionalThermometer: undefined;
   Settings: undefined;
   Subscription: undefined;
+  Invoices: undefined;
   TestFinished: undefined;
 };
 

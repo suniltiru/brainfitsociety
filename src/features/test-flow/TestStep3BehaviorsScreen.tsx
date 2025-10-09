@@ -1,7 +1,9 @@
-// Enhanced Test Step 3 - Behaviors Screen - Design-Compliant
-import React, { useState, useCallback } from 'react';
+// Enhanced Test Step 3 - Behaviors Screen - Modern Clean UI with Descriptions
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import AppHeader from '../../components/layout/AppHeader';
+import { ModernTestScreen } from '../../components/layout';
 import { useSelector } from 'react-redux';
+import type { RootState } from '../../store/store';
 import {
   View,
   StyleSheet,
@@ -10,14 +12,20 @@ import {
   TouchableOpacity,
   Dimensions,
   SafeAreaView,
+  TextInput,
+  Modal,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import { Button } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
-import TestFlowHeader from '../../components/business/TestFlowHeader';
+import { useAppTheme } from '../../theme/useAppTheme';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -28,30 +36,83 @@ interface Behavior {
   impact: 'positive' | 'negative';
   frequency: number;
   icon: string;
+  description?: string; // Add description field
 }
 
-const behaviors: Omit<Behavior, 'frequency'>[] = [
-  { id: '1', name: 'Regular Exercise', impact: 'positive', icon: '🏃‍♂️' },
-  { id: '2', name: 'Meditation/Mindfulness', impact: 'positive', icon: '🧘‍♀️' },
-  { id: '3', name: 'Healthy Eating', impact: 'positive', icon: '🥗' },
-  { id: '4', name: 'Good Sleep Schedule', impact: 'positive', icon: '😴' },
-  { id: '5', name: 'Social Activities', impact: 'positive', icon: '👥' },
-  { id: '6', name: 'Reading/Learning', impact: 'positive', icon: '📚' },
-  { id: '7', name: 'Excessive Screen Time', impact: 'negative', icon: '📱' },
-  { id: '8', name: 'Procrastination', impact: 'negative', icon: '⏰' },
-  { id: '9', name: 'Unhealthy Eating', impact: 'negative', icon: '🍔' },
-  { id: '10', name: 'Poor Sleep Habits', impact: 'negative', icon: '🌙' },
-  { id: '11', name: 'Social Isolation', impact: 'negative', icon: '😔' },
-  { id: '12', name: 'Stress/Anxiety', impact: 'negative', icon: '😰' },
+const behaviors: Omit<Behavior, 'frequency' | 'description'>[] = [
+  { id: '1', name: 'Regular Exercise', impact: 'positive', icon: 'run' },
+  { id: '2', name: 'Meditation/Mindfulness', impact: 'positive', icon: 'meditation' },
+  { id: '3', name: 'Healthy Eating', impact: 'positive', icon: 'food-apple' },
+  { id: '4', name: 'Good Sleep Schedule', impact: 'positive', icon: 'sleep' },
+  { id: '5', name: 'Social Activities', impact: 'positive', icon: 'account-group' },
+  { id: '6', name: 'Reading/Learning', impact: 'positive', icon: 'book-open-variant' },
+  { id: '7', name: 'Excessive Screen Time', impact: 'negative', icon: 'cellphone' },
+  { id: '8', name: 'Procrastination', impact: 'negative', icon: 'clock-alert' },
+  { id: '9', name: 'Unhealthy Eating', impact: 'negative', icon: 'food' },
+  { id: '10', name: 'Poor Sleep Habits', impact: 'negative', icon: 'sleep-off' },
+  { id: '11', name: 'Social Isolation', impact: 'negative', icon: 'account-remove' },
+  { id: '12', name: 'Stress/Anxiety', impact: 'negative', icon: 'emoticon-stressed' },
 ];
 
 const frequencyLabels = ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'];
 
 const TestStep3BehaviorsScreen: React.FC = () => {
   const user = useSelector((state: any) => state.user);
+  const { behaviors: existingBehaviors } = useSelector((state: RootState) => state.testFlow);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const scrollViewRef = useRef<ScrollView>(null);
   const [selectedBehaviors, setSelectedBehaviors] = useState<Behavior[]>([]);
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  // Confirmation modal state removed - direct navigation for better UX
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [activeInputId, setActiveInputId] = useState<string | null>(null);
 
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
+  // Keyboard event listeners
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+      setActiveInputId(null);
+    });
+
+    return () => {
+      showSubscription?.remove();
+      hideSubscription?.remove();
+    };
+  }, []);
+
+  // Load existing behaviors from Redux when component mounts
+  useEffect(() => {
+    if (existingBehaviors && existingBehaviors.length > 0) {
+      const selected = existingBehaviors
+        .filter(b => b.selected)
+        .map((b, index) => ({
+          id: `${index + 1}`,
+          name: b.behavior,
+          impact: 'positive' as const, // Default to positive, could be enhanced to store this
+          frequency: 3, // Default frequency, could be enhanced to store this
+          icon: 'help-circle', // Default icon, could be enhanced to store this
+          description: b.notes || ''
+        }));
+      if (selected.length > 0) {
+        setSelectedBehaviors(selected);
+      }
+    }
+  }, [existingBehaviors]);
+
+  // Scroll to top when screen mounts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleBehaviorSelect = useCallback((behavior: typeof behaviors[0]) => {
     setSelectedBehaviors(prev => {
@@ -59,7 +120,7 @@ const TestStep3BehaviorsScreen: React.FC = () => {
       if (exists) {
         return prev.filter(b => b.id !== behavior.id);
       } else if (prev.length < 8) {
-        return [...prev, { ...behavior, frequency: 3 }];
+        return [...prev, { ...behavior, frequency: 3, description: '' }];
       }
       return prev;
     });
@@ -71,19 +132,80 @@ const TestStep3BehaviorsScreen: React.FC = () => {
     );
   }, []);
 
-  const handleNext = useCallback(() => {
-    navigation.navigate('TestStep4Summary');
-  }, [navigation]);
+  const handleDescriptionChange = useCallback((behaviorId: string, description: string) => {
+    setSelectedBehaviors(prev =>
+      prev.map(b => b.id === behaviorId ? { ...b, description } : b)
+    );
+  }, []);
+
+  const handleTextInputFocus = useCallback((behaviorId: string) => {
+    setActiveInputId(behaviorId);
+    // Scroll to bottom with extra offset when text input is focused
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+      // Additional scroll after a delay to ensure it's above keyboard
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }, 50);
+  }, []);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  const handleHome = useCallback(() => {
+    try {
+      navigation.navigate('Dashboard');
+    } catch (error) {
+      console.log('Navigation error:', error);
+      navigation.goBack();
+    }
+  }, [navigation]);
+
+  const handleNext = useCallback(() => {
+    navigation.navigate('TestStep4Summary');
+  }, [navigation]);
+
+  // Modern handlers
+  const handleSwipeLeft = useCallback(() => {
+    if (selectedBehaviors.length > 0) {
+      navigation.navigate('TestStep4Summary');
+    }
+  }, [selectedBehaviors.length, navigation]);
+
+  const handleSwipeRight = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  const handleModernNext = useCallback(() => {
+    if (selectedBehaviors.length > 0) {
+      navigation.navigate('TestStep4Summary');
+    }
+  }, [selectedBehaviors.length, navigation]);
 
   const isBehaviorSelected = (behaviorId: string) => 
     selectedBehaviors.some(b => b.id === behaviorId);
 
   const canProceed = selectedBehaviors.length > 0;
   const progress = 0.75;
+
+  // Modern features
+  const helpContent = (
+    <View style={{ padding: 16 }}>
+      <Text style={[styles.sectionTitle, { fontSize: 18, fontWeight: 'bold', marginBottom: 12 }]}>
+        Behavior Assessment Guide
+      </Text>
+      <Text style={styles.sectionTitle}>
+        • Select behaviors that impact your wellness{"\n"}
+        • Focus on current patterns (last 2 weeks){"\n"}
+        • Include both positive and negative habits{"\n"}
+        • Select at least 1 behavior to continue
+      </Text>
+    </View>
+  );
+
+  // FloatingActions removed - using clean ModernTestScreen controls
 
   const positiveBehaviors = behaviors.filter(b => b.impact === 'positive');
   const negativeBehaviors = behaviors.filter(b => b.impact === 'negative');
@@ -100,7 +222,11 @@ const TestStep3BehaviorsScreen: React.FC = () => {
         ]}
         onPress={() => handleBehaviorSelect(behavior)}
       >
-        <Text style={styles.behaviorIcon}>{behavior.icon}</Text>
+        <MaterialCommunityIcons 
+          name={behavior.icon as any} 
+          size={20} 
+          color={isSelected ? colors.neutral[900] : colors.neutral[600]} 
+        />
         <Text
           style={[
             styles.behaviorText,
@@ -111,7 +237,11 @@ const TestStep3BehaviorsScreen: React.FC = () => {
         </Text>
         {isSelected && (
           <View style={[styles.checkmark, isPositive ? styles.checkmarkPositive : styles.checkmarkNegative]}>
-            <Text style={styles.checkmarkText}>✓</Text>
+            <MaterialCommunityIcons 
+              name="check" 
+              size={14} 
+              color={colors.neutral.white} 
+            />
           </View>
         )}
       </TouchableOpacity>
@@ -122,63 +252,103 @@ const TestStep3BehaviorsScreen: React.FC = () => {
     return (
       <View key={behavior.id} style={styles.frequencyItem}>
         <View style={styles.frequencyHeader}>
-          <Text style={styles.frequencyIcon}>{behavior.icon}</Text>
+          <MaterialCommunityIcons 
+            name={behavior.icon as any} 
+            size={20} 
+            color={behavior.impact === 'positive' ? colors.semantic.success : colors.semantic.warning} 
+          />
           <Text style={styles.frequencyLabel}>{behavior.name}</Text>
         </View>
+        
+        {/* Simplified Frequency Selection - Scale 1-5 */}
         <View style={styles.frequencySelector}>
-          {frequencyLabels.map((label, index) => {
-            const isSelected = behavior.frequency === index + 1;
-            return (
-              <TouchableOpacity
-                key={label}
-                style={[
-                  styles.frequencyButton,
-                  isSelected && styles.frequencyButtonSelected,
-                ]}
-                onPress={() => handleFrequencyChange(behavior.id, isSelected ? 0 : index + 1)}
-              >
-                <Text
+          <Text style={styles.frequencyPrompt}>How often?</Text>
+          <View style={styles.scaleContainer}>
+            {[1, 2, 3, 4, 5].map((value) => {
+              const isSelected = behavior.frequency === value;
+              return (
+                <TouchableOpacity
+                  key={value}
                   style={[
-                    styles.frequencyButtonText,
-                    isSelected && styles.frequencyButtonTextSelected,
+                    styles.scaleButton,
+                    isSelected && styles.scaleButtonSelected,
                   ]}
+                  onPress={() => handleFrequencyChange(behavior.id, value)}
                 >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+                  <Text
+                    style={[
+                      styles.scaleButtonText,
+                      isSelected && styles.scaleButtonTextSelected,
+                    ]}
+                  >
+                    {value}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <View style={styles.scaleLabels}>
+            <Text style={styles.scaleLabel}>Never</Text>
+            <Text style={styles.scaleLabel}>Always</Text>
+          </View>
         </View>
-        <Text style={styles.frequencyDescription}>
-          {behavior.frequency > 0 ? `You selected "${frequencyLabels[behavior.frequency - 1]}"` : 'Select frequency'}
-        </Text>
+
+        {/* Simplified Description Input */}
+        <View style={styles.descriptionContainer}>
+          <TextInput
+            style={styles.descriptionInput}
+            placeholder="Add a note about this behavior (optional)"
+            value={behavior.description || ''}
+            onChangeText={(text) => handleDescriptionChange(behavior.id, text)}
+            onFocus={() => handleTextInputFocus(behavior.id)}
+            onBlur={() => setActiveInputId(null)}
+            multiline
+            numberOfLines={3}
+            placeholderTextColor={colors.neutral[400]}
+            textAlignVertical="top"
+            returnKeyType="done"
+            blurOnSubmit={true}
+          />
+        </View>
       </View>
     );
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-  <AppHeader />
-      <TestFlowHeader
-        step={3}
-        totalSteps={4}
-        title="Your Behaviors"
-        subtitle="Select behaviors and rate their frequency"
-        onBack={handleBack}
-        showBack={true}
-      />
-      {/* Progress Bar */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-        </View>
-        <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
-      </View>
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+    <ModernTestScreen
+      title="Behaviors"
+      step={4}
+      totalSteps={5}
+      onBack={handleBack}
+      onNext={handleNext}
+      nextLabel="Continue"
+      backLabel="Back"
+      onInfo={handleHome}
+      nextDisabled={!canProceed}
+      enableSwipeNavigation={true}
+      onSwipeLeft={handleSwipeLeft}
+      onSwipeRight={handleSwipeRight}
+      helpContent={helpContent}
+    >
+      <ScrollView 
+        ref={scrollViewRef}
+        style={styles.scrollView} 
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(200, keyboardHeight + 100) }
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         {/* Positive Behaviors Section */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>🌟</Text>
+            <MaterialCommunityIcons 
+              name="heart" 
+              size={24} 
+              color={colors.semantic.success} 
+            />
             <Text style={styles.sectionTitle}>Healthy Habits</Text>
           </View>
           <Text style={styles.sectionSubtitle}>Select healthy habits you practice</Text>
@@ -186,10 +356,15 @@ const TestStep3BehaviorsScreen: React.FC = () => {
             {positiveBehaviors.map(behavior => renderBehaviorCard(behavior, true))}
           </View>
         </View>
+
         {/* Negative Behaviors Section */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>⚠️</Text>
+            <MaterialCommunityIcons 
+              name="alert-circle" 
+              size={24} 
+              color={colors.semantic.warning} 
+            />
             <Text style={styles.sectionTitle}>Areas to Improve</Text>
           </View>
           <Text style={styles.sectionSubtitle}>Select challenges you want to work on</Text>
@@ -197,189 +372,256 @@ const TestStep3BehaviorsScreen: React.FC = () => {
             {negativeBehaviors.map(behavior => renderBehaviorCard(behavior, false))}
           </View>
         </View>
+
         {/* Frequency Rating Section */}
         {selectedBehaviors.length > 0 && (
           <View style={styles.frequencyCard}>
             <Text style={styles.frequencyTitle}>
-              How often do you engage in these behaviors?
+              Rate Your Behaviors
+            </Text>
+            <Text style={styles.frequencySubtitle}>
+              Rate how often you do these behaviors (1 = Never, 5 = Always)
             </Text>
             {selectedBehaviors.map(behavior => renderFrequencySelector(behavior))}
           </View>
         )}
-        <View style={styles.spacer} />
       </ScrollView>
-      {/* Footer */}
-      <View style={styles.footer}>
-        <View style={styles.selectionIndicator}>
-          <Text style={styles.selectionText}>
-            {selectedBehaviors.length} behavior{selectedBehaviors.length !== 1 ? 's' : ''} selected
-          </Text>
+
+      {/* Footer removed - using ModernTestScreen controls only */}
+
+      {/* Help Modal */}
+      <Modal
+        visible={showHelpModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowHelpModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Behaviors Guide</Text>
+              <TouchableOpacity
+                onPress={() => setShowHelpModal(false)}
+                style={styles.closeButton}
+              >
+                <MaterialCommunityIcons
+                  name="close"
+                  size={24}
+                  color={colors.neutral[600]}
+                />
+              </TouchableOpacity>
+            </View>
+            
+            <View style={styles.helpContent}>
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="heart"
+                  size={24}
+                  color={colors.semantic.success}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Healthy Habits:</Text> Select positive behaviors that contribute to your wellbeing
+                </Text>
+              </View>
+              
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="alert-circle"
+                  size={24}
+                  color={colors.semantic.warning}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Areas to Improve:</Text> Choose behaviors you'd like to work on changing
+                </Text>
+              </View>
+              
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="chart-line"
+                  size={24}
+                  color={colors.primary.main}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Frequency & Context:</Text> Rate how often you do these behaviors and describe what they mean to you
+                </Text>
+              </View>
+            </View>
+            
+            <Button
+              mode="contained"
+              onPress={() => setShowHelpModal(false)}
+              style={styles.modalButton}
+              buttonColor={colors.primary.main}
+              textColor={colors.neutral.white}
+            >
+              Got it!
+            </Button>
+          </View>
         </View>
-        <Button
-          mode="contained"
-          onPress={handleNext}
-          disabled={!canProceed}
-          style={[styles.nextButton, !canProceed && styles.nextButtonDisabled]}
-          contentStyle={styles.buttonContent}
-          buttonColor={canProceed ? Colors.primary.main : Colors.neutral[300]}
-          textColor={Colors.neutral.white}
-        >
-          Complete Assessment
-        </Button>
-      </View>
-    </SafeAreaView>
+      </Modal>
+
+      {/* Confirmation modal removed - direct navigation for better UX */}
+    </ModernTestScreen>
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
+  keyboardContainer: {
+    flex: 1,
+  },
   container: {
     flex: 1,
+    backgroundColor: colors.neutral[50],
   },
-  backgroundGradient: {
-    flex: 1,
-  },
+
+  // Header - Compact
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[200],
+    height: 56,
   },
   backButton: {
-    width: 40,
-    height: 40,
+    padding: spacing.xs,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
-    justifyContent: 'center',
+    minWidth: 40,
     alignItems: 'center',
-    marginRight: Spacing.md,
   },
-  backButtonText: {
-    fontSize: 20,
-    color: Colors.neutral.white,
-    fontWeight: '600',
-  },
-  headerContent: {
+  headerCenter: {
     flex: 1,
-  },
-  stepIndicator: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.8,
-    marginBottom: Spacing.xs,
+    alignItems: 'center',
+    paddingHorizontal: spacing.xs,
   },
   headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
-    marginBottom: Spacing.xs,
+    ...typography.h5,
+    color: colors.neutral[900],
+    fontWeight: '600',
+    textAlign: 'center',
   },
-  headerSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
-    opacity: 0.9,
+  helpButton: {
+    padding: spacing.xs,
+    borderRadius: 20,
+    minWidth: 40,
+    alignItems: 'center',
   },
+
+  // Progress
   progressContainer: {
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.neutral.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[200],
   },
   progressBar: {
     height: 6,
-    backgroundColor: Colors.neutral.white + '30',
+    backgroundColor: colors.neutral[200],
     borderRadius: 3,
     overflow: 'hidden',
-    marginBottom: Spacing.sm,
+    marginBottom: spacing.sm,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.primary.main,
     borderRadius: 3,
   },
   progressText: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.9,
+    ...typography.caption,
+    color: colors.neutral[600],
     textAlign: 'center',
   },
+
+  // Content - More compact with keyboard space
   scrollView: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
   },
+  scrollContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    // paddingBottom is now dynamic based on keyboard height
+    flexGrow: 1,
+  },
+
+  // Section Cards - Clean and compact
   sectionCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 12,
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  sectionIcon: {
-    fontSize: 24,
-    marginRight: Spacing.sm,
+    marginBottom: spacing.xs,
   },
   sectionTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
+    ...typography.h5,
+    color: colors.neutral[900],
+    fontWeight: '600',
+    marginLeft: spacing.sm,
   },
   sectionSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.lg,
+    ...typography.body2,
+    color: colors.neutral[600],
+    marginBottom: spacing.md,
   },
+
+  // Behaviors Grid - Horizontal cards
   behaviorsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
+    gap: spacing.sm,
   },
   behaviorCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.neutral[200],
-    backgroundColor: Colors.neutral[50],
-    marginBottom: Spacing.sm,
-    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.neutral[200],
+    backgroundColor: colors.neutral[50],
+    marginBottom: spacing.sm,
+    minHeight: 48,
+    width: '100%',
   },
   positiveBehaviorCard: {
-    backgroundColor: Colors.semantic.success + '20',
-    borderColor: Colors.semantic.success,
+    backgroundColor: colors.semantic.success + '15',
+    borderColor: colors.semantic.success + '40',
   },
   negativeBehaviorCard: {
-    backgroundColor: Colors.semantic.warning + '20',
-    borderColor: Colors.semantic.warning,
+    backgroundColor: colors.semantic.warning + '15',
+    borderColor: colors.semantic.warning + '40',
   },
   positiveBehaviorSelected: {
-    backgroundColor: Colors.semantic.success + '30',
-    borderColor: Colors.semantic.success,
+    backgroundColor: colors.semantic.success + '25',
+    borderColor: colors.semantic.success,
   },
   negativeBehaviorSelected: {
-    backgroundColor: Colors.semantic.warning + '30',
-    borderColor: Colors.semantic.warning,
-  },
-  behaviorIcon: {
-    fontSize: 18,
-    marginRight: Spacing.sm,
+    backgroundColor: colors.semantic.warning + '25',
+    borderColor: colors.semantic.warning,
   },
   behaviorText: {
-    ...Typography.body2,
-    color: Colors.neutral[700],
+    ...typography.body2,
+    color: colors.neutral[700],
     flex: 1,
+    marginLeft: spacing.sm,
+    fontSize: 15,
+    lineHeight: 18,
   },
   behaviorTextSelected: {
-    color: Colors.neutral[900],
+    color: colors.neutral[900],
     fontWeight: '600',
   },
   checkmark: {
@@ -388,122 +630,220 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: Spacing.sm,
+    marginLeft: spacing.sm,
   },
   checkmarkPositive: {
-    backgroundColor: Colors.semantic.success,
+    backgroundColor: colors.semantic.success,
   },
   checkmarkNegative: {
-    backgroundColor: Colors.semantic.warning,
+    backgroundColor: colors.semantic.warning,
   },
-  checkmarkText: {
-    color: Colors.neutral.white,
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
+
+  // Frequency Card - Compact
   frequencyCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 12,
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
   },
   frequencyTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.xl,
+    ...typography.h5,
+    color: colors.neutral[900],
+    fontWeight: '600',
+    marginBottom: spacing.xs,
     textAlign: 'center',
   },
+  frequencySubtitle: {
+    ...typography.body2,
+    color: colors.neutral[600],
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
   frequencyItem: {
-    marginBottom: Spacing.xl,
-    paddingBottom: Spacing.lg,
+    marginBottom: spacing.lg,
+    paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.neutral[200],
+    borderBottomColor: colors.neutral[200],
   },
   frequencyHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
-  frequencyIcon: {
-    fontSize: 20,
-    marginRight: Spacing.sm,
+    marginBottom: spacing.sm,
   },
   frequencyLabel: {
-    ...Typography.body1,
-    color: Colors.neutral[900],
+    ...typography.body1,
+    color: colors.neutral[900],
     fontWeight: '600',
     flex: 1,
+    marginLeft: spacing.xs,
   },
   frequencySelector: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.sm,
+    marginBottom: spacing.sm,
   },
-  frequencyButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.neutral[100],
-    borderWidth: 2,
-    borderColor: Colors.neutral[300],
+  frequencyPrompt: {
+    ...typography.body2,
+    color: colors.neutral[700],
+    fontWeight: '500',
+    marginBottom: spacing.xs,
+    textAlign: 'center',
+  },
+  scaleContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  scaleButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.neutral[100],
+    borderWidth: 1.5,
+    borderColor: colors.neutral[300],
     justifyContent: 'center',
     alignItems: 'center',
   },
-  frequencyButtonSelected: {
-    backgroundColor: Colors.primary.main,
-    borderColor: Colors.primary.main,
+  scaleButtonSelected: {
+    backgroundColor: colors.primary.main,
+    borderColor: colors.primary.main,
   },
-  frequencyButtonText: {
-    ...Typography.body1,
+  scaleButtonText: {
+    ...typography.body2,
     fontWeight: '600',
-    color: Colors.neutral[700],
+    color: colors.neutral[700],
   },
-  frequencyButtonTextSelected: {
-    color: Colors.neutral.white,
+  scaleButtonTextSelected: {
+    color: colors.neutral.white,
   },
-  frequencyDescription: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
-    textAlign: 'center',
-    fontStyle: 'italic',
+  scaleLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.sm,
   },
-  spacer: {
-    height: Spacing.xl,
+  scaleLabel: {
+    ...typography.caption,
+    color: colors.neutral[500],
   },
+
+  // Description Input - Simplified
+  descriptionContainer: {
+    marginTop: spacing.sm,
+  },
+  descriptionInput: {
+    backgroundColor: colors.neutral[50],
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.neutral[200],
+    padding: spacing.sm,
+    ...typography.body2,
+    color: colors.neutral[900],
+    textAlignVertical: 'top',
+    minHeight: 80,
+    maxHeight: 120,
+  },
+
+  // Footer - Compact
   footer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.neutral.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.neutral[200],
   },
   selectionIndicator: {
-    backgroundColor: Colors.neutral.white + '20',
-    borderRadius: 12,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    marginBottom: Spacing.md,
+    backgroundColor: colors.neutral[100],
+    borderRadius: 8,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    marginBottom: spacing.sm,
     alignItems: 'center',
   },
   selectionText: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.9,
+    ...typography.caption,
+    color: colors.neutral[600],
+    fontWeight: '500',
   },
   nextButton: {
-    borderRadius: 12,
+    borderRadius: 8,
     elevation: 0,
   },
-  nextButtonDisabled: {
-    opacity: 0.6,
-  },
   buttonContent: {
-    height: 48,
+    height: 50,
+  },
+
+  // Modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  modalContent: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    width: '100%',
+    maxWidth: 400,
+    elevation: 8,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  modalTitle: {
+    ...typography.h4,
+    color: colors.neutral[900],
+    fontWeight: '600',
+  },
+  closeButton: {
+    padding: spacing.xs,
+    borderRadius: 20,
+  },
+  helpContent: {
+    marginBottom: spacing.lg,
+  },
+  helpItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: spacing.md,
+  },
+  helpIcon: {
+    marginRight: spacing.md,
+    marginTop: 2,
+  },
+  helpText: {
+    ...typography.body2,
+    color: colors.neutral[700],
+    flex: 1,
+    lineHeight: 20,
+  },
+  helpTextBold: {
+    fontWeight: '600',
+    color: colors.neutral[900],
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+  },
+  modalButton: {
+    borderRadius: 12,
+    flex: 1,
   },
 });
 

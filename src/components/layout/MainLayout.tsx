@@ -8,6 +8,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import AppHeader from './AppHeader';
 import BottomMenu from './BottomMenu';
 import SideMenu from './SideMenu';
+import { MyAccountScreen as FullMyAccountScreen } from '../../features/profile';
 
 // Temporary inline components to resolve import issues
 const OverviewScreen = () => {
@@ -35,15 +36,7 @@ const FavoritesScreen = () => {
 };
 
 const MyAccountScreen = () => {
-  const { theme } = useThemeMode();
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.background }}>
-      <PaperText style={{ color: theme.colors.text, fontSize: 18 }}>My Account Screen</PaperText>
-      <PaperText style={{ color: theme.colors.text, textAlign: 'center', margin: 20 }}>
-        Your account settings will appear here
-      </PaperText>
-    </View>
-  );
+  return <FullMyAccountScreen />;
 };
 
 interface MainLayoutProps {

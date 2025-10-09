@@ -3,11 +3,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Appbar, Button } from 'react-native-paper';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
-import { useThemeMode } from '../../hooks/useTheme';
-import GradientBackground from '../../app/GradientBackground';
+import { useAppTheme } from '../../theme';
+import GradientBackground from '../../app-utils/GradientBackground';
 
 const DashboardScreen = ({ navigation }: any) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const lastTest = useSelector((state: RootState) => state.testFlow);
   const [draft, setDraft] = useState<any>(null);
 
@@ -28,7 +28,7 @@ const DashboardScreen = ({ navigation }: any) => {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.colors.background,
+      backgroundColor: colors.neutral[50],
     },
     content: {
       flex: 1,
@@ -38,26 +38,26 @@ const DashboardScreen = ({ navigation }: any) => {
       fontSize: 20,
       fontWeight: 'bold',
       marginBottom: 16,
-      color: theme.colors.primary,
-      fontFamily: theme.fonts.heading,
+      color: colors.primary.main,
+      fontFamily: typography.h2.fontFamily,
     },
     error: {
-      color: theme.colors.error,
+      color: colors.semantic.error,
       marginBottom: 8,
-      fontFamily: theme.fonts.regular,
+      fontFamily: typography.body1.fontFamily,
     },
     button: {
       marginBottom: 12,
-      backgroundColor: theme.colors.accent,
-      borderRadius: theme.roundness,
+      backgroundColor: colors.secondary.main,
+      borderRadius: borderRadius.md,
       elevation: 2,
     },
     card: {
-      backgroundColor: theme.colors.card,
-      borderRadius: theme.roundness,
+      backgroundColor: colors.neutral.white,
+      borderRadius: borderRadius.md,
       padding: 12,
       marginBottom: 12,
-      shadowColor: theme.colors.border,
+      shadowColor: colors.neutral[300],
       shadowOpacity: 0.1,
       shadowRadius: 8,
       elevation: 4,
@@ -70,10 +70,10 @@ const DashboardScreen = ({ navigation }: any) => {
       </Appbar.Header>
       <View style={styles.content}>
         <Text style={styles.title} accessibilityRole="header">Overview</Text>
-        {loading && <Text style={{ color: theme.colors.text }}>Loading...</Text>}
+        {loading && <Text style={{ color: colors.neutral[900] }}>Loading...</Text>}
         {error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.card}>
-          <Button mode="contained" onPress={() => navigation.navigate('TestStep1Emotions')} style={styles.button} disabled={loading} accessibilityLabel="Start New Test">
+          <Button mode="contained" onPress={() => navigation.navigate('EmotionsTestExplanation')} style={styles.button} disabled={loading} accessibilityLabel="Start New Test">
             Start New Test
           </Button>
           {draft && (

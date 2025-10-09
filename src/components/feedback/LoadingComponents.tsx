@@ -17,7 +17,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -36,12 +36,15 @@ interface LoadingIndicatorProps {
 
 export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
   size = 'medium',
-  color = DesignSystem.colors.primary.main,
+  color,
   message,
   fullScreen = false,
   overlay = false,
   style,
 }) => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  const defaultColor = color || colors.primary.main;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -95,6 +98,8 @@ export const SkeletonRect: React.FC<SkeletonProps> = ({
   borderRadius = 4,
   style,
 }) => {
+  const { colors, spacing, typography, borderRadius: themeBorderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, themeBorderRadius, shadows);
   const animatedValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -118,7 +123,7 @@ export const SkeletonRect: React.FC<SkeletonProps> = ({
 
   const backgroundColor = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [DesignSystem.colors.neutral[200], DesignSystem.colors.neutral[300]],
+    outputRange: [colors.neutral[200], colors.neutral[300]],
   });
 
   return (
@@ -167,6 +172,8 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
   onPress,
   cancelable = false,
 }) => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -182,7 +189,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
   return (
     <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
       <View style={styles.overlayContent}>
-        <ActivityIndicator size="large" color={DesignSystem.colors.primary.main} />
+        <ActivityIndicator size="large" color={colors.primary.main} />
         <Text style={styles.overlayMessage}>{message}</Text>
         {cancelable && onPress && (
           <Text style={styles.cancelText} onPress={onPress}>
@@ -207,10 +214,13 @@ interface PulseLoaderProps {
 
 export const PulseLoader: React.FC<PulseLoaderProps> = ({
   size = 8,
-  color = DesignSystem.colors.primary.main,
+  color,
   count = 3,
   style,
 }) => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  const defaultColor = color || colors.primary.main;
   const animatedValues = useRef(
     Array.from({ length: count }, () => new Animated.Value(0))
   ).current;
@@ -252,7 +262,7 @@ export const PulseLoader: React.FC<PulseLoaderProps> = ({
               width: size,
               height: size,
               borderRadius: size / 2,
-              backgroundColor: color,
+              backgroundColor: defaultColor,
               opacity: animatedValue,
               transform: [
                 {
@@ -289,6 +299,8 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
   progress = 0,
   logo,
 }) => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -313,7 +325,7 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
   return (
     <View style={styles.enhancedLoadingContainer}>
       <LinearGradient
-        colors={DesignSystem.colors.gradients.primary}
+        colors={colors.gradients.primary}
         style={styles.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -325,7 +337,7 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
             </View>
           )}
 
-          <PulseLoader style={{ marginTop: DesignSystem.spacing.xl }} />
+          <PulseLoader style={{ marginTop: spacing.xl }} />
 
           <Text style={styles.enhancedMessage}>{message}</Text>
           {subtitle && <Text style={styles.enhancedSubtitle}>{subtitle}</Text>}
@@ -358,15 +370,15 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
 // STYLES
 // ===============================
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: DesignSystem.spacing.md,
+    padding: spacing.md,
   },
   fullScreen: {
     flex: 1,
-    backgroundColor: DesignSystem.colors.neutral.white,
+    backgroundColor: colors.neutral.white,
   },
   overlay: {
     position: 'absolute',
@@ -380,35 +392,35 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   message: {
-    marginTop: DesignSystem.spacing.sm,
+    marginTop: spacing.sm,
     textAlign: 'center',
-    ...DesignSystem.typography.body1,
+    ...typography.body1,
   },
   overlayContent: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.lg,
-    padding: DesignSystem.spacing.xl,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.xl,
     alignItems: 'center',
     minWidth: 200,
-    ...DesignSystem.shadows.lg,
+    ...shadows.lg,
   },
   overlayMessage: {
-    marginTop: DesignSystem.spacing.md,
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral[700],
+    marginTop: spacing.md,
+    ...typography.body1,
+    color: colors.neutral[700],
     textAlign: 'center',
   },
   cancelText: {
-    marginTop: DesignSystem.spacing.md,
-    ...DesignSystem.typography.body2,
-    color: DesignSystem.colors.primary.main,
+    marginTop: spacing.md,
+    ...typography.body2,
+    color: colors.primary.main,
     fontWeight: '600',
   },
   pulseContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: DesignSystem.spacing.xs,
+    gap: spacing.xs,
   },
   pulseDot: {
     marginHorizontal: 2,
@@ -423,57 +435,57 @@ const styles = StyleSheet.create({
   },
   enhancedContent: {
     alignItems: 'center',
-    paddingHorizontal: DesignSystem.spacing.xl,
+    paddingHorizontal: spacing.xl,
   },
   defaultLogo: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: DesignSystem.colors.primary.main,
+    backgroundColor: colors.primary.main,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DesignSystem.shadows.lg,
+    ...shadows.lg,
   },
   logoEmoji: {
     fontSize: 36,
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
   },
   enhancedMessage: {
-    marginTop: DesignSystem.spacing.xl,
-    ...DesignSystem.typography.h3,
-    color: DesignSystem.colors.neutral.white,
+    marginTop: spacing.xl,
+    ...typography.h3,
+    color: colors.neutral.white,
     textAlign: 'center',
     fontWeight: '600',
   },
   enhancedSubtitle: {
-    marginTop: DesignSystem.spacing.sm,
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral.white,
+    marginTop: spacing.sm,
+    ...typography.body1,
+    color: colors.neutral.white,
     opacity: 0.8,
     textAlign: 'center',
   },
   progressContainer: {
-    marginTop: DesignSystem.spacing.xl,
+    marginTop: spacing.xl,
     width: width * 0.6,
     alignItems: 'center',
   },
   progressBar: {
     width: '100%',
     height: 6,
-    backgroundColor: DesignSystem.colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 3,
     overflow: 'hidden',
     opacity: 0.3,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: DesignSystem.colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 3,
   },
   progressText: {
-    marginTop: DesignSystem.spacing.sm,
-    ...DesignSystem.typography.caption,
-    color: DesignSystem.colors.neutral.white,
+    marginTop: spacing.sm,
+    ...typography.caption,
+    color: colors.neutral.white,
     opacity: 0.8,
   },
 });

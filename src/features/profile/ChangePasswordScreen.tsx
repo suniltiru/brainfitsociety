@@ -14,7 +14,7 @@ import { Button, Snackbar } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import { API_URL } from '../../utils/api';
 
 // Enhanced Secure TextInput Component
@@ -25,7 +25,9 @@ const SecureTextInput: React.FC<{
   placeholder?: string;
   isValid?: boolean;
   errorMessage?: string;
-}> = ({ label, value, onChangeText, placeholder, isValid = true, errorMessage }) => {
+  colors: any;
+  styles: any;
+}> = ({ label, value, onChangeText, placeholder, isValid = true, errorMessage, colors, styles }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -42,7 +44,7 @@ const SecureTextInput: React.FC<{
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={Colors.neutral[400]}
+          placeholderTextColor={colors.neutral[400]}
           secureTextEntry={!isVisible}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
@@ -67,6 +69,7 @@ const SecureTextInput: React.FC<{
 
 const ChangePasswordScreen = () => {
   const navigation = useNavigation();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -160,10 +163,12 @@ const ChangePasswordScreen = () => {
     </View>
   );
 
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
+        colors={[colors.primary.main, colors.primary.light]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -197,6 +202,8 @@ const ChangePasswordScreen = () => {
               value={currentPassword}
               onChangeText={setCurrentPassword}
               placeholder="Enter your current password"
+              colors={colors}
+              styles={styles}
             />
 
             {/* New Password */}
@@ -208,6 +215,8 @@ const ChangePasswordScreen = () => {
               isValid={newPassword.length === 0 || passwordValidation.isValid}
               errorMessage={newPassword.length > 0 && !passwordValidation.isValid ? 
                 'Password does not meet requirements' : undefined}
+              colors={colors}
+              styles={styles}
             />
 
             {/* Password Requirements */}
@@ -246,6 +255,8 @@ const ChangePasswordScreen = () => {
               isValid={confirmPassword.length === 0 || passwordsMatch}
               errorMessage={confirmPassword.length > 0 && !passwordsMatch ? 
                 'Passwords do not match' : undefined}
+              colors={colors}
+              styles={styles}
             />
 
             {/* Password Match Indicator */}
@@ -284,8 +295,8 @@ const ChangePasswordScreen = () => {
               disabled={!canSubmit || loading}
               style={[styles.submitButton, !canSubmit && styles.submitButtonDisabled]}
               contentStyle={styles.buttonContent}
-              buttonColor={canSubmit ? Colors.primary.main : Colors.neutral[300]}
-              textColor={Colors.neutral.white}
+              buttonColor={canSubmit ? colors.primary.main : colors.neutral[300]}
+              textColor={colors.neutral.white}
             >
               {loading ? 'Changing Password...' : 'Change Password'}
             </Button>
@@ -309,7 +320,7 @@ const ChangePasswordScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -319,50 +330,50 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
+    backgroundColor: colors.neutral.white + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   backButtonText: {
     fontSize: 20,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   headerContent: {
     flex: 1,
   },
   headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
-    marginBottom: Spacing.xs,
+    ...typography.h2,
+    color: colors.neutral.white,
+    marginBottom: spacing.xs,
   },
   headerSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
+    ...typography.body2,
+    color: colors.neutral.white,
     opacity: 0.9,
   },
   scrollView: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   scrollContent: {
-    paddingBottom: Spacing.xl,
+    paddingBottom: spacing.xl,
   },
   formCard: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
       height: 8,
@@ -372,112 +383,112 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   inputContainer: {
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   inputLabel: {
-    ...Typography.body2,
-    color: Colors.neutral[700],
-    marginBottom: Spacing.sm,
+    ...typography.body2,
+    color: colors.neutral[700],
+    marginBottom: spacing.sm,
     fontWeight: '600',
   },
   inputWrapper: {
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: Colors.neutral[200],
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    borderColor: colors.neutral[200],
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
   },
   inputWrapperFocused: {
-    borderColor: Colors.primary.main,
-    backgroundColor: Colors.neutral.white,
+    borderColor: colors.primary.main,
+    backgroundColor: colors.neutral.white,
   },
   inputWrapperError: {
-    borderColor: Colors.semantic.error,
-    backgroundColor: Colors.semantic.error + '10',
+    borderColor: colors.semantic.error,
+    backgroundColor: colors.semantic.error + '10',
   },
   textInput: {
-    ...Typography.body1,
-    color: Colors.neutral[900],
+    ...typography.body1,
+    color: colors.neutral[900],
     flex: 1,
     minHeight: 44,
     textAlignVertical: 'center',
   },
   visibilityToggle: {
-    padding: Spacing.sm,
+    padding: spacing.sm,
   },
   visibilityIcon: {
     fontSize: 18,
   },
   errorText: {
-    ...Typography.caption,
-    color: Colors.semantic.error,
-    marginTop: Spacing.xs,
+    ...typography.caption,
+    color: colors.semantic.error,
+    marginTop: spacing.xs,
   },
   requirementsCard: {
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     borderRadius: 12,
-    padding: Spacing.md,
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
   },
   requirementsTitle: {
-    ...Typography.body2,
-    color: Colors.neutral[700],
+    ...typography.body2,
+    color: colors.neutral[700],
     fontWeight: '600',
-    marginBottom: Spacing.sm,
+    marginBottom: spacing.sm,
   },
   requirementItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.xs,
+    marginBottom: spacing.xs,
   },
   requirementIcon: {
-    ...Typography.body2,
-    color: Colors.neutral[400],
-    marginRight: Spacing.sm,
+    ...typography.body2,
+    color: colors.neutral[400],
+    marginRight: spacing.sm,
     width: 16,
   },
   requirementMet: {
-    color: Colors.semantic.success,
+    color: colors.semantic.success,
   },
   requirementText: {
-    ...Typography.caption,
-    color: Colors.neutral[600],
+    ...typography.caption,
+    color: colors.neutral[600],
   },
   requirementTextMet: {
-    color: Colors.neutral[700],
+    color: colors.neutral[700],
   },
   matchIndicator: {
     borderRadius: 8,
-    padding: Spacing.sm,
-    marginTop: Spacing.sm,
+    padding: spacing.sm,
+    marginTop: spacing.sm,
   },
   matchIndicatorSuccess: {
-    backgroundColor: Colors.semantic.success + '15',
+    backgroundColor: colors.semantic.success + '15',
   },
   matchIndicatorError: {
-    backgroundColor: Colors.semantic.error + '15',
+    backgroundColor: colors.semantic.error + '15',
   },
   matchText: {
-    ...Typography.caption,
+    ...typography.caption,
     textAlign: 'center',
     fontWeight: '600',
   },
   matchTextSuccess: {
-    color: Colors.semantic.success,
+    color: colors.semantic.success,
   },
   matchTextError: {
-    color: Colors.semantic.error,
+    color: colors.semantic.error,
   },
   tipsCard: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
       height: 8,
@@ -487,20 +498,20 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   tipsTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.md,
+    ...typography.h3,
+    color: colors.neutral[900],
+    marginBottom: spacing.md,
   },
   tipsList: {
-    gap: Spacing.sm,
+    gap: spacing.sm,
   },
   tipItem: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
+    ...typography.body2,
+    color: colors.neutral[600],
     lineHeight: 20,
   },
   actionContainer: {
-    marginTop: Spacing.md,
+    marginTop: spacing.md,
   },
   submitButton: {
     borderRadius: 12,
@@ -513,13 +524,13 @@ const styles = StyleSheet.create({
     height: 48,
   },
   snackbar: {
-    backgroundColor: Colors.neutral[800],
+    backgroundColor: colors.neutral[800],
   },
   snackbarSuccess: {
-    backgroundColor: Colors.semantic.success,
+    backgroundColor: colors.semantic.success,
   },
   snackbarError: {
-    backgroundColor: Colors.semantic.error,
+    backgroundColor: colors.semantic.error,
   },
 });
 

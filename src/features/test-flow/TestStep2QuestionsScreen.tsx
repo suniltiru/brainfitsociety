@@ -1,7 +1,9 @@
 // Enhanced Test Step 2 - Questions Screen - Design-Compliant
-import React, { useState, useCallback } from 'react';
-import AppHeader from '../../components/layout/AppHeader';
+// Enhanced Test Step 2 - Questions Screen - Design-Compliant
+import React, { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { ModernTestScreen } from '../../components/layout';
+import type { RootState } from '../../store/store';
 import {
   View,
   StyleSheet,
@@ -10,14 +12,19 @@ import {
   TouchableOpacity,
   Dimensions,
   SafeAreaView,
+  TextInput,
+  Modal,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
-import TestFlowHeader from '../../components/business/TestFlowHeader';
+import { useAppTheme } from '../../theme/useAppTheme';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -28,6 +35,8 @@ interface Question {
   type: 'scale' | 'multiple-choice';
   options?: string[];
   answer?: string | number;
+  description?: string;
+  privateNotes?: string;
 }
 
 const questions: Question[] = [
@@ -72,10 +81,61 @@ const questions: Question[] = [
 ];
 
 const TestStep2QuestionsScreen: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const user = useSelector((state: any) => state.user);
+  const { questions: existingQuestions } = useSelector((state: RootState) => state.testFlow);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
+  const scrollViewRef = React.useRef<ScrollView>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | number>>({});
+  const [descriptions, setDescriptions] = useState<Record<string, string>>({});
+  const [privateNotes, setPrivateNotes] = useState<Record<string, string>>({});
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  // State for questions navigation and answers
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [activeInputId, setActiveInputId] = useState<string | null>(null);
+
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
+  // Keyboard event listeners
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+      setActiveInputId(null);
+    });
+
+    return () => {
+      showSubscription?.remove();
+      hideSubscription?.remove();
+    };
+  }, []);
+
+  // Load existing questions from Redux when component mounts
+  useEffect(() => {
+    if (existingQuestions && existingQuestions.length > 0) {
+      const answersMap: Record<string, string | number> = {};
+      existingQuestions.forEach((q, index) => {
+        if (q.answer && q.answer.trim()) {
+          answersMap[`${index + 1}`] = q.answer; // Map to question IDs (1, 2, 3, etc.)
+        }
+      });
+      if (Object.keys(answersMap).length > 0) {
+        setAnswers(answersMap);
+      }
+    }
+  }, [existingQuestions]);
+
+  // Scroll to top when screen mounts or when question changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [currentQuestionIndex]);
 
   const currentQuestion = questions[currentQuestionIndex];
   const progress = (currentQuestionIndex + 1) / questions.length;
@@ -88,22 +148,89 @@ const TestStep2QuestionsScreen: React.FC = () => {
     }));
   }, [currentQuestion.id]);
 
-  const handleNext = useCallback(() => {
-    if (isLastQuestion) {
-      // Navigate to next step with answers
-      navigation.navigate('TestStep3Behaviors');
-    } else {
-      setCurrentQuestionIndex(prev => prev + 1);
-    }
-  }, [isLastQuestion, navigation]);
+  const handleDescriptionChange = useCallback((text: string) => {
+    setDescriptions(prev => ({
+      ...prev,
+      [currentQuestion.id]: text,
+    }));
+  }, [currentQuestion.id]);
+
+  const handleNotesChange = useCallback((text: string) => {
+    setPrivateNotes(prev => ({
+      ...prev,
+      [currentQuestion.id]: text,
+    }));
+  }, [currentQuestion.id]);
+
+  const handleTextInputFocus = useCallback((inputType: string) => {
+    setActiveInputId(inputType);
+    // Scroll to bottom when text input is focused
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+      // Additional scroll to ensure visibility above keyboard
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }, 50);
+  }, []);
+
+  // Navigation handlers with unified ModernTestScreen approach
 
   const handleBack = useCallback(() => {
+    // Dismiss keyboard before navigation
+    Keyboard.dismiss();
+    
+    if (currentQuestionIndex > 0) {
+      // Navigate to previous question
+      setCurrentQuestionIndex(prev => prev - 1);
+    } else {
+      // Navigate to previous test step
+      navigation.goBack();
+    }
+  }, [currentQuestionIndex, navigation]);
+
+  const handleHome = useCallback(() => {
+    try {
+      navigation.navigate('Dashboard');
+    } catch (error) {
+      console.log('Navigation error:', error);
+      navigation.goBack();
+    }
+  }, [navigation]);
+
+  // Computed values for modern features
+  const answeredCount = Object.keys(answers).length;
+  const canContinue = answeredCount >= Math.ceil(questions.length * 0.6); // 60% minimum
+  const hasAnswer = currentQuestion.id in answers;
+
+  // Modern features handlers
+  const handleSwipeLeft = useCallback(() => {
+    // Navigate to next if current question is answered
+    if (hasAnswer && currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1);
+    } else if (canContinue) {
+      navigation.navigate('TestStep3Behaviors');
+    }
+  }, [hasAnswer, currentQuestionIndex, questions.length, canContinue, navigation]);
+
+  const handleSwipeRight = useCallback(() => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(prev => prev - 1);
     } else {
       navigation.goBack();
     }
   }, [currentQuestionIndex, navigation]);
+
+  const handleModernNext = useCallback(() => {
+    // Smart navigation: handle question progression or step transition
+    if (isLastQuestion || canContinue) {
+      // Ready to move to next test step
+      navigation.navigate('TestStep3Behaviors');
+    } else if (hasAnswer && currentQuestionIndex < questions.length - 1) {
+      // Move to next question
+      setCurrentQuestionIndex(prev => prev + 1);
+    }
+  }, [isLastQuestion, canContinue, hasAnswer, currentQuestionIndex, questions.length, navigation]);
 
   const renderScaleQuestion = () => {
     const scaleValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -177,178 +304,369 @@ const TestStep2QuestionsScreen: React.FC = () => {
     );
   };
 
-  const hasAnswer = currentQuestion.id in answers;
+  // Floating actions and help content for modern features
+  const helpContent = (
+    <View style={{ padding: 16 }}>
+      <Text style={[styles.questionText, { fontSize: 18, fontWeight: 'bold', marginBottom: 12 }]}>Assessment Guidelines</Text>
+      <Text style={styles.questionText}>
+        • Answer each question honestly based on how you feel right now{"\n"}
+        • You need to answer at least {Math.ceil(questions.length * 0.6)} questions to continue{"\n"}
+        • Use the scale from 1 (strongly disagree) to 5 (strongly agree){"\n"}
+        • Add private notes to remember your thoughts
+      </Text>
+    </View>
+  );
 
+  const floatingActions = [
+    {
+      icon: 'help-circle-outline',
+      label: 'Help',
+      onPress: () => setShowHelpModal(true),
+      backgroundColor: '#6B46C1',
+    },
+    {
+      icon: 'note-edit-outline',
+      label: 'Notes',
+      onPress: () => {},
+    },
+    {
+      icon: 'refresh',
+      label: 'Reset',
+      onPress: () => setAnswers({}),
+    },
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-  <AppHeader />
-      <TestFlowHeader
-        step={2}
-        totalSteps={4}
-        title={`Quick Assessment`}
-        subtitle={`Question ${currentQuestionIndex + 1} of ${questions.length}`}
-        onBack={handleBack}
-        showBack={true}
-      />
-      {/* Progress Bar */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-        </View>
-        <Text style={styles.progressText}>{Math.round(progress * 100)}% complete</Text>
-      </View>
+    <ModernTestScreen
+      title="Questions"
+      step={3}
+      totalSteps={5}
+      onBack={handleBack}
+      onNext={handleModernNext}
+      nextLabel={isLastQuestion || canContinue ? "Continue" : "Next"}
+      backLabel={currentQuestionIndex > 0 ? "Previous" : "Back"}
+      onInfo={handleHome}
+      nextDisabled={!hasAnswer && !canContinue}
+      enableSwipeNavigation={true}
+      onSwipeLeft={handleSwipeLeft}
+      onSwipeRight={handleSwipeRight}
+      helpContent={helpContent}
+    >
       {/* Question Card */}
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView 
+        ref={scrollViewRef}
+        style={styles.scrollView} 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(120, keyboardHeight + 50) }
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.questionCard}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <Text style={[styles.questionText, { fontSize: 14, color: colors.neutral[600] }]}>
+              Question {currentQuestionIndex + 1} of {questions.length}
+            </Text>
+            <Text style={[styles.questionText, { fontSize: 14, color: colors.primary.main }]}>
+              {answeredCount} answered
+            </Text>
+          </View>
+          
           <Text style={styles.questionText}>{currentQuestion.text}</Text>
+          
+          {/* Answer Section */}
           {currentQuestion.type === 'scale' 
             ? renderScaleQuestion() 
             : renderMultipleChoiceQuestion()
           }
+          
+          {/* Description Section */}
+          <View style={styles.inputSection}>
+            <Text style={styles.inputLabel}>Description (Optional)</Text>
+            <Text style={styles.inputHint}>Add context about your answer</Text>
+            <TextInput
+              style={styles.descriptionInput}
+              placeholder="Describe what influenced your answer..."
+              value={descriptions[currentQuestion.id] || ''}
+              onChangeText={handleDescriptionChange}
+              onFocus={() => handleTextInputFocus('description')}
+              onBlur={() => setActiveInputId(null)}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+              returnKeyType="done"
+              blurOnSubmit={true}
+            />
+          </View>
+          
+          {/* Private Notes Section */}
+          <View style={styles.inputSection}>
+            <View style={styles.privateHeader}>
+              <MaterialCommunityIcons
+                name="lock"
+                size={16}
+                color={colors.neutral[500]}
+              />
+              <Text style={styles.inputLabel}>Private Notes</Text>
+            </View>
+            <Text style={styles.inputHint}>Personal thoughts (completely private)</Text>
+            <TextInput
+              style={styles.notesInput}
+              placeholder="Your personal reflection..."
+              value={privateNotes[currentQuestion.id] || ''}
+              onChangeText={handleNotesChange}
+              onFocus={() => handleTextInputFocus('notes')}
+              onBlur={() => setActiveInputId(null)}
+              multiline
+              numberOfLines={2}
+              textAlignVertical="top"
+              returnKeyType="done"
+              blurOnSubmit={true}
+            />
+          </View>
+          
+          {/* Question Navigation */}
+          {/* Question navigation removed - using ModernTestScreen controls only */}
         </View>
       </ScrollView>
-      {/* Navigation */}
-      <View style={styles.footer}>
-        <Button
-          mode="contained"
-          onPress={handleNext}
-          disabled={!hasAnswer}
-          style={[styles.nextButton, !hasAnswer && styles.nextButtonDisabled]}
-          contentStyle={styles.buttonContent}
-          buttonColor={hasAnswer ? Colors.primary.main : Colors.neutral[300]}
-          textColor={Colors.neutral.white}
+        
+        {/* Fixed bottom navigation removed - using ModernTestScreen controls only */}
+
+        {/* Help Modal */}
+        <Modal
+          visible={showHelpModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowHelpModal(false)}
         >
-          {isLastQuestion ? 'Continue to Behaviors' : 'Next Question'}
-        </Button>
-      </View>
-    </SafeAreaView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Quick Assessment Help</Text>
+                <TouchableOpacity
+                  onPress={() => setShowHelpModal(false)}
+                  style={styles.closeButton}
+                >
+                  <MaterialCommunityIcons
+                    name="close"
+                    size={24}
+                    color={colors.neutral[600]}
+                  />
+                </TouchableOpacity>
+              </View>
+              
+              <View style={styles.helpContent}>
+                <View style={styles.helpItem}>
+                  <MaterialCommunityIcons
+                    name="help-circle"
+                    size={24}
+                    color={colors.primary.main}
+                    style={styles.helpIcon}
+                  />
+                  <Text style={styles.helpText}>
+                    <Text style={styles.helpTextBold}>Answer honestly</Text> - there are no right or wrong answers
+                  </Text>
+                </View>
+                
+                <View style={styles.helpItem}>
+                  <MaterialCommunityIcons
+                    name="note-text"
+                    size={24}
+                    color={colors.primary.main}
+                    style={styles.helpIcon}
+                  />
+                  <Text style={styles.helpText}>
+                    <Text style={styles.helpTextBold}>Add descriptions</Text> to provide context for your answers
+                  </Text>
+                </View>
+                
+                <View style={styles.helpItem}>
+                  <MaterialCommunityIcons
+                    name="lock"
+                    size={24}
+                    color={colors.semantic.error}
+                    style={styles.helpIcon}
+                  />
+                  <Text style={styles.helpText}>
+                    <Text style={styles.helpTextBold}>Private notes</Text> are completely confidential and for your reflection only
+                  </Text>
+                </View>
+              </View>
+              
+              <Button
+                mode="contained"
+                onPress={() => setShowHelpModal(false)}
+                style={styles.modalButton}
+                buttonColor={colors.primary.main}
+                textColor={colors.neutral.white}
+              >
+                Got it!
+              </Button>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Confirmation modal removed - using direct navigation */}
+    </ModernTestScreen>
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
+  keyboardContainer: {
+    flex: 1,
+  },
   container: {
     flex: 1,
+    backgroundColor: colors.neutral[50],
   },
-  backgroundGradient: {
-    flex: 1,
-  },
+  
+  // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[200],
+    height: 56, // Compact height
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
-    justifyContent: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    minWidth: 60,
   },
   backButtonText: {
-    fontSize: 20,
-    color: Colors.neutral.white,
-    fontWeight: '600',
+    ...typography.body2,
+    color: colors.primary.main,
+    marginLeft: 4,
+    fontWeight: '500',
   },
-  headerContent: {
+  headerCenter: {
     flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: spacing.xs,
   },
-  stepIndicator: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.8,
-    marginBottom: Spacing.xs,
+  infoButton: {
+    padding: spacing.xs,
+    borderRadius: 20,
+    minWidth: 40,
+    alignItems: 'center',
   },
   headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
+    ...typography.h5,
+    color: colors.neutral[900],
+    fontWeight: '600',
+    textAlign: 'center',
   },
+
+  // Progress
   progressContainer: {
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.neutral[50],
   },
-  progressBar: {
-    height: 6,
-    backgroundColor: Colors.neutral.white + '30',
-    borderRadius: 3,
+  progressBackground: {
+    height: 4,
+    backgroundColor: colors.neutral[200],
+    borderRadius: 2,
     overflow: 'hidden',
-    marginBottom: Spacing.sm,
+    marginBottom: spacing.sm,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 3,
+    backgroundColor: colors.primary.main,
+    borderRadius: 2,
   },
   progressText: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.9,
+    ...typography.caption,
+    color: colors.neutral[500],
     textAlign: 'center',
+    fontSize: 12,
   },
+
   scrollView: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.md,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: spacing.sm,
+    minHeight: '100%',
   },
   questionCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.neutral[900],
+    backgroundColor: colors.neutral.white,
+    borderRadius: 20,
+    padding: spacing.lg,
+    marginTop: spacing.md,
+    marginBottom: spacing.md,
+    marginHorizontal: spacing.xs,
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
-      height: 8,
+      height: 6,
     },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 12,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 8,
+    minHeight: 400,
   },
   questionText: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.xl,
-    lineHeight: 32,
+    ...typography.h3,
+    color: colors.neutral[900],
+    marginBottom: spacing.lg,
+    lineHeight: 28,
+    textAlign: 'left',
+    fontSize: 20,
+    fontWeight: '600',
   },
+  
+  // Scale Question
   scaleContainer: {
     alignItems: 'center',
+    marginBottom: spacing.lg,
+    paddingVertical: spacing.sm,
   },
   scaleLabel: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.lg,
+    ...typography.body2,
+    color: colors.neutral[600],
+    marginBottom: spacing.md,
+    textAlign: 'center',
   },
   scaleButtons: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    gap: spacing.xs,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
   scaleButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Colors.neutral[100],
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.neutral[100],
     borderWidth: 2,
-    borderColor: Colors.neutral[300],
+    borderColor: colors.neutral[300],
     justifyContent: 'center',
     alignItems: 'center',
+    marginHorizontal: 2,
   },
   scaleButtonSelected: {
-    backgroundColor: Colors.primary.main,
-    borderColor: Colors.primary.main,
+    backgroundColor: colors.primary.main,
+    borderColor: colors.primary.main,
   },
   scaleButtonText: {
-    ...Typography.body1,
+    ...typography.body1,
     fontWeight: '600',
-    color: Colors.neutral[700],
+    color: colors.neutral[700],
   },
   scaleButtonTextSelected: {
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
   },
   scaleLegend: {
     flexDirection: 'row',
@@ -356,67 +674,174 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   scaleLegendText: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
+    ...typography.caption,
+    color: colors.neutral[500],
   },
+  
+  // Multiple Choice
   optionsContainer: {
-    gap: Spacing.md,
+    gap: spacing.md,
+    marginBottom: spacing.lg,
   },
   optionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.lg,
-    backgroundColor: Colors.neutral[50],
+    padding: spacing.lg,
+    backgroundColor: colors.neutral[50],
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: Colors.neutral[200],
+    borderColor: colors.neutral[200],
   },
   optionButtonSelected: {
-    backgroundColor: Colors.primary.main + '10',
-    borderColor: Colors.primary.main,
+    backgroundColor: colors.primary.main + '10',
+    borderColor: colors.primary.main,
   },
   optionRadio: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: Colors.neutral[400],
-    marginRight: Spacing.md,
+    borderColor: colors.neutral[400],
+    marginRight: spacing.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
   optionRadioSelected: {
-    borderColor: Colors.primary.main,
+    borderColor: colors.primary.main,
   },
   optionRadioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: Colors.primary.main,
+    backgroundColor: colors.primary.main,
   },
   optionText: {
-    ...Typography.body1,
-    color: Colors.neutral[700],
+    ...typography.body1,
+    color: colors.neutral[700],
     flex: 1,
   },
   optionTextSelected: {
-    color: Colors.primary.main,
+    color: colors.primary.main,
     fontWeight: '600',
   },
-  footer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.lg,
+
+  // Input Sections - Compact
+  inputSection: {
+    marginTop: spacing.md,
   },
-  nextButton: {
+  inputLabel: {
+    ...typography.body1,
+    fontWeight: '600',
+    color: colors.neutral[800],
+    marginBottom: spacing.xs,
+  },
+  inputHint: {
+    ...typography.caption,
+    color: colors.neutral[500],
+    marginBottom: spacing.sm,
+  },
+  privateHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  descriptionInput: {
+    borderWidth: 1,
+    borderColor: colors.neutral[300],
     borderRadius: 12,
-    elevation: 0,
+    padding: spacing.md,
+    minHeight: 80,
+    maxHeight: 120,
+    ...typography.body2,
+    color: colors.neutral[800],
+    backgroundColor: colors.neutral[50],
   },
-  nextButtonDisabled: {
-    opacity: 0.6,
+  notesInput: {
+    borderWidth: 1,
+    borderColor: colors.neutral[300],
+    borderRadius: 12,
+    padding: spacing.md,
+    minHeight: 60,
+    maxHeight: 100,
+    ...typography.body2,
+    color: colors.neutral[800],
+    backgroundColor: colors.neutral[50],
   },
-  buttonContent: {
-    height: 48,
+
+  // Footer - Static and compact
+  footer: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.neutral.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.neutral[200],
   },
+  
+  // Modal styles for help
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  modalContent: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    width: '100%',
+    maxWidth: 400,
+    elevation: 8,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  modalTitle: {
+    ...typography.h4,
+    color: colors.neutral[900],
+    fontWeight: '600',
+  },
+  closeButton: {
+    padding: spacing.xs,
+    borderRadius: 20,
+  },
+  helpContent: {
+    marginBottom: spacing.lg,
+  },
+  helpItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: spacing.md,
+  },
+  helpIcon: {
+    marginRight: spacing.md,
+    marginTop: 2,
+  },
+  helpText: {
+    ...typography.body2,
+    color: colors.neutral[700],
+    flex: 1,
+    lineHeight: 20,
+  },
+  helpTextBold: {
+    fontWeight: '600',
+    color: colors.neutral[900],
+  },
+  modalButton: {
+    borderRadius: 12,
+    flex: 1,
+  },
+  
+  // Navigation-related styles removed - using ModernTestScreen controls only
 });
 
 export default TestStep2QuestionsScreen;

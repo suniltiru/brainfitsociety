@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from 'react-native-paper';
-import { useThemeMode } from '../../hooks/useTheme';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAppTheme } from '../../theme';
+import { useAuth } from '../../services/ServiceSwitcher';
 
 const LogoutButton = () => {
-  const { theme } = useThemeMode();
+  const { colors } = useAppTheme();
   const { logout } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -31,8 +31,8 @@ const LogoutButton = () => {
   return (
     <Button
       mode="contained"
-      style={{ backgroundColor: theme.colors.primary, marginTop: 16 }}
-      labelStyle={{ color: theme.colors.text }}
+      style={{ backgroundColor: colors.primary.main, marginTop: 16 }}
+      labelStyle={{ color: colors.neutral.white }}
       onPress={handleLogout}
       loading={isLoading}
       disabled={isLoading}

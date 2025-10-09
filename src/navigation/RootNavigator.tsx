@@ -3,9 +3,12 @@ import React, { useEffect, useRef } from 'react';
 import { NavigationContainer, DefaultTheme, NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../services/ServiceSwitcher';
 import { EnhancedLoadingScreen } from '../components/feedback/LoadingComponents';
 import type { RootStackParamList } from '../types';
+
+// Navigation Components
+import BottomTabNavigator from './BottomTabNavigator';
 
 // Screens
 import SplashScreen from '../features/SplashScreen';
@@ -13,24 +16,27 @@ import LoginScreen from '../features/auth/LoginScreen';
 import RegisterScreen from '../features/auth/RegisterScreen';
 import ForgotPasswordScreen from '../features/auth/ForgotPasswordScreen';
 import TwoFactorAuthScreen from '../features/auth/TwoFactorAuthScreen';
-import HomeScreen from '../features/home/HomeScreen';
-import DashboardScreen from '../features/home/DashboardScreen';
 import WelcomeScreen from '../features/home/WelcomeScreen';
 import ProfileScreen from '../features/profile/ProfileScreen';
-import MyTestsScreen from '../features/profile/MyTestsScreen';
-import MyAccountScreen from '../features/profile/MyAccountScreen';
 import ChangePasswordScreen from '../features/profile/ChangePasswordScreen';
 import FavoritesScreen from '../features/profile/FavoritesScreen';
-import EmotionalThermometerScreen from '../features/home/EmotionalThermometerScreen';
 import SettingsScreen from '../features/settings/SettingsScreen';
 import SubscriptionScreen from '../features/settings/SubscriptionScreen';
+import InvoicesScreen from '../features/settings/InvoicesScreen';
 
 // Test Flow Screens
 import TestStep1EmotionsScreen from '../features/test-flow/TestStep1EmotionsScreen';
+import TestStep1SelectedEmotionsScreen from '../features/test-flow/TestStep1SelectedEmotionsScreen';
 import TestStep2QuestionsScreen from '../features/test-flow/TestStep2QuestionsScreen';
 import TestStep3BehaviorsScreen from '../features/test-flow/TestStep3BehaviorsScreen';
 import TestStep4SummaryScreen from '../features/test-flow/TestStep4SummaryScreen';
+import TestSummaryEditScreen from '../features/test-flow/TestSummaryEditScreen';
 import TestFinishedScreen from '../features/test-flow/TestFinishedScreen';
+
+// Test Explanation Screens
+import EmotionsTestExplanationScreen from '../features/test-flow/EmotionsTestExplanationScreen';
+import QuestionsTestExplanationScreen from '../features/test-flow/QuestionsTestExplanationScreen';
+import BehaviorsTestExplanationScreen from '../features/test-flow/BehaviorsTestExplanationScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -86,7 +92,7 @@ const RootNavigator: React.FC = () => {
   return (
     <NavigationContainer theme={navigationTheme} ref={navigationRef}>
       <Stack.Navigator
-        initialRouteName={authState.isAuthenticated ? "Welcome" : "Splash"}
+        initialRouteName={authState.isAuthenticated ? "MainTabs" : "Splash"}
         screenOptions={{
           headerShown: false,
           animation: 'slide_from_right',
@@ -124,16 +130,15 @@ const RootNavigator: React.FC = () => {
         ) : (
           // Main App Stack - User authenticated
           <>
-            {/* Main Navigation */}
+            {/* Main Tab Navigation */}
+            <Stack.Screen
+              name="MainTabs"
+              component={BottomTabNavigator}
+              options={{ gestureEnabled: false }}
+            />
+            
+            {/* Additional Screens outside tabs */}
             <Stack.Group>
-              <Stack.Screen
-                name="Home"
-                component={HomeScreen}
-              />
-              <Stack.Screen
-                name="Dashboard"
-                component={DashboardScreen}
-              />
               <Stack.Screen
                 name="Welcome"
                 component={WelcomeScreen}
@@ -141,14 +146,6 @@ const RootNavigator: React.FC = () => {
               <Stack.Screen
                 name="Profile"
                 component={ProfileScreen}
-              />
-              <Stack.Screen
-                name="MyTests"
-                component={MyTestsScreen}
-              />
-              <Stack.Screen
-                name="MyAccount"
-                component={MyAccountScreen}
               />
               <Stack.Screen
                 name="ChangePassword"
@@ -159,11 +156,6 @@ const RootNavigator: React.FC = () => {
                 component={FavoritesScreen}
               />
               <Stack.Screen
-                name="EmotionalThermometer"
-                component={EmotionalThermometerScreen}
-                options={{ animation: 'slide_from_bottom' }}
-              />
-              <Stack.Screen
                 name="Settings"
                 component={SettingsScreen}
               />
@@ -171,13 +163,40 @@ const RootNavigator: React.FC = () => {
                 name="Subscription"
                 component={SubscriptionScreen}
               />
+              <Stack.Screen
+                name="Invoices"
+                component={InvoicesScreen}
+              />
             </Stack.Group>
 
             {/* Test Flow Stack - Modal Presentation */}
             <Stack.Group screenOptions={{ presentation: 'modal' }}>
+              {/* Test Explanation Screens */}
+              <Stack.Screen
+                name="EmotionsTestExplanation"
+                component={EmotionsTestExplanationScreen}
+                options={{ gestureEnabled: false }}
+              />
+              <Stack.Screen
+                name="QuestionsTestExplanation"
+                component={QuestionsTestExplanationScreen}
+                options={{ gestureEnabled: false }}
+              />
+              <Stack.Screen
+                name="BehaviorsTestExplanation"
+                component={BehaviorsTestExplanationScreen}
+                options={{ gestureEnabled: false }}
+              />
+              
+              {/* Actual Test Screens */}
               <Stack.Screen
                 name="TestStep1Emotions"
                 component={TestStep1EmotionsScreen}
+                options={{ gestureEnabled: false }}
+              />
+              <Stack.Screen
+                name="TestStep1SelectedEmotions"
+                component={TestStep1SelectedEmotionsScreen}
                 options={{ gestureEnabled: false }}
               />
               <Stack.Screen
@@ -193,6 +212,11 @@ const RootNavigator: React.FC = () => {
               <Stack.Screen
                 name="TestStep4Summary"
                 component={TestStep4SummaryScreen}
+                options={{ gestureEnabled: false }}
+              />
+              <Stack.Screen
+                name="TestSummaryEdit"
+                component={TestSummaryEditScreen}
                 options={{ gestureEnabled: false }}
               />
               <Stack.Screen

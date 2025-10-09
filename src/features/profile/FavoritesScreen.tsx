@@ -14,7 +14,7 @@ import { Button, Snackbar } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface FavoriteItem {
   id: string;
@@ -29,6 +29,7 @@ interface FavoriteItem {
 }
 
 const FavoritesScreen = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const navigation = useNavigation();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -116,12 +117,12 @@ const FavoritesScreen = () => {
 
   const getTypeColor = (type: string) => {
     switch (type) {
-      case 'video': return Colors.semantic.error;
-      case 'book': return Colors.accent.main;
-      case 'quote': return Colors.secondary.main;
-      case 'article': return Colors.primary.main;
-      case 'meditation': return Colors.semantic.success;
-      default: return Colors.neutral[500];
+      case 'video': return colors.semantic.error;
+      case 'book': return colors.accent.main;
+      case 'quote': return colors.secondary.main;
+      case 'article': return colors.primary.main;
+      case 'meditation': return colors.semantic.success;
+      default: return colors.neutral[500];
     }
   };
 
@@ -199,10 +200,12 @@ const FavoritesScreen = () => {
     </TouchableOpacity>
   );
 
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
+        colors={[colors.primary.main, colors.primary.light]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -231,7 +234,7 @@ const FavoritesScreen = () => {
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search favorites..."
-                placeholderTextColor={Colors.neutral[400]}
+                placeholderTextColor={colors.neutral[400]}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
               />
@@ -291,7 +294,7 @@ const FavoritesScreen = () => {
                       setSelectedCategory('all');
                     }}
                     style={styles.clearFiltersButton}
-                    textColor={Colors.primary.main}
+                    textColor={colors.primary.main}
                   >
                     Clear filters
                   </Button>
@@ -315,7 +318,7 @@ const FavoritesScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -325,230 +328,227 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
+    backgroundColor: colors.neutral.white + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   backButtonText: {
     fontSize: 20,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   headerContent: {
     flex: 1,
   },
   headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
-    marginBottom: Spacing.xs,
+    ...typography.h2,
+    color: colors.neutral.white,
+    marginBottom: spacing.xs,
   },
   headerSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
+    ...typography.body2,
+    color: colors.neutral.white,
     opacity: 0.9,
   },
   contentContainer: {
     flex: 1,
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    paddingTop: Spacing.lg,
+    paddingTop: spacing.md,          // Reduced from spacing.lg
   },
   searchContainer: {
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.lg,
+    paddingHorizontal: spacing.md,   // Reduced from spacing.lg  
+    marginBottom: spacing.md,        // Reduced from spacing.lg
   },
   searchWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.md,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,   // Use design system value
+    paddingHorizontal: spacing.md,
+    ...shadows.sm,                   // Use design system shadow
   },
   searchIcon: {
     fontSize: 16,
-    marginRight: Spacing.sm,
+    marginRight: spacing.sm,
   },
   searchInput: {
-    ...Typography.body1,
+    ...typography.bodyLarge,
     flex: 1,
-    paddingVertical: Spacing.md,
-    color: Colors.neutral[900],
+    paddingVertical: spacing.sm,     // Reduced from spacing.md
+    color: colors.neutral[900],
   },
   clearSearch: {
-    padding: Spacing.sm,
+    padding: spacing.xs,             // Reduced padding
   },
   clearSearchText: {
     fontSize: 18,
-    color: Colors.neutral[400],
+    color: colors.neutral[400],
   },
   categoriesContainer: {
-    maxHeight: 60,
-    marginBottom: Spacing.lg,
+    maxHeight: 50,                   // Reduced height
+    marginBottom: spacing.md,        // Reduced from spacing.lg
   },
   categoriesContent: {
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.sm,
+    paddingHorizontal: spacing.md,   // Reduced from spacing.lg
+    gap: spacing.xs,                 // Reduced gap
   },
   categoryChip: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 20,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: spacing.sm,   // Reduced padding
+    paddingVertical: spacing.xs,     // Reduced padding
     borderWidth: 1,
-    borderColor: Colors.neutral[300],
+    borderColor: colors.neutral[300],
   },
   categoryChipSelected: {
-    backgroundColor: Colors.primary.main,
-    borderColor: Colors.primary.main,
+    backgroundColor: colors.primary.main,
+    borderColor: colors.primary.main,
   },
   categoryChipText: {
-    ...Typography.body2,
-    color: Colors.neutral[700],
+    ...typography.bodySmall,         // Smaller text
+    color: colors.neutral[700],
     fontWeight: '500',
   },
   categoryChipTextSelected: {
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   favoritesContainer: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.md,   // Reduced from spacing.lg
   },
   listHeader: {
-    marginBottom: Spacing.md,
+    marginBottom: spacing.sm,        // Reduced from spacing.md
   },
   resultsCount: {
-    ...Typography.caption,
-    color: Colors.neutral[600],
+    ...typography.bodySmall,
+    color: colors.neutral[600],
+    fontWeight: '500',
   },
   listContent: {
-    paddingBottom: Spacing.xl,
+    paddingBottom: spacing.lg,       // Reduced from spacing.xl
   },
   favoriteCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 16,
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
-    shadowColor: Colors.neutral[900],
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,              // Reduced from spacing.lg (24px to 16px)
+    marginBottom: spacing.sm,         // Reduced from spacing.md (16px to 12px)
+    marginHorizontal: spacing.xs,     // Added horizontal margin to reduce content padding
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,                     // Reduced shadow for cleaner look
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOpacity: 0.08,             // Reduced opacity for subtlety
+    shadowRadius: 4,                 // Reduced blur
+    elevation: 3,                    // Reduced elevation
   },
   favoriteHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: Spacing.md,
+    marginBottom: spacing.sm,         // Reduced from spacing.md
   },
   typeIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,                       // Slightly smaller icon
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.sm,         // Reduced from spacing.md
   },
   typeIconText: {
-    fontSize: 18,
+    fontSize: 16,                    // Slightly smaller emoji
   },
   favoriteInfo: {
     flex: 1,
   },
   favoriteTitle: {
-    ...Typography.h4,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.xs,
+    ...typography.headlineSmall,     // More appropriate heading size
+    color: colors.neutral[900],
+    marginBottom: spacing.xs,        // Reduced spacing
+    lineHeight: 22,                  // Better line height
   },
   favoriteCategory: {
-    ...Typography.caption,
-    color: Colors.primary.main,
+    ...typography.bodySmall,         // Smaller category text
+    color: colors.primary.main,
     fontWeight: '600',
   },
   removeButton: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.neutral[200],
+    width: 28,                       // Slightly larger touch target
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.neutral[100],  // Softer background
     justifyContent: 'center',
     alignItems: 'center',
   },
   removeButtonText: {
     fontSize: 16,
-    color: Colors.neutral[600],
+    color: colors.neutral[600],
     fontWeight: 'bold',
   },
   favoriteDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
+    ...typography.bodyMedium,
+    color: colors.neutral[600],
     lineHeight: 20,
-    marginBottom: Spacing.md,
+    marginBottom: spacing.sm,        // Reduced spacing
   },
   favoriteFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',          // Better alignment
+    marginTop: spacing.xs,           // Added small top margin
   },
   favoriteMetadata: {
     flex: 1,
   },
   metadataText: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
+    ...typography.caption,
+    color: colors.neutral[500],
     marginBottom: 2,
   },
   dateAdded: {
-    ...Typography.caption,
-    color: Colors.neutral[400],
+    ...typography.caption,
+    color: colors.neutral[400],
   },
   emptyState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: Spacing.xl * 2,
+    paddingVertical: spacing.xl * 2,
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   emptyTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.sm,
+    ...typography.h3,
+    color: colors.neutral[600],
+    marginBottom: spacing.sm,
   },
   emptyDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[500],
+    ...typography.body2,
+    color: colors.neutral[500],
     textAlign: 'center',
-    marginBottom: Spacing.lg,
-    paddingHorizontal: Spacing.xl,
+    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.xl,
   },
   clearFiltersButton: {
-    borderColor: Colors.primary.main,
+    borderColor: colors.primary.main,
     borderRadius: 12,
   },
   snackbar: {
-    backgroundColor: Colors.neutral[800],
+    backgroundColor: colors.neutral[800],
   },
 });
 

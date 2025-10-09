@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface BFButtonProps extends TouchableOpacityProps {
   title: string;
@@ -39,6 +39,9 @@ const BFButton: React.FC<BFButtonProps> = ({
   style,
   ...props
 }) => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   const buttonStyle = [
     styles.button,
     styles[`${variant}Button`],
@@ -65,7 +68,7 @@ const BFButton: React.FC<BFButtonProps> = ({
         {loading && (
           <ActivityIndicator
             size={size === 'large' ? 'large' : 'small'}
-            color={variant === 'primary' ? DesignSystem.colors.neutral.white : DesignSystem.colors.primary.main}
+            color={variant === 'primary' ? colors.neutral.white : colors.primary.main}
             style={styles.loader}
           />
         )}
@@ -74,7 +77,7 @@ const BFButton: React.FC<BFButtonProps> = ({
           <MaterialCommunityIcons
             name={leftIcon as any}
             size={size === 'large' ? 24 : size === 'small' ? 16 : 20}
-            color={variant === 'primary' ? DesignSystem.colors.neutral.white : DesignSystem.colors.primary.main}
+            color={variant === 'primary' ? colors.neutral.white : colors.primary.main}
             style={styles.leftIcon}
           />
         )}
@@ -87,7 +90,7 @@ const BFButton: React.FC<BFButtonProps> = ({
           <MaterialCommunityIcons
             name={rightIcon as any}
             size={size === 'large' ? 24 : size === 'small' ? 16 : 20}
-            color={variant === 'primary' ? DesignSystem.colors.neutral.white : DesignSystem.colors.primary.main}
+            color={variant === 'primary' ? colors.neutral.white : colors.primary.main}
             style={styles.rightIcon}
           />
         )}
@@ -96,9 +99,9 @@ const BFButton: React.FC<BFButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   button: {
-    borderRadius: DesignSystem.borderRadius.md,
+    borderRadius: borderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -117,28 +120,28 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   loader: {
-    marginRight: DesignSystem.spacing.xs,
+    marginRight: spacing.xs,
   },
   leftIcon: {
-    marginRight: DesignSystem.spacing.xs,
+    marginRight: spacing.xs,
   },
   rightIcon: {
-    marginLeft: DesignSystem.spacing.xs,
+    marginLeft: spacing.xs,
   },
   
   // Variant Styles
   primaryButton: {
-    backgroundColor: DesignSystem.colors.primary.main,
+    backgroundColor: colors.primary.main,
   },
   secondaryButton: {
-    backgroundColor: DesignSystem.colors.secondary.main,
+    backgroundColor: colors.secondary.main,
   },
   accentButton: {
-    backgroundColor: DesignSystem.colors.accent.main,
+    backgroundColor: colors.accent.main,
   },
   outlineButton: {
     backgroundColor: 'transparent',
-    borderColor: DesignSystem.colors.primary.main,
+    borderColor: colors.primary.main,
   },
   ghostButton: {
     backgroundColor: 'transparent',
@@ -146,35 +149,35 @@ const styles = StyleSheet.create({
   
   // Text Styles
   primaryText: {
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
   },
   secondaryText: {
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
   },
   accentText: {
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
   },
   outlineText: {
-    color: DesignSystem.colors.primary.main,
+    color: colors.primary.main,
   },
   ghostText: {
-    color: DesignSystem.colors.primary.main,
+    color: colors.primary.main,
   },
   
   // Size Styles
   smallButton: {
-    paddingHorizontal: DesignSystem.spacing.md,
-    paddingVertical: DesignSystem.spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
     minHeight: 36,
   },
   mediumButton: {
-    paddingHorizontal: DesignSystem.spacing.lg,
-    paddingVertical: DesignSystem.spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
     minHeight: 48,
   },
   largeButton: {
-    paddingHorizontal: DesignSystem.spacing.xl,
-    paddingVertical: DesignSystem.spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
     minHeight: 56,
   },
   

@@ -24,8 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Controller, Control, FieldError } from 'react-hook-form';
 import LottieView from 'lottie-react-native';
-import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useAppTheme } from '../../theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -46,10 +45,14 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   subtitle,
   showBackButton = false,
   onBack,
-  gradient = GradientPresets.primary,
+  gradient,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  
+  const defaultGradient: [string, string] = gradient && gradient.length >= 2 
+    ? [gradient[0], gradient[1]] 
+    : [colors.primary.main, colors.primary.dark];
 
   const styles = StyleSheet.create({
     container: {
@@ -69,42 +72,42 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
     },
     content: {
       flex: 1,
-      padding: DesignSystem.spacing.lg,
+      padding: spacing.lg,
       justifyContent: 'center',
       minHeight: height * 0.8,
     },
     header: {
-      marginBottom: DesignSystem.spacing.xl,
+      marginBottom: spacing.xl,
       alignItems: 'center',
     },
     backButton: {
       position: 'absolute',
-      top: DesignSystem.spacing.md,
-      left: DesignSystem.spacing.md,
+      top: spacing.md,
+      left: spacing.md,
       zIndex: 1,
     },
     logo: {
       width: 80,
       height: 80,
-      marginBottom: DesignSystem.spacing.lg,
+      marginBottom: spacing.lg,
     },
     title: {
-      ...DesignSystem.typography.h1,
-      color: DesignSystem.colors.neutral.white,
+      ...typography.h1,
+      color: colors.neutral.white,
       textAlign: 'center',
-      marginBottom: DesignSystem.spacing.sm,
+      marginBottom: spacing.sm,
     },
     subtitle: {
-      ...DesignSystem.typography.body1,
-      color: DesignSystem.colors.neutral.white,
+      ...typography.body1,
+      color: colors.neutral.white,
       textAlign: 'center',
       opacity: 0.9,
       lineHeight: 24,
     },
     formCard: {
-      borderRadius: DesignSystem.spacing.lg,
-      padding: DesignSystem.spacing.xl,
-      backgroundColor: theme.colors.surface,
+      borderRadius: spacing.lg,
+      padding: spacing.xl,
+      backgroundColor: colors.neutral.white,
       elevation: 8,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 4 },
@@ -116,7 +119,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   return (
     <View style={styles.container} testID={testID}>
       <LinearGradient
-        colors={[gradient[0], gradient[1]]}
+        colors={defaultGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -125,7 +128,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           {showBackButton && onBack && (
             <IconButton
               icon="arrow-left"
-              iconColor={DesignSystem.colors.neutral.white}
+              iconColor={colors.neutral.white}
               size={24}
               style={styles.backButton}
               onPress={onBack}
@@ -210,20 +213,20 @@ export const FormInput: React.FC<FormInputProps> = ({
   error,
   helperText,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
-      marginBottom: DesignSystem.spacing.lg,
+      marginBottom: spacing.lg,
     },
     input: {
-      backgroundColor: theme.colors.surface,
+      backgroundColor: colors.neutral.white,
     },
     error: {
-      color: DesignSystem.colors.semantic.error,
+      color: colors.semantic.error,
     },
     helper: {
-      color: theme.colors.text,
+      color: colors.neutral[900],
       opacity: 0.7,
     },
   });
@@ -297,12 +300,12 @@ export const LoadingButton: React.FC<LoadingButtonProps> = ({
   icon,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     button: {
-      borderRadius: DesignSystem.spacing.md,
-      paddingVertical: DesignSystem.spacing.xs,
+      borderRadius: spacing.md,
+      paddingVertical: spacing.xs,
     },
     label: {
       fontSize: 16,
@@ -340,7 +343,7 @@ export const SocialButton: React.FC<SocialButtonProps> = ({
   disabled = false,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const providerConfig = {
     google: {
@@ -364,20 +367,20 @@ export const SocialButton: React.FC<SocialButtonProps> = ({
 
   const styles = StyleSheet.create({
     button: {
-      marginBottom: DesignSystem.spacing.md,
-      borderRadius: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
+      borderRadius: spacing.md,
       elevation: 2,
     },
     gradient: {
-      paddingVertical: DesignSystem.spacing.md,
-      paddingHorizontal: DesignSystem.spacing.lg,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: DesignSystem.spacing.md,
+      borderRadius: spacing.md,
     },
     icon: {
-      marginRight: DesignSystem.spacing.sm,
+      marginRight: spacing.sm,
     },
     label: {
       color: '#FFFFFF',
@@ -427,12 +430,12 @@ export const LinkButton: React.FC<LinkButtonProps> = ({
   color,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     text: {
-      ...DesignSystem.typography.body1,
-      color: color || theme.colors.primary,
+      ...typography.body1,
+      color: color || colors.primary.main,
       textDecorationLine: 'underline',
     },
   });
@@ -454,22 +457,22 @@ export const DividerWithText: React.FC<DividerWithTextProps> = ({
   text,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginVertical: DesignSystem.spacing.lg,
+      marginVertical: spacing.lg,
     },
     divider: {
       flex: 1,
     },
     text: {
-      ...DesignSystem.typography.caption,
-      color: theme.colors.text,
+      ...typography.caption,
+      color: colors.neutral[900],
       opacity: 0.7,
-      marginHorizontal: DesignSystem.spacing.md,
+      marginHorizontal: spacing.md,
     },
   });
 
@@ -496,27 +499,27 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
   onDismiss,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
-      backgroundColor: DesignSystem.colors.semantic.error,
-      padding: DesignSystem.spacing.md,
-      borderRadius: DesignSystem.spacing.sm,
-      marginBottom: DesignSystem.spacing.lg,
+      backgroundColor: colors.semantic.error,
+      padding: spacing.md,
+      borderRadius: spacing.sm,
+      marginBottom: spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
     },
     text: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       color: '#FFFFFF',
       flex: 1,
     },
     icon: {
-      marginRight: DesignSystem.spacing.sm,
+      marginRight: spacing.sm,
     },
     dismissButton: {
-      marginLeft: DesignSystem.spacing.sm,
+      marginLeft: spacing.sm,
     },
   });
 
@@ -558,27 +561,27 @@ export const SuccessMessage: React.FC<SuccessMessageProps> = ({
   onDismiss,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
-      backgroundColor: DesignSystem.colors.semantic.success,
-      padding: DesignSystem.spacing.md,
-      borderRadius: DesignSystem.spacing.sm,
-      marginBottom: DesignSystem.spacing.lg,
+      backgroundColor: colors.semantic.success,
+      padding: spacing.md,
+      borderRadius: spacing.sm,
+      marginBottom: spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
     },
     text: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       color: '#FFFFFF',
       flex: 1,
     },
     icon: {
-      marginRight: DesignSystem.spacing.sm,
+      marginRight: spacing.sm,
     },
     dismissButton: {
-      marginLeft: DesignSystem.spacing.sm,
+      marginLeft: spacing.sm,
     },
   });
 
@@ -622,31 +625,31 @@ export const CodeInput: React.FC<CodeInputProps> = ({
   error = false,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginVertical: DesignSystem.spacing.lg,
+      marginVertical: spacing.lg,
     },
     digitContainer: {
       width: 45,
       height: 55,
       borderWidth: 2,
-      borderColor: error ? DesignSystem.colors.semantic.error : theme.colors.surface,
-      borderRadius: DesignSystem.spacing.sm,
+      borderColor: error ? colors.semantic.error : colors.neutral.white,
+      borderRadius: spacing.sm,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.surface,
+      backgroundColor: colors.neutral.white,
     },
     digitContainerFilled: {
-      borderColor: theme.colors.primary,
-      backgroundColor: theme.colors.primary + '10',
+      borderColor: colors.primary.main,
+      backgroundColor: colors.primary.main + '10',
     },
     digit: {
-      ...DesignSystem.typography.h6,
-      color: theme.colors.text,
+      ...typography.h6,
+      color: colors.neutral[900],
       fontWeight: 'bold',
     },
     hiddenInput: {
@@ -693,7 +696,7 @@ export const PasswordStrength: React.FC<PasswordStrengthProps> = ({
   password,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const getStrength = (pwd: string) => {
     let score = 0;
@@ -708,34 +711,34 @@ export const PasswordStrength: React.FC<PasswordStrengthProps> = ({
   const strength = getStrength(password);
   const strengthLabels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
   const strengthColors = [
-    DesignSystem.colors.semantic.error,
+    colors.semantic.error,
     '#FF9800',
     '#FFC107',
     '#4CAF50',
-    DesignSystem.colors.semantic.success,
+    colors.semantic.success,
   ];
 
   const styles = StyleSheet.create({
     container: {
-      marginTop: DesignSystem.spacing.sm,
+      marginTop: spacing.sm,
     },
     progressContainer: {
       flexDirection: 'row',
-      marginBottom: DesignSystem.spacing.xs,
+      marginBottom: spacing.xs,
     },
     progressBar: {
       flex: 1,
       height: 4,
-      backgroundColor: theme.colors.surface,
-      marginRight: DesignSystem.spacing.xs,
+      backgroundColor: colors.neutral.white,
+      marginRight: spacing.xs,
       borderRadius: 2,
     },
     progressFilled: {
-      backgroundColor: strengthColors[strength - 1] || theme.colors.surface,
+      backgroundColor: strengthColors[strength - 1] || colors.neutral.white,
     },
     label: {
-      ...DesignSystem.typography.caption,
-      color: strengthColors[strength - 1] || theme.colors.text,
+      ...typography.caption,
+      color: strengthColors[strength - 1] || colors.neutral[900],
       fontWeight: 'bold',
     },
   });

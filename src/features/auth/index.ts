@@ -9,5 +9,5 @@ export { default as LogoutButton } from './LogoutButton';
 export { default as QRSetupScreen } from './QRSetupScreen';
 export { default as RegisterScreen } from './RegisterScreen';
 export { default as SplashAuthCheck } from './SplashAuthCheck';
-export { default as TwoFAScreen } from './TwoFAScreen';
+// TwoFAScreen doesn't exist - using TwoFactorAuthScreen instead
 export { default as TwoFactorAuthScreen } from './TwoFactorAuthScreen';

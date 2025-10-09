@@ -20,8 +20,7 @@ import {
 } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
-import { DesignSystem, GradientPresets } from '../../theme/DesignSystem';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useAppTheme } from '../../theme';
 
 const { width } = Dimensions.get('window');
 
@@ -49,22 +48,22 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({
   style,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
-      marginBottom: DesignSystem.spacing.lg,
-      borderRadius: DesignSystem.spacing.md,
+      marginBottom: spacing.lg,
+      borderRadius: spacing.md,
       overflow: 'hidden',
       elevation: 3,
-      backgroundColor: theme.colors.surface,
+      backgroundColor: colors.neutral.white,
     },
     gradientContainer: {
-      borderRadius: DesignSystem.spacing.md,
+      borderRadius: spacing.md,
     },
     header: {
-      padding: DesignSystem.spacing.lg,
-      paddingBottom: title && !subtitle ? DesignSystem.spacing.lg : DesignSystem.spacing.md,
+      padding: spacing.lg,
+      paddingBottom: title && !subtitle ? spacing.lg : spacing.md,
     },
     headerContent: {
       flexDirection: 'row',
@@ -75,21 +74,21 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({
       flex: 1,
     },
     title: {
-      ...DesignSystem.typography.h5,
-      color: gradient ? '#FFFFFF' : theme.colors.text,
-      marginBottom: subtitle ? DesignSystem.spacing.xs : 0,
+      ...typography.h5,
+      color: gradient ? '#FFFFFF' : colors.neutral[900],
+      marginBottom: subtitle ? spacing.xs : 0,
     },
     subtitle: {
-      ...DesignSystem.typography.body1,
-      color: gradient ? '#FFFFFF' : theme.colors.text,
+      ...typography.body1,
+      color: gradient ? '#FFFFFF' : colors.neutral[900],
       opacity: 0.8,
     },
     content: {
-      padding: DesignSystem.spacing.lg,
-      paddingTop: title ? 0 : DesignSystem.spacing.lg,
+      padding: spacing.lg,
+      paddingTop: title ? 0 : spacing.lg,
     },
     actionButton: {
-      marginLeft: DesignSystem.spacing.sm,
+      marginLeft: spacing.sm,
     },
   });
 
@@ -105,7 +104,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({
             {action && (
               <IconButton
                 icon={action.icon}
-                iconColor={gradient ? '#FFFFFF' : theme.colors.primary}
+                iconColor={gradient ? '#FFFFFF' : colors.primary.main}
                 size={24}
                 style={styles.actionButton}
                 onPress={action.onPress}
@@ -153,7 +152,7 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({
   onProfilePress,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     container: {
@@ -167,30 +166,30 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({
       flex: 1,
     },
     avatar: {
-      marginRight: DesignSystem.spacing.md,
+      marginRight: spacing.md,
     },
     textContainer: {
       flex: 1,
     },
     greeting: {
-      ...DesignSystem.typography.h4,
+      ...typography.h4,
       color: '#FFFFFF',
-      marginBottom: DesignSystem.spacing.xs / 2,
+      marginBottom: spacing.xs / 2,
     },
     subtitle: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       color: '#FFFFFF',
       opacity: 0.9,
     },
     streakBadge: {
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      paddingHorizontal: DesignSystem.spacing.md,
-      paddingVertical: DesignSystem.spacing.sm,
-      borderRadius: DesignSystem.spacing.xl,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderRadius: spacing.xl,
       alignItems: 'center',
     },
     streakText: {
-      ...DesignSystem.typography.caption,
+      ...typography.caption,
       color: '#FFFFFF',
       fontWeight: 'bold',
     },
@@ -205,7 +204,7 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({
 
   return (
     <DashboardWidget
-      gradient={GradientPresets.primary}
+      gradient={[colors.primary.main, colors.primary.dark]}
       testID={testID}
     >
       <View style={styles.container}>
@@ -259,12 +258,12 @@ export const WellnessScore: React.FC<WellnessScoreProps> = ({
   onViewDetails,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const getScoreColor = (value: number) => {
-    if (value >= 80) return DesignSystem.colors.semantic.success;
-    if (value >= 60) return DesignSystem.colors.semantic.warning;
-    return DesignSystem.colors.semantic.error;
+    if (value >= 80) return colors.semantic.success;
+    if (value >= 60) return colors.semantic.warning;
+    return colors.semantic.error;
   };
 
   const getTrendIcon = () => {
@@ -277,9 +276,9 @@ export const WellnessScore: React.FC<WellnessScoreProps> = ({
 
   const getTrendColor = () => {
     switch (trend) {
-      case 'up': return DesignSystem.colors.semantic.success;
-      case 'down': return DesignSystem.colors.semantic.error;
-      default: return theme.colors.text;
+      case 'up': return colors.semantic.success;
+      case 'down': return colors.semantic.error;
+      default: return colors.neutral[900];
     }
   };
 
@@ -290,26 +289,26 @@ export const WellnessScore: React.FC<WellnessScoreProps> = ({
     },
     scoreContainer: {
       alignItems: 'center',
-      marginRight: DesignSystem.spacing.xl,
+      marginRight: spacing.xl,
     },
     scoreCircle: {
       width: 80,
       height: 80,
       borderRadius: 40,
-      backgroundColor: theme.colors.surface,
+      backgroundColor: colors.neutral.white,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: DesignSystem.spacing.sm,
+      marginBottom: spacing.sm,
       elevation: 2,
     },
     score: {
-      ...DesignSystem.typography.h4,
+      ...typography.h4,
       fontWeight: 'bold',
       fontSize: 24,
     },
     scoreLabel: {
-      ...DesignSystem.typography.caption,
-      color: theme.colors.text,
+      ...typography.caption,
+      color: colors.neutral[900],
       opacity: 0.7,
     },
     detailsContainer: {
@@ -318,27 +317,27 @@ export const WellnessScore: React.FC<WellnessScoreProps> = ({
     trendContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
     },
     trendText: {
-      ...DesignSystem.typography.caption,
-      marginLeft: DesignSystem.spacing.xs,
+      ...typography.caption,
+      marginLeft: spacing.xs,
       fontWeight: 'bold',
     },
     detailRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: DesignSystem.spacing.sm,
+      marginBottom: spacing.sm,
     },
     detailLabel: {
-      ...DesignSystem.typography.body1,
-      color: theme.colors.text,
+      ...typography.body1,
+      color: colors.neutral[900],
       opacity: 0.7,
     },
     detailValue: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       fontWeight: 'bold',
-      color: theme.colors.text,
+      color: colors.neutral[900],
     },
   });
 
@@ -410,7 +409,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
   actions,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     grid: {
@@ -420,22 +419,22 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
     },
     actionTile: {
       width: '48%',
-      marginBottom: DesignSystem.spacing.md,
-      borderRadius: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
+      borderRadius: spacing.md,
       overflow: 'hidden',
       elevation: 2,
     },
     actionGradient: {
-      padding: DesignSystem.spacing.lg,
+      padding: spacing.lg,
       alignItems: 'center',
       minHeight: 100,
       justifyContent: 'center',
     },
     actionIcon: {
-      marginBottom: DesignSystem.spacing.sm,
+      marginBottom: spacing.sm,
     },
     actionLabel: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       color: '#FFFFFF',
       fontWeight: 'bold',
       textAlign: 'center',
@@ -485,7 +484,7 @@ export const WeeklyProgress: React.FC<WeeklyProgressProps> = ({
   weekData,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const maxHeight = 60;
@@ -495,21 +494,21 @@ export const WeeklyProgress: React.FC<WeeklyProgressProps> = ({
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
     },
     progressStats: {
       flexDirection: 'row',
       alignItems: 'center',
     },
     progressNumber: {
-      ...DesignSystem.typography.h5,
+      ...typography.h5,
       fontWeight: 'bold',
-      color: theme.colors.primary,
-      marginRight: DesignSystem.spacing.xs,
+      color: colors.primary.main,
+      marginRight: spacing.xs,
     },
     progressGoal: {
-      ...DesignSystem.typography.body1,
-      color: theme.colors.text,
+      ...typography.body1,
+      color: colors.neutral[900],
       opacity: 0.7,
     },
     chart: {
@@ -517,7 +516,7 @@ export const WeeklyProgress: React.FC<WeeklyProgressProps> = ({
       justifyContent: 'space-between',
       alignItems: 'flex-end',
       height: maxHeight + 40,
-      marginTop: DesignSystem.spacing.md,
+      marginTop: spacing.md,
     },
     dayContainer: {
       alignItems: 'center',
@@ -525,16 +524,16 @@ export const WeeklyProgress: React.FC<WeeklyProgressProps> = ({
     },
     dayBar: {
       width: 25,
-      backgroundColor: theme.colors.surface,
-      borderRadius: DesignSystem.spacing.xs,
-      marginBottom: DesignSystem.spacing.sm,
+      backgroundColor: colors.neutral.white,
+      borderRadius: spacing.xs,
+      marginBottom: spacing.sm,
     },
     dayBarActive: {
-      backgroundColor: theme.colors.primary,
+      backgroundColor: colors.primary.main,
     },
     dayLabel: {
-      ...DesignSystem.typography.caption,
-      color: theme.colors.text,
+      ...typography.caption,
+      color: colors.neutral[900],
       opacity: 0.7,
     },
   });
@@ -594,55 +593,55 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
   onViewAll,
   testID,
 }) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   const styles = StyleSheet.create({
     emptyState: {
       alignItems: 'center',
-      padding: DesignSystem.spacing.xl,
+      padding: spacing.xl,
     },
     emptyIcon: {
-      marginBottom: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
     },
     emptyText: {
-      ...DesignSystem.typography.body1,
-      color: theme.colors.text,
+      ...typography.body1,
+      color: colors.neutral[900],
       opacity: 0.6,
       textAlign: 'center',
-      marginBottom: DesignSystem.spacing.md,
+      marginBottom: spacing.md,
     },
     activityItem: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      paddingVertical: DesignSystem.spacing.md,
+      paddingVertical: spacing.md,
       borderBottomWidth: 1,
-      borderBottomColor: theme.colors.surface,
+      borderBottomColor: colors.neutral.white,
     },
     activityItemLast: {
       borderBottomWidth: 0,
     },
     activityIcon: {
-      marginRight: DesignSystem.spacing.md,
-      marginTop: DesignSystem.spacing.xs,
+      marginRight: spacing.md,
+      marginTop: spacing.xs,
     },
     activityContent: {
       flex: 1,
     },
     activityTitle: {
-      ...DesignSystem.typography.body1,
+      ...typography.body1,
       fontWeight: 'bold',
-      color: theme.colors.text,
-      marginBottom: DesignSystem.spacing.xs / 2,
+      color: colors.neutral[900],
+      marginBottom: spacing.xs / 2,
     },
     activitySubtitle: {
-      ...DesignSystem.typography.caption,
-      color: theme.colors.text,
+      ...typography.caption,
+      color: colors.neutral[900],
       opacity: 0.7,
-      marginBottom: DesignSystem.spacing.xs / 2,
+      marginBottom: spacing.xs / 2,
     },
     activityTime: {
-      ...DesignSystem.typography.caption,
-      color: theme.colors.text,
+      ...typography.caption,
+      color: colors.neutral[900],
       opacity: 0.5,
     },
   });

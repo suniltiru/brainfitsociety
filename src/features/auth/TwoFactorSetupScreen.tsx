@@ -16,7 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import type { RootStackParamList } from '../../types';
 import TwoFactorAuthService, { TwoFactorMethod, TwoFactorSetupResult } from '../../services/auth/TwoFactorAuthService';
 import FormField from '../../components/forms/FormField';
@@ -38,11 +38,13 @@ const phoneSchema = yup.object().shape({
 
 const TwoFactorSetupScreen: React.FC = () => {
   const navigation = useNavigation<TwoFactorSetupNavigationProp>();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const [selectedMethod, setSelectedMethod] = useState<TwoFactorMethod | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [setupResult, setSetupResult] = useState<TwoFactorSetupResult | null>(null);
   const [showBackupCodes, setShowBackupCodes] = useState(false);
   
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   const twoFactorService = TwoFactorAuthService.getInstance();
 
   const {
@@ -261,7 +263,7 @@ const TwoFactorSetupScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
+        colors={[colors.primary.main, colors.primary.light]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -318,7 +320,7 @@ const TwoFactorSetupScreen: React.FC = () => {
                   loading={isLoading}
                   disabled={isLoading || !phoneNumber}
                   style={styles.setupButton}
-                  buttonColor={Colors.primary.main}
+                  buttonColor={colors.primary.main}
                 >
                   Setup SMS Authentication
                 </Button>
@@ -343,7 +345,7 @@ const TwoFactorSetupScreen: React.FC = () => {
                   loading={isLoading}
                   disabled={isLoading}
                   style={styles.setupButton}
-                  buttonColor={Colors.primary.main}
+                  buttonColor={colors.primary.main}
                 >
                   Generate Secret Key
                 </Button>
@@ -382,7 +384,7 @@ const TwoFactorSetupScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -392,61 +394,61 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
+    backgroundColor: colors.neutral.white + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   backButtonText: {
     fontSize: 20,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   headerTitle: {
-    ...Typography.h3,
-    color: Colors.neutral.white,
+    ...typography.h3,
+    color: colors.neutral.white,
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   formContainer: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    marginBottom: Spacing.lg,
+    padding: spacing.xl,
+    marginBottom: spacing.lg,
   },
   sectionTitle: {
-    ...Typography.h2,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.sm,
+    ...typography.h2,
+    color: colors.neutral[900],
+    marginBottom: spacing.sm,
   },
   sectionDescription: {
-    ...Typography.body1,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.xl,
+    ...typography.body1,
+    color: colors.neutral[600],
+    marginBottom: spacing.xl,
     lineHeight: 24,
   },
   methodCard: {
-    marginBottom: Spacing.md,
+    marginBottom: spacing.md,
     borderWidth: 2,
-    borderColor: Colors.neutral[200],
+    borderColor: colors.neutral[200],
   },
   selectedMethodCard: {
-    borderColor: Colors.primary.main,
-    backgroundColor: Colors.primary.main + '10',
+    borderColor: colors.primary.main,
+    backgroundColor: colors.primary.main + '10',
   },
   recommendedCard: {
-    borderColor: Colors.semantic.success,
+    borderColor: colors.semantic.success,
   },
   methodCardContent: {
     position: 'relative',
@@ -454,28 +456,28 @@ const styles = StyleSheet.create({
   methodCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    marginBottom: spacing.sm,
   },
   methodIcon: {
     fontSize: 24,
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   methodCardTitleContainer: {
     flex: 1,
   },
   methodCardTitle: {
-    ...Typography.h4,
-    color: Colors.neutral[900],
+    ...typography.h4,
+    color: colors.neutral[900],
   },
   recommendedBadge: {
-    ...Typography.caption,
-    color: Colors.semantic.success,
+    ...typography.caption,
+    color: colors.semantic.success,
     fontWeight: 'bold',
     marginTop: 2,
   },
   methodCardDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
+    ...typography.body2,
+    color: colors.neutral[600],
     lineHeight: 20,
   },
   checkmark: {
@@ -485,84 +487,84 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: Colors.primary.main,
+    backgroundColor: colors.primary.main,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkmarkText: {
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontSize: 14,
     fontWeight: 'bold',
   },
   setupForm: {
-    marginTop: Spacing.lg,
+    marginTop: spacing.lg,
   },
   divider: {
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   formTitle: {
-    ...Typography.h4,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.lg,
+    ...typography.h4,
+    color: colors.neutral[900],
+    marginBottom: spacing.lg,
   },
   setupButton: {
-    marginTop: Spacing.lg,
+    marginTop: spacing.lg,
     borderRadius: 12,
   },
   instructionsContainer: {
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     borderRadius: 12,
-    padding: Spacing.lg,
-    marginBottom: Spacing.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
   },
   instructionStep: {
-    ...Typography.body2,
-    color: Colors.neutral[700],
-    marginBottom: Spacing.sm,
+    ...typography.body2,
+    color: colors.neutral[700],
+    marginBottom: spacing.sm,
     lineHeight: 20,
   },
   secretContainer: {
-    marginTop: Spacing.xl,
-    backgroundColor: Colors.neutral[50],
+    marginTop: spacing.xl,
+    backgroundColor: colors.neutral[50],
     borderRadius: 12,
-    padding: Spacing.lg,
+    padding: spacing.lg,
   },
   secretTitle: {
-    ...Typography.h4,
-    color: Colors.neutral[900],
-    marginBottom: Spacing.sm,
+    ...typography.h4,
+    color: colors.neutral[900],
+    marginBottom: spacing.sm,
   },
   secretDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.lg,
+    ...typography.body2,
+    color: colors.neutral[600],
+    marginBottom: spacing.lg,
   },
   secretBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 8,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
     borderWidth: 1,
-    borderColor: Colors.neutral[300],
+    borderColor: colors.neutral[300],
   },
   secretText: {
-    ...Typography.body1,
+    ...typography.body1,
     fontFamily: 'monospace',
-    color: Colors.neutral[900],
+    color: colors.neutral[900],
     flex: 1,
     letterSpacing: 1,
   },
   copyIconButton: {
-    padding: Spacing.sm,
+    padding: spacing.sm,
   },
   copyIcon: {
     fontSize: 18,
   },
   secretNote: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
+    ...typography.caption,
+    color: colors.neutral[500],
     fontStyle: 'italic',
     lineHeight: 16,
   },
@@ -572,13 +574,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.neutral[900] + '80',
+    backgroundColor: colors.neutral[900] + '80',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   modal: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 16,
     maxHeight: '80%',
     width: '100%',
@@ -587,43 +589,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
   },
   modalTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[900],
+    ...typography.h3,
+    color: colors.neutral[900],
   },
   modalDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.lg,
+    ...typography.body2,
+    color: colors.neutral[600],
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
     lineHeight: 20,
   },
   backupCodesContainer: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: spacing.lg,
     maxHeight: 300,
   },
   backupCodeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     borderRadius: 8,
-    marginBottom: Spacing.sm,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    marginBottom: spacing.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
   backupCode: {
-    ...Typography.body1,
+    ...typography.body1,
     fontFamily: 'monospace',
-    color: Colors.neutral[900],
+    color: colors.neutral[900],
     flex: 1,
     letterSpacing: 1,
   },
   copyButton: {
-    padding: Spacing.sm,
+    padding: spacing.sm,
   },
   copyButtonText: {
     fontSize: 16,
@@ -631,9 +633,9 @@ const styles = StyleSheet.create({
   modalActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.lg,
-    gap: Spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    gap: spacing.md,
   },
   modalButton: {
     flex: 1,

@@ -3,10 +3,11 @@
     "name": "BrainFit Society",
     "slug": "brainfitsociety",
     "version": "1.0.0",
+    "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "entryPoint": "./index.ts",
     "splash": {
       "image": "./assets/icons/splash-icon.png",
       "resizeMode": "contain",
@@ -17,8 +18,14 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "associatedDomains": ["applinks:brainfitsociety.com"],
-      "bundleIdentifier": "com.brainfitsociety.app"
+      "associatedDomains": [
+        "applinks:brainfitsociety.com"
+      ],
+      "bundleIdentifier": "com.brainfitsociety.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app needs access to camera to take profile pictures.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to photo library to select profile pictures."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -27,6 +34,11 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "com.brainfitsociety.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
@@ -34,13 +46,21 @@
             "scheme": "https",
             "host": "brainfitsociety.com"
           },
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
     "web": {
       "favicon": "./assets/icons/favicon.png",
       "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1deb498b-e8ae-4e8e-adfc-1e79cd7fd338"
+      }
     }
   }
 }

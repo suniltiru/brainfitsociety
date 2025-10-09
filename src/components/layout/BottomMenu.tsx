@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { BottomNavigation } from 'react-native-paper';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppTheme } from '../../theme';
 
 interface BottomMenuProps {
   navigationState: {
@@ -13,12 +14,16 @@ interface BottomMenuProps {
 }
 
 const BottomMenu = ({ navigationState, onIndexChange, renderScene }: BottomMenuProps) => {
+  const insets = useSafeAreaInsets();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+
   const styles = StyleSheet.create({
     container: {
-      backgroundColor: DesignSystem.colors.neutral.white,
+      backgroundColor: colors.neutral.white,
       borderTopWidth: 1,
-      borderTopColor: DesignSystem.colors.neutral[200],
-      ...DesignSystem.shadows.lg,
+      borderTopColor: colors.neutral[200],
+      paddingBottom: insets.bottom, // Add safe area padding
+      ...shadows.lg,
     },
   });
 
@@ -29,11 +34,11 @@ const BottomMenu = ({ navigationState, onIndexChange, renderScene }: BottomMenuP
         onIndexChange={onIndexChange}
         renderScene={renderScene}
         barStyle={{
-          backgroundColor: DesignSystem.colors.neutral.white,
+          backgroundColor: colors.neutral.white,
           height: 70,
         }}
-        activeColor={DesignSystem.colors.primary.main}
-        inactiveColor={DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral[600], 0.5)}
+        activeColor={colors.primary.main}
+        inactiveColor={colors.neutral[400]}
         labeled={true}
         shifting={false}
         sceneAnimationEnabled={false}

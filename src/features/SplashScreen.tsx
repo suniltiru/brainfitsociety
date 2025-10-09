@@ -9,15 +9,18 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useBackgroundTheme } from '../utils/backgroundTheme';
+import { useAppTheme } from '../theme';
 
-import { useAuth } from '../contexts/AuthContext';
-import { DesignSystem } from '../theme/DesignSystem';
+import { useAuth } from '../services/ServiceSwitcher';
 import { FadeIn, ScaleIn, SlideIn, AnimatedProgress } from '../components/common/AnimationComponents';
 import type { RootStackParamList } from '../types';
 
 const { width, height } = Dimensions.get('window');
 
 const SplashScreen: React.FC = () => {
+  const { getCurrentGradient } = useBackgroundTheme();
+  const { colors, spacing, typography, borderRadius, shadows, isDark } = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { state: authState } = useAuth();
   
@@ -51,10 +54,12 @@ const SplashScreen: React.FC = () => {
     };
   }, [authState.isAuthenticated, navigation]);
 
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
   return (
     <View style={styles.container}>
         <LinearGradient
-          colors={DesignSystem.colors.gradients.primary}
+          colors={getCurrentGradient(isDark)}
           style={styles.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
@@ -94,8 +99,8 @@ const SplashScreen: React.FC = () => {
                   progress={progress}
                   width={width * 0.6}
                   height={4}
-                  backgroundColor={DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.3)}
-                  progressColor={DesignSystem.colors.neutral.white}
+                  backgroundColor={`${colors.primary.light}4D`} // 30% opacity
+                  progressColor={colors.neutral.white}
                 />
               </View>
             </FadeIn>
@@ -114,7 +119,7 @@ const SplashScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -133,7 +138,7 @@ const styles = StyleSheet.create({
   circle: {
     position: 'absolute',
     borderRadius: 999,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.08),
+    backgroundColor: `${colors.primary.light}14`, // 8% opacity
     opacity: 0.08,
   },
   circle1: {
@@ -156,41 +161,41 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: DesignSystem.spacing.xl,
+    paddingHorizontal: spacing.xl,
   },
   logoContainer: {
-    marginBottom: DesignSystem.spacing.xl,
+    marginBottom: spacing.xl,
   },
   logo: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: DesignSystem.colors.primary.main,
+    backgroundColor: colors.primary.main,
     justifyContent: 'center',
     alignItems: 'center',
-    ...DesignSystem.shadows.xl,
-    shadowColor: DesignSystem.colors.primary.dark,
+    ...shadows.xl,
+    shadowColor: colors.primary.dark,
   },
   logoIcon: {
     fontSize: 48,
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: 'bold',
   },
   brandName: {
-    ...DesignSystem.typography.h1,
+    ...typography.h1,
     fontSize: 32,
-    color: DesignSystem.colors.neutral.white,
+    color: colors.neutral.white,
     textAlign: 'center',
-    marginBottom: DesignSystem.spacing.sm,
+    marginBottom: spacing.sm,
     fontWeight: '800',
     letterSpacing: 1.2,
   },
   tagline: {
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral.white,
+    ...typography.body1,
+    color: colors.neutral.white,
     textAlign: 'center',
     opacity: 0.85,
-    marginBottom: DesignSystem.spacing.xxxl,
+    marginBottom: spacing.xxxl,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -200,30 +205,30 @@ const styles = StyleSheet.create({
   loadingBar: {
     width: '100%',
     height: 4,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.primary.light, 0.6),
+    backgroundColor: `${colors.primary.light}99`, // 60% opacity
     borderRadius: 2,
     overflow: 'hidden',
   },
   loadingProgress: {
     height: '100%',
     width: '70%',
-    backgroundColor: DesignSystem.colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 2,
   },
   footer: {
     position: 'absolute',
-    bottom: DesignSystem.spacing.xxxl,
+    bottom: spacing.xxxl,
     alignItems: 'center',
   },
   version: {
-    ...DesignSystem.typography.caption,
-    color: DesignSystem.colors.primary.light,
+    ...typography.caption,
+    color: colors.primary.light,
     opacity: 0.8,
-    marginBottom: DesignSystem.spacing.xs,
+    marginBottom: spacing.xs,
   },
   copyright: {
-    ...DesignSystem.typography.caption,
-    color: DesignSystem.colors.primary.light,
+    ...typography.caption,
+    color: colors.primary.light,
     opacity: 0.6,
   },
 });

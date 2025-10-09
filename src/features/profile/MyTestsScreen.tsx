@@ -1,21 +1,24 @@
-// Enhanced My Tests Screen - Design-Compliant
-import React, { useEffect, useState } from 'react';
+// Enhanced My Tests Screen - Modern Design with Safe Area Support
+import React, { useEffect, useState, useCallback } from 'react';
 import { 
   View, 
   Text, 
   FlatList, 
   StyleSheet, 
   TouchableOpacity,
-  SafeAreaView,
-  Alert
+  Alert,
+  ScrollView,
+  RefreshControl,
 } from 'react-native';
-import { Button, Snackbar } from 'react-native-paper';
+import { Button, Snackbar, Card, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import { API_URL } from '../../utils/api';
 
 interface Test {
@@ -29,10 +32,15 @@ interface Test {
 
 const MyTestsScreen = () => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const [tests, setTests] = useState<Test[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [pdfLoading, setPdfLoading] = useState(false);
+
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
 
@@ -72,14 +80,37 @@ const MyTestsScreen = () => {
     }
   ];
 
+  const loadTests = useCallback(async () => {
+    try {
+      // Simulate API call - replace with actual API
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setTests(mockTests);
+      setError('');
+    } catch (err) {
+      setError('Failed to load tests');
+    }
+  }, []);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadTests();
+    setRefreshing(false);
+  }, [loadTests]);
+
   useEffect(() => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setTests(mockTests);
-      setLoading(false);
-    }, 1000);
-  }, []);
+    loadTests().finally(() => setLoading(false));
+  }, [loadTests]);
+
+  const getTypeIconName = (type: string) => {
+    switch (type) {
+      case 'wellness': return 'heart-pulse';
+      case 'stress': return 'head-cog';
+      case 'mood': return 'emoticon-happy';
+      case 'fitness': return 'dumbbell';
+      default: return 'clipboard-list';
+    }
+  };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -92,9 +123,9 @@ const MyTestsScreen = () => {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return Colors.semantic.success;
-    if (score >= 60) return Colors.primary.main;
-    return Colors.semantic.warning;
+    if (score >= 80) return colors.semantic.success;
+    if (score >= 60) return colors.primary.main;
+    return colors.semantic.warning;
   };
 
   const handleExportPDF = async (test: Test) => {
@@ -151,10 +182,14 @@ const MyTestsScreen = () => {
   };
 
   const renderTestItem = ({ item }: { item: Test }) => (
-    <View style={styles.testCard}>
+    <Card style={styles.testCard}>
       <View style={styles.testHeader}>
         <View style={styles.testIcon}>
-          <Text style={styles.testIconText}>{getTypeIcon(item.type)}</Text>
+          <MaterialCommunityIcons
+            name={getTypeIconName(item.type)}
+            size={24}
+            color={colors.primary.main}
+          />
         </View>
         <View style={styles.testInfo}>
           <Text style={styles.testType}>
@@ -176,11 +211,13 @@ const MyTestsScreen = () => {
         {item.summary}
       </Text>
 
-      <View style={styles.categoryBadge}>
-        <Text style={[styles.categoryText, { color: getScoreColor(item.score) }]}>
-          {item.category}
-        </Text>
-      </View>
+      <Chip
+        mode="outlined"
+        style={[styles.categoryChip, { borderColor: getScoreColor(item.score) }]}
+        textStyle={[styles.categoryText, { color: getScoreColor(item.score) }]}
+      >
+        {item.category}
+      </Chip>
 
       <View style={styles.testActions}>
         <TouchableOpacity
@@ -188,8 +225,13 @@ const MyTestsScreen = () => {
           onPress={() => handleExportPDF(item)}
           disabled={pdfLoading}
         >
+          <MaterialCommunityIcons
+            name="file-pdf-box"
+            size={16}
+            color={colors.primary.main}
+          />
           <Text style={styles.actionButtonText}>
-            {pdfLoading ? '📄 Exporting...' : '📄 Export PDF'}
+            {pdfLoading ? 'Exporting...' : 'Export PDF'}
           </Text>
         </TouchableOpacity>
 
@@ -197,315 +239,427 @@ const MyTestsScreen = () => {
           style={[styles.actionButton, styles.deleteButton]}
           onPress={() => handleDeleteTest(item.id)}
         >
+          <MaterialCommunityIcons
+            name="delete-outline"
+            size={16}
+            color={colors.semantic.error}
+          />
           <Text style={[styles.actionButtonText, styles.deleteButtonText]}>
-            🗑️ Delete
+            Delete
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </Card>
   );
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={[styles.container, { paddingTop: insets.top }]}>
         <LinearGradient
-          colors={[Colors.primary.main, Colors.primary.light]}
-          style={styles.backgroundGradient}
-        >
-          <View style={styles.loadingContainer}>
-            <Text style={styles.loadingText}>Loading your tests...</Text>
-          </View>
-        </LinearGradient>
-      </SafeAreaView>
+          colors={['#F8FAFC', '#E2E8F0']}
+          style={styles.gradientBackground}
+        />
+        <View style={styles.loadingContainer}>
+          <MaterialCommunityIcons
+            name="loading"
+            size={32}
+            color={colors.primary.main}
+          />
+          <Text style={styles.loadingText}>Loading your tests...</Text>
+        </View>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['#F8FAFC', '#E2E8F0']}
+        style={styles.gradientBackground}
+      />
+      
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 100 }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton} 
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backButtonText}>←</Text>
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>My Tests</Text>
-            <Text style={styles.headerSubtitle}>
-              Your assessment history and results
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.contentContainer}>
-          {error ? (
+        {error ? (
+          <Card style={styles.errorCard}>
             <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : tests.length > 0 ? (
-            <>
-              <View style={styles.statsHeader}>
-                <Text style={styles.testsCount}>
-                  {tests.length} test{tests.length !== 1 ? 's' : ''} completed
-                </Text>
-                <Text style={styles.avgScore}>
-                  Avg Score: {Math.round(tests.reduce((sum, test) => sum + test.score, 0) / tests.length)}
-                </Text>
-              </View>
-
-              <FlatList
-                data={tests}
-                renderItem={renderTestItem}
-                keyExtractor={item => item.id}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.listContent}
+              <MaterialCommunityIcons
+                name="alert-circle"
+                size={32}
+                color={colors.semantic.error}
               />
-            </>
-          ) : (
+              <Text style={styles.errorText}>{error}</Text>
+              <Button
+                mode="outlined"
+                onPress={onRefresh}
+                style={styles.retryButton}
+              >
+                Try Again
+              </Button>
+            </View>
+          </Card>
+        ) : tests.length > 0 ? (
+          <>
+            <Card style={styles.statsCard}>
+              <View style={styles.statsContainer}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statNumber}>{tests.length}</Text>
+                  <Text style={styles.statLabel}>Tests Completed</Text>
+                </View>
+                <View style={styles.statsDivider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statNumber}>
+                    {Math.round(tests.reduce((sum, test) => sum + test.score, 0) / tests.length)}
+                  </Text>
+                  <Text style={styles.statLabel}>Average Score</Text>
+                </View>
+                <View style={styles.statsDivider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statNumber}>
+                    {new Date(tests[0]?.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </Text>
+                  <Text style={styles.statLabel}>Latest Test</Text>
+                </View>
+              </View>
+            </Card>
+
+            <FlatList
+              data={tests}
+              renderItem={renderTestItem}
+              keyExtractor={item => item.id}
+              showsVerticalScrollIndicator={false}
+              scrollEnabled={false}
+              contentContainerStyle={styles.listContent}
+            />
+          </>
+        ) : (
+          <Card style={styles.emptyCard}>
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>📋</Text>
+              <MaterialCommunityIcons
+                name="clipboard-list-outline"
+                size={64}
+                color={colors.neutral[400]}
+              />
               <Text style={styles.emptyTitle}>No tests yet</Text>
               <Text style={styles.emptyDescription}>
                 Take your first wellness assessment to see results here
               </Text>
               <Button
                 mode="contained"
-                onPress={() => navigation.navigate('TestStep1Emotions' as never)}
+                onPress={() => navigation.navigate('EmotionsTestExplanation' as never)}
                 style={styles.startTestButton}
-                buttonColor={Colors.primary.main}
+                buttonColor={colors.primary.main}
+                icon="play-circle"
               >
                 Start Assessment
               </Button>
             </View>
-          )}
-        </View>
+          </Card>
+        )}
+      </ScrollView>
 
-        {/* Snackbar */}
-        <Snackbar
-          visible={showSnackbar}
-          onDismiss={() => setShowSnackbar(false)}
-          duration={3000}
-          style={styles.snackbar}
-        >
-          {snackbarMessage}
-        </Snackbar>
-      </LinearGradient>
-    </SafeAreaView>
+      {/* Snackbar */}
+      <Snackbar
+        visible={showSnackbar}
+        onDismiss={() => setShowSnackbar(false)}
+        duration={3000}
+        style={styles.snackbar}
+      >
+        {snackbarMessage}
+      </Snackbar>
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.neutral[50],
   },
-  backgroundGradient: {
+  gradientBackground: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+  content: {
     flex: 1,
+  },
+  contentContainer: {
+    padding: spacing.lg,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: spacing.xl,
   },
   loadingText: {
-    ...Typography.h3,
-    color: Colors.neutral.white,
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.neutral[600],
+    marginTop: spacing.md,
+  },
+
+  // Error State
+  errorCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    marginBottom: spacing.lg,
+    elevation: 2,
+  },
+  errorContainer: {
+    padding: spacing.xl,
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: 16,
+    color: colors.semantic.error,
+    textAlign: 'center',
+    marginVertical: spacing.md,
+  },
+  retryButton: {
+    borderRadius: 12,
+    marginTop: spacing.sm,
+  },
+
+  // Stats Card
+  statsCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    marginBottom: spacing.lg,
+    elevation: 2,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    padding: spacing.lg,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: colors.primary.main,
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: colors.neutral[600],
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  statsDivider: {
+    width: 1,
+    backgroundColor: colors.neutral[200],
+    marginHorizontal: spacing.md,
+  },
+
+  // Test Cards
+  listContent: {
+    gap: spacing.md,
+  },
+  testCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    marginBottom: spacing.md,
+    elevation: 3,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  testHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.lg,
+    paddingBottom: spacing.md,
+  },
+  testIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.primary[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  testInfo: {
+    flex: 1,
+  },
+  testType: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.neutral[900],
+    marginBottom: 4,
+  },
+  testDate: {
+    fontSize: 14,
+    color: colors.neutral[500],
+  },
+  scoreContainer: {
+    alignItems: 'center',
+  },
+  scoreText: {
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  scoreLabel: {
+    fontSize: 12,
+    color: colors.neutral[500],
+  },
+  testSummary: {
+    fontSize: 14,
+    color: colors.neutral[600],
+    lineHeight: 20,
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  categoryChip: {
+    alignSelf: 'flex-start',
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  categoryText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  testActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.lg,
+    paddingTop: 0,
+  },
+  actionButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary[50],
+    borderRadius: 12,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    gap: spacing.xs,
+  },
+  deleteButton: {
+    backgroundColor: colors.semantic.errorLight,
+  },
+  actionButtonText: {
+    fontSize: 14,
+    color: colors.primary.main,
+    fontWeight: '600',
+  },
+  deleteButtonText: {
+    color: colors.semantic.error,
+  },
+
+  // Empty State
+  emptyCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    elevation: 2,
+  },
+  emptyState: {
+    padding: spacing.xl,
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: colors.neutral[600],
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  emptyDescription: {
+    fontSize: 14,
+    color: colors.neutral[500],
+    textAlign: 'center',
+    marginBottom: spacing.xl,
+    lineHeight: 20,
+  },
+  startTestButton: {
+    borderRadius: 12,
+  },
+
+  // Snackbar
+  snackbar: {
+    backgroundColor: colors.neutral[800],
+  },
+
+  // Legacy styles for compatibility
+  backgroundGradient: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
+    backgroundColor: colors.neutral.white + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
+    marginRight: spacing.md,
   },
   backButtonText: {
     fontSize: 20,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   headerContent: {
     flex: 1,
   },
   headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
-    marginBottom: Spacing.xs,
+    fontSize: 24,
+    fontWeight: '700',
+    color: colors.neutral.white,
+    marginBottom: spacing.xs,
   },
   headerSubtitle: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
+    fontSize: 14,
+    color: colors.neutral.white,
     opacity: 0.9,
-  },
-  contentContainer: {
-    flex: 1,
-    backgroundColor: Colors.neutral[50],
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: Spacing.lg,
-  },
-  errorContainer: {
-    padding: Spacing.lg,
-    alignItems: 'center',
-  },
-  errorText: {
-    ...Typography.body1,
-    color: Colors.semantic.error,
   },
   statsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.lg,
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
   },
   testsCount: {
-    ...Typography.body1,
-    color: Colors.neutral[600],
+    fontSize: 14,
+    color: colors.neutral[600],
   },
   avgScore: {
-    ...Typography.body1,
-    color: Colors.primary.main,
+    fontSize: 14,
+    color: colors.primary.main,
     fontWeight: '600',
-  },
-  listContent: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.xl,
-  },
-  testCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 16,
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  testHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
-  testIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.primary.main + '20',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.md,
   },
   testIconText: {
     fontSize: 18,
   },
-  testInfo: {
-    flex: 1,
-  },
-  testType: {
-    ...Typography.body1,
-    color: Colors.neutral[900],
-    fontWeight: '600',
-    marginBottom: Spacing.xs,
-  },
-  testDate: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
-  },
-  scoreContainer: {
-    alignItems: 'center',
-  },
-  scoreText: {
-    ...Typography.h3,
-    fontWeight: 'bold',
-  },
-  scoreLabel: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
-  },
-  testSummary: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    lineHeight: 20,
-    marginBottom: Spacing.md,
-  },
   categoryBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: Colors.neutral[100],
+    backgroundColor: colors.neutral[100],
     borderRadius: 12,
-    paddingHorizontal: Spacing.sm,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 4,
-    marginBottom: Spacing.md,
-  },
-  categoryText: {
-    ...Typography.caption,
-    fontWeight: '600',
-  },
-  testActions: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  actionButton: {
-    flex: 1,
-    backgroundColor: Colors.primary.main + '10',
-    borderRadius: 8,
-    paddingVertical: Spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.primary.main + '30',
-  },
-  deleteButton: {
-    backgroundColor: Colors.semantic.error + '10',
-    borderColor: Colors.semantic.error + '30',
-  },
-  actionButtonText: {
-    ...Typography.caption,
-    color: Colors.primary.main,
-    fontWeight: '600',
-  },
-  deleteButtonText: {
-    color: Colors.semantic.error,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
+    marginBottom: spacing.md,
   },
   emptyIcon: {
     fontSize: 48,
-    marginBottom: Spacing.lg,
-  },
-  emptyTitle: {
-    ...Typography.h3,
-    color: Colors.neutral[600],
-    marginBottom: Spacing.sm,
-  },
-  emptyDescription: {
-    ...Typography.body2,
-    color: Colors.neutral[500],
-    textAlign: 'center',
-    marginBottom: Spacing.xl,
-  },
-  startTestButton: {
-    borderRadius: 12,
-  },
-  snackbar: {
-    backgroundColor: Colors.neutral[800],
+    marginBottom: spacing.lg,
   },
 });
 

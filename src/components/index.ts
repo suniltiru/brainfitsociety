@@ -3,13 +3,6 @@
  * Clean imports for all BrainFit Society components
  */
 
-// UI Components (from UI folder)
-export * from './UI';
-
-// Layout Components
-// BrainFit Society - Clean Component Architecture
-// Organized component exports by category
-
 // Layout Components - Main app structure
 export * from './layout';
 
@@ -22,11 +15,8 @@ export * from './forms';
 // Business Components - App-specific logic
 export * from './business';
 
-// Common Components - Shared utilities
+// Common Components - Shared utilities (includes BFButton with loading)
 export * from './common';
-
-// UI Components - Design system elements
-export * from './UI';
 
 // Legacy exports for backward compatibility - TODO: Remove after migration
 export { default as AppHeader } from './layout/AppHeader';

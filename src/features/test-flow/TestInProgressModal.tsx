@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Modal, StyleSheet, Dimensions } from 'react-native';
 import { Button, Card, Text as PaperText, Chip, Portal } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface TestInProgressModalProps {
   visible: boolean;
@@ -21,7 +21,7 @@ const TestInProgressModal = ({
   error = null, 
   step = 1 
 }: TestInProgressModalProps) => {
-  const { theme } = useThemeMode();
+  const { colors, spacing, typography, borderRadius, theme } = useAppTheme();
   const { width } = Dimensions.get('window');
 
   const styles = StyleSheet.create({
@@ -30,88 +30,80 @@ const TestInProgressModal = ({
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: 'rgba(0, 0, 0, 0.6)',
-      padding: 20,
+      padding: spacing.lg,
     },
     modalCard: {
       backgroundColor: theme.colors.surface,
-      borderRadius: theme.roundness * 2,
+      borderRadius: borderRadius.xl,
       elevation: 8,
       maxWidth: Math.min(width - 40, 400),
       width: '100%',
       overflow: 'hidden',
     },
     headerGradient: {
-      padding: 24,
+      padding: spacing.xl,
       alignItems: 'center',
     },
     headerTitle: {
-      fontSize: 22,
-      fontWeight: 'bold',
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.heading,
+      ...typography.headlineSmall,
+      color: colors.neutral.white,
       textAlign: 'center',
-      marginBottom: 8,
+      marginBottom: spacing.xs,
     },
     headerSubtitle: {
-      fontSize: 14,
-      color: '#FFFFFF',
-      fontFamily: theme.fonts.regular,
+      ...typography.bodyMedium,
+      color: colors.neutral.white,
       textAlign: 'center',
       opacity: 0.9,
     },
     content: {
-      padding: 24,
+      padding: spacing.xl,
       alignItems: 'center',
     },
     progressChip: {
-      marginBottom: 16,
-      backgroundColor: theme.colors.accent,
+      marginBottom: spacing.md,
+      backgroundColor: colors.accent.main,
     },
     description: {
-      fontSize: 16,
+      ...typography.bodyLarge,
       color: theme.colors.text,
-      fontFamily: theme.fonts.regular,
       textAlign: 'center',
-      marginBottom: 20,
+      marginBottom: spacing.lg,
       lineHeight: 22,
     },
     errorText: {
-      fontSize: 14,
-      color: theme.colors.error,
-      fontFamily: theme.fonts.regular,
+      ...typography.bodyMedium,
+      color: colors.semantic.error,
       textAlign: 'center',
-      marginBottom: 16,
-      backgroundColor: '#FFEBEE',
-      padding: 12,
-      borderRadius: theme.roundness,
+      marginBottom: spacing.md,
+      backgroundColor: colors.semantic.errorLight,
+      padding: spacing.md,
+      borderRadius: borderRadius.md,
     },
     loadingText: {
-      fontSize: 14,
-      color: theme.colors.primary,
-      fontFamily: theme.fonts.regular,
+      ...typography.bodyMedium,
+      color: colors.primary.main,
       textAlign: 'center',
-      marginBottom: 16,
+      marginBottom: spacing.md,
     },
     buttonContainer: {
       width: '100%',
-      gap: 12,
+      gap: spacing.md,
     },
     primaryButton: {
-      backgroundColor: theme.colors.primary,
-      borderRadius: theme.roundness * 2,
+      backgroundColor: colors.primary.main,
+      borderRadius: borderRadius.xl,
       elevation: 2,
     },
     secondaryButton: {
       borderColor: theme.colors.border,
-      borderRadius: theme.roundness * 2,
+      borderRadius: borderRadius.xl,
     },
     buttonLabel: {
-      fontSize: 16,
-      fontWeight: 'bold',
-      fontFamily: theme.fonts.regular,
+      ...typography.labelLarge,
     },
     primaryButtonLabel: {
-      color: theme.colors.surface,
+      color: colors.neutral.white,
     },
     secondaryButtonLabel: {
       color: theme.colors.text,
@@ -145,7 +137,7 @@ const TestInProgressModal = ({
           <Card style={styles.modalCard}>
             {/* Header */}
             <LinearGradient
-              colors={[theme.colors.primary, theme.colors.accent]}
+              colors={[colors.primary.main, colors.accent.main]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.headerGradient}

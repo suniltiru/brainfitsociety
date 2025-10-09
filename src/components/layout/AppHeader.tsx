@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, TouchableOpacity, Modal, Alert, Animated, Dimensions, Platform, StatusBar } from 'react-native';
 import { Avatar, Text as PaperText, IconButton, Button } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSelector } from 'react-redux';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RootState } from '../../store/store';
-import { DesignSystem } from '../../theme/DesignSystem';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAppTheme } from '../../theme/useAppTheme';
+import { useAuth } from '../../services/ServiceSwitcher';
+import { useBackgroundTheme } from '../../utils/backgroundTheme';
+import type { RootStackParamList } from '../../types';
+import SideMenu from './SideMenu';
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface AppHeaderProps {
   title?: string;
@@ -17,6 +26,12 @@ interface AppHeaderProps {
   onMenuPress?: () => void;
   onProfilePress?: () => void;
   onNotificationPress?: () => void;
+  // New props for search and sort
+  showSearchSort?: boolean;
+  onSearchPress?: () => void;
+  onSortPress?: () => void;
+  searchActive?: boolean;
+  sortActive?: boolean;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({
@@ -28,19 +43,48 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   onMenuPress,
   onProfilePress,
   onNotificationPress,
+  // New props
+  showSearchSort = false,
+  onSearchPress,
+  onSortPress,
+  searchActive = false,
+  sortActive = false,
 }) => {
-  // Get user data from Redux
+  // Get user data from Redux and theme
   const user = useSelector((state: RootState) => state.user);
+  const { isDark, theme, colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const { getCurrentGradient } = useBackgroundTheme();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [showMenu, setShowMenu] = React.useState(false);
   const [showLogoutConfirmation, setShowLogoutConfirmation] = React.useState(false);
-  const navigation = require('@react-navigation/native').useNavigation();
+  const slideAnim = React.useRef(new Animated.Value(-SCREEN_WIDTH)).current;
   const { logout } = useAuth();
 
+  // Create dynamic styles based on current theme
+  const styles = createStyles(theme, isDark, colors, spacing, typography, borderRadius, shadows);
+
+  // Handle menu toggle
+  const toggleMenu = () => {
+    setShowMenu(!showMenu);
+  };
+
   // Handle logout with proper auth context
-  const handleLogout = () => {
+  const handleLogout = async () => {
     console.log('📱 AppHeader: handleLogout called - showing confirmation');
-    setShowMenu(false); // Close menu first
+    setShowMenu(false); // Close menu
     setShowLogoutConfirmation(true); // Show confirmation modal
+  };
+
+  // Handle navigation from side menu
+  const handleSideMenuNavigate = (screen: string) => {
+    setShowMenu(false);
+    if (screen === 'Logout') {
+      // Show logout confirmation instead of navigating
+      setShowLogoutConfirmation(true);
+    } else {
+      navigation.navigate(screen as any);
+    }
   };
 
   // Handle confirmed logout
@@ -56,43 +100,96 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     }
   };
 
-  // Common menu items, navigation handled here
-  const menuItems = [
-    { id: 'profile', title: 'My profile', onPress: () => navigation.navigate('Profile') },
-    { id: 'tests', title: 'My tests', onPress: () => navigation.navigate('MyTests') },
-    { id: 'thermometer', title: 'My mental thermometer', onPress: () => navigation.navigate('EmotionalThermometer') },
-    { id: 'subscriptions', title: 'Invoices & subscriptions', onPress: () => navigation.navigate('MyAccount') },
-    { id: 'settings', title: 'Settings', onPress: () => navigation.navigate('Settings') },
-    { id: 'logout', title: 'Log out', onPress: handleLogout },
-  ];
-
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={DesignSystem.colors.gradients.primary}
+            <LinearGradient
+        colors={getCurrentGradient(isDark)}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.gradientHeader}
+        style={[styles.gradientHeader, { paddingTop: insets.top }]}
       >
         {/* Header Row */}
         <View style={styles.topRow}>
-          {/* Left Section - Menu Icon */}
+          {/* Left Section - Modern Menu Button or Back Button */}
           <View style={styles.leftSection}>
-            <IconButton
-              icon="menu"
-              iconColor={DesignSystem.colors.neutral.white}
-              size={24}
-              onPress={() => setShowMenu(true)}
-              accessibilityLabel="Open menu"
-            />
-          </View>
-          {/* Right Section - Welcome Username + Thermometer (if existing user) + User Icon */}
-          <View style={styles.rightSection}>
-            <View style={styles.welcomeContainer}>
-              <PaperText style={styles.welcomeUserText}>
-                Welcome {user?.name || 'User'}
+            {showBackButton ? (
+              <TouchableOpacity
+                style={styles.modernMenuButton}
+                onPress={onBackPress || (() => navigation.goBack())}
+                accessibilityLabel="Go back"
+                activeOpacity={0.7}
+              >
+                <View style={styles.menuIconContainer}>
+                  <MaterialCommunityIcons
+                    name="chevron-left"
+                    size={24}
+                    color={colors.neutral.white}
+                  />
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.modernMenuButton}
+                onPress={toggleMenu}
+                accessibilityLabel="Open menu"
+                activeOpacity={0.7}
+              >
+                <View style={styles.menuIconContainer}>
+                  <MaterialCommunityIcons
+                    name="menu"
+                    size={24}
+                    color={colors.neutral.white}
+                  />
+                </View>
+              </TouchableOpacity>
+            )}
+            
+            {/* Title - shown when provided */}
+            {title && (
+              <PaperText style={styles.headerTitle}>
+                {title}
               </PaperText>
-            </View>
+            )}
+          </View>
+          {/* Right Section - Search/Sort + Thermometer + User Icon */}
+          <View style={styles.rightSection}>
+            {/* Search and Sort buttons for emotions screen */}
+            {showSearchSort && (
+              <View style={styles.searchSortContainer}>
+                <TouchableOpacity
+                  onPress={onSearchPress}
+                  style={[styles.headerActionButton, searchActive && styles.headerActionButtonActive]}
+                  accessibilityLabel="Toggle search"
+                >
+                  <MaterialCommunityIcons
+                    name="magnify"
+                    size={20}
+                    color={searchActive ? colors.primary.main : colors.neutral.white}
+                  />
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  onPress={onSortPress}
+                  style={[styles.headerActionButton, sortActive && styles.headerActionButtonActive]}
+                  accessibilityLabel="Toggle sort"
+                >
+                  <MaterialCommunityIcons
+                    name="sort-variant"
+                    size={20}
+                    color={sortActive ? colors.primary.main : colors.neutral.white}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+            
+            {!showSearchSort && !title && (
+              <View style={styles.welcomeContainer}>
+                <PaperText style={styles.welcomeUserText}>
+                  Welcome {user?.name || 'User'}
+                </PaperText>
+              </View>
+            )}
+            
             {/* Thermometer Icon for existing users */}
             {showThermometer && (
               <TouchableOpacity 
@@ -103,13 +200,13 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                 <MaterialCommunityIcons
                   name="thermometer"
                   size={20}
-                  color={DesignSystem.colors.neutral.white}
+                  color="#FFFFFF" // Pure white for better visibility
                 />
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
               <Avatar.Text
-                size={36}
+                size={32} // Reduced from 36 to 32 for compact design
                 label={(user?.name || 'U').charAt(0)}
                 style={styles.userAvatar}
                 labelStyle={styles.avatarLabel}
@@ -119,49 +216,30 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         </View>
       </LinearGradient>
       
-      {/* Side Menu Modal */}
+      {/* Modern Side Menu Modal */}
       <Modal
         visible={showMenu}
         transparent
         animationType="slide"
-        onRequestClose={() => setShowMenu(false)}
+        onRequestClose={toggleMenu}
+        statusBarTranslucent
       >
-        <TouchableOpacity 
-          style={styles.modalOverlay}
-          onPress={() => setShowMenu(false)}
-        >
-          <View style={styles.modalContainer}>
-            <View style={styles.menuContent}>
-              {menuItems.map((item, index) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[
-                    styles.menuItem, 
-                    item.id === 'logout' && styles.logoutMenuItem,
-                    index === menuItems.length - 1 && styles.lastMenuItem
-                  ]}
-                  onPress={() => {
-                    // For logout, don't close menu immediately as it shows a confirmation dialog
-                    if (item.id === 'logout') {
-                      item.onPress();
-                      // Menu will be closed after logout confirmation
-                    } else {
-                      setShowMenu(false);
-                      item.onPress();
-                    }
-                  }}
-                >
-                  <PaperText style={[
-                    styles.menuItemText,
-                    item.id === 'logout' && styles.logoutMenuItemText
-                  ]}>
-                    {item.title}
-                  </PaperText>
-                </TouchableOpacity>
-              ))}
-            </View>
+        <View style={styles.sideMenuModalContainer}>
+          <TouchableOpacity 
+            style={styles.sideMenuBackdrop}
+            onPress={toggleMenu}
+            activeOpacity={1}
+          />
+          
+          <View style={styles.sideMenuWrapper}>
+            <SideMenu
+              visible={showMenu}
+              onClose={toggleMenu}
+              onNavigate={handleSideMenuNavigate}
+              currentRoute={''} // You can pass the current route here if needed
+            />
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
 
       {/* Logout Confirmation Modal */}
@@ -192,7 +270,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                 mode="contained"
                 onPress={handleConfirmedLogout}
                 style={styles.confirmButton}
-                buttonColor={DesignSystem.colors.semantic.error}
+                buttonColor={colors.semantic.error}
               >
                 Log Out
               </Button>
@@ -204,130 +282,128 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+// Dynamic styles that respond to theme
+const createStyles = (theme: any, isDark: boolean, colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    ...DesignSystem.shadows.md,
-    borderBottomLeftRadius: DesignSystem.borderRadius.lg,
-    borderBottomRightRadius: DesignSystem.borderRadius.lg,
+    backgroundColor: theme.colors.surface,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 1 }, // Minimal shadow
+    shadowOpacity: 0.08, // Very subtle
+    shadowRadius: 3, // Small radius
+    elevation: 2, // Minimal elevation for Android
   },
   gradientHeader: {
-    paddingHorizontal: DesignSystem.spacing.component.screenPaddingHorizontal,
-    paddingVertical: DesignSystem.spacing.md,
-    paddingTop: DesignSystem.spacing.sm,
-    borderBottomLeftRadius: DesignSystem.borderRadius.lg,
-    borderBottomRightRadius: DesignSystem.borderRadius.lg,
+    paddingHorizontal: spacing.component.screenPaddingHorizontal,
+    paddingVertical: spacing.xs, // Compact design
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: DesignSystem.spacing.sm,
+    paddingVertical: spacing.xs, // Reduced from sm to xs
+    minHeight: 44, // Ensure minimum touch target
   },
   leftSection: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1, // Allow title to take available space
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.neutral.white,
+    marginLeft: spacing.sm,
   },
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: DesignSystem.spacing.sm,
+    gap: spacing.sm,
   },
   welcomeContainer: {
     alignItems: 'flex-end',
   },
   welcomeUserText: {
-    ...DesignSystem.typography.body1,
-    fontWeight: '600',
-    color: DesignSystem.colors.neutral.white,
+    fontSize: 14, // Smaller font size for compact design
+    fontWeight: '500', // Reduced weight for subtlety
+    color: colors.neutral.white,
+    opacity: 0.9, // Slightly transparent for modern look
   },
   userAvatar: {
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.white, 0.9),
+    backgroundColor: colors.neutral.white + "E6",
     borderWidth: 2,
-    borderColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.white, 0.3),
+    borderColor: colors.neutral.white + "4D",
   },
   avatarLabel: {
-    ...DesignSystem.typography.label,
-    fontSize: 14,
+    fontSize: 12, // Reduced from 14 to 12 for smaller avatar
     fontWeight: 'bold',
-    color: DesignSystem.colors.primary.main,
+    color: colors.primary.main,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.black, 0.5),
-    justifyContent: 'flex-start',
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'flex-start',
-  },
-  menuContent: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    marginTop: 80, // Reduced from 100
-    marginLeft: DesignSystem.spacing.md,
-    marginRight: DesignSystem.spacing.md,
-    borderRadius: DesignSystem.borderRadius.lg,
-    paddingVertical: DesignSystem.spacing.sm,
-    ...DesignSystem.shadows.lg,
-    elevation: 8,
-  },
-  menuItem: {
-    paddingHorizontal: DesignSystem.spacing.lg,
-    paddingVertical: DesignSystem.spacing.md,
-    minHeight: DesignSystem.utils.accessibility.minTouchTarget,
+
+  // Modern Menu Button Styles
+  modernMenuButton: {
+    width: 40, // Reduced from 44 to 40
+    height: 40, // Reduced from 44 to 40
+    borderRadius: 20, // Adjusted for new size
+    backgroundColor: colors.neutral.white + "26",
     justifyContent: 'center',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: DesignSystem.colors.neutral[200],
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.neutral.white + "33",
   },
-  menuItemText: {
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral[900],
-    fontWeight: '500',
+  menuIconContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  lastMenuItem: {
-    borderBottomWidth: 0, // Remove border from last item
+
+  // Modern Modal Styles
+  sideMenuModalContainer: {
+    flex: 1,
+    flexDirection: 'row',
   },
-  logoutMenuItem: {
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.semantic.error, 0.05),
-    marginTop: DesignSystem.spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: DesignSystem.colors.neutral[300],
+  sideMenuBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.neutral.black + "80",
   },
-  logoutMenuItemText: {
-    color: DesignSystem.colors.semantic.error,
-    fontWeight: '600',
+  sideMenuWrapper: {
+    width: SCREEN_WIDTH * 0.85,
+    height: SCREEN_HEIGHT,
+    backgroundColor: colors.neutral.white,
+    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight || 0,
+    ...shadows.xl,
+    elevation: 16,
   },
+
   // Confirmation Modal Styles
   confirmationOverlay: {
     flex: 1,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.black, 0.5),
+    backgroundColor: colors.neutral.black + "80",
     justifyContent: 'center',
     alignItems: 'center',
   },
   confirmationModal: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.lg,
-    padding: DesignSystem.spacing.lg,
-    marginHorizontal: DesignSystem.spacing.lg,
+    backgroundColor: colors.neutral.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginHorizontal: spacing.lg,
     maxWidth: 320,
-    ...DesignSystem.shadows.lg,
+    ...shadows.lg,
   },
   confirmationTitle: {
-    ...DesignSystem.typography.h3,
+    ...typography.h3,
     fontWeight: 'bold',
-    color: DesignSystem.colors.neutral[900],
-    marginBottom: DesignSystem.spacing.sm,
+    color: colors.neutral[900],
+    marginBottom: spacing.sm,
     textAlign: 'center',
   },
   confirmationMessage: {
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral[700],
-    marginBottom: DesignSystem.spacing.lg,
+    ...typography.body1,
+    color: colors.neutral[700],
+    marginBottom: spacing.lg,
     textAlign: 'center',
   },
   confirmationButtons: {
     flexDirection: 'row',
-    gap: DesignSystem.spacing.sm,
+    gap: spacing.sm,
   },
   cancelButton: {
     flex: 1,
@@ -336,11 +412,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   thermometerButton: {
-    padding: DesignSystem.spacing.xs,
-    borderRadius: DesignSystem.borderRadius.sm,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.white, 0.1),
+    padding: spacing.xs,
+    borderRadius: borderRadius.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)', // Better contrast white overlay
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)', // Add border for better visibility
+  },
+  // Search and Sort styles
+  searchSortContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: spacing.sm,
+  },
+  headerActionButton: {
+    width: 32, // Reduced from 36 to 32
+    height: 32, // Reduced from 36 to 32
+    borderRadius: 16, // Adjusted for new size
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: spacing.xs,
+    backgroundColor: colors.neutral.white + "1A",
+  },
+  headerActionButtonActive: {
+    backgroundColor: colors.neutral.white,
   },
 });
 

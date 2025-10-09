@@ -1,231 +1,493 @@
-import React, { useEffect, useState } from 'react';
-import { useThemeMode } from '../../hooks/useTheme';
-import { View, Text, Switch, StyleSheet, Alert, TouchableOpacity } from 'react-native';
-import { Button } from 'react-native-paper';
-import { API_URL } from '../../utils/api';
-import { useDispatch, useSelector } from 'react-redux';
-import { setSyncStatus, showSnackbar } from '../../store/uiSlice';
-import { processSyncQueue } from '../../utils/offlineSync';
-import { useTranslation } from 'react-i18next';
-import MainLayout from '../../components/layout/MainLayout';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import TwoFactorAuthService from '../../services/auth/TwoFactorAuthService';
-import { useCallback } from 'react';
+// Modern Professional SettingsScreen - Clean UX/UI Implementation
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  SafeAreaView,
+  TouchableOpacity,
+  Alert,
+  Switch,
+  Dimensions,
+} from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-const SettingsScreen = () => {
-  const { t, i18n } = useTranslation();
-  const dispatch = useDispatch();
-  const navigation = useNavigation();
-  const { theme, themeType, setThemeType } = useThemeMode();
-  const syncStatus = useSelector((state: any) => state.ui.syncStatus);
-  const [notifications, setNotifications] = useState(true);
-  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
-  const [offlineMode, setOfflineMode] = useState(() => {
-    // Persist offlineMode in localStorage/AsyncStorage if needed
-    return false;
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const twoFactorService = TwoFactorAuthService.getInstance();
+import { useAppTheme } from '../../theme/useAppTheme';
+import type { RootStackParamList } from '../../types';
+import { useAuth } from '../../services/ServiceSwitcher';
+import { NotificationService } from '../../services/notification/NotificationService';
 
-  const check2FAStatus = async () => {
+const { width } = Dimensions.get('window');
+
+interface SettingsScreenProps {}
+
+type SettingsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Settings'>;
+
+const SettingsScreen: React.FC<SettingsScreenProps> = () => {
+  const navigation = useNavigation<SettingsScreenNavigationProp>();
+  const { logout, user } = useAuth();
+  const { isDark, toggleTheme, colors, spacing, typography, borderRadius, shadows, theme } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
+  // Settings state
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [biometricsEnabled, setBiometricsEnabled] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // Load notification preferences on mount
+  useEffect(() => {
+    loadNotificationPreferences();
+  }, []);
+
+  const loadNotificationPreferences = async () => {
     try {
-      const enabled = await twoFactorService.is2FAEnabled();
-      setIs2FAEnabled(enabled);
+      const notificationService = NotificationService.getInstance();
+      const response = await notificationService.getPreferences();
+      if (response.success && response.data) {
+        setNotificationsEnabled(response.data.preferences.pushNotifications);
+      }
     } catch (error) {
-      console.error('Failed to check 2FA status:', error);
+      console.warn('Failed to load notification preferences:', error);
     }
   };
 
-  // Refresh 2FA status when screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      check2FAStatus();
-    }, [])
-  );
-
-  useEffect(() => {
-    setLoading(true);
-    // Check 2FA status
-    check2FAStatus();
-    
-    // Load other settings
-    fetch(`${API_URL}/settings`)
-      .then(res => res.json())
-      .then(data => {
-        setNotifications(data.settings.notifications);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError('Failed to load settings');
-        setLoading(false);
+  const updateNotificationPreferences = async (enabled: boolean) => {
+    try {
+      setLoading(true);
+      const notificationService = NotificationService.getInstance();
+      await notificationService.updatePreferences({
+        pushNotifications: enabled,
       });
-  }, []);
-
-  const enable2FA = () => {
-    navigation.navigate('TwoFactorSetup' as never);
+      setNotificationsEnabled(enabled);
+      
+      Alert.alert(
+        'Preferences Updated',
+        `Push notifications have been ${enabled ? 'enabled' : 'disabled'}.`
+      );
+    } catch (error) {
+      console.error('Failed to update notification preferences:', error);
+      Alert.alert('Error', 'Failed to update notification preferences. Please try again.');
+      // Revert the change
+      setNotificationsEnabled(!enabled);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const disable2FA = async () => {
+  const handleBiometricsToggle = async (enabled: boolean) => {
+    if (enabled) {
+      Alert.alert(
+        'Biometric Authentication',
+        'This feature will be available in a future update. Biometric authentication will allow you to sign in using your fingerprint or face ID.',
+        [{ text: 'OK' }]
+      );
+    } else {
+      setBiometricsEnabled(false);
+    }
+  };
+
+  const handleThemeToggle = () => {
+    toggleTheme();
+    const newMode = isDark ? 'Light' : 'Dark';
+    // Small feedback to user
+    setTimeout(() => {
+      Alert.alert('Theme Changed', `Switched to ${newMode} mode`);
+    }, 100);
+  };
+
+  // Dynamic styles based on current theme
+  const dynamicStyles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.background,
+    },
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: 16,
+      padding: spacing.xs,
+      shadowColor: isDark ? colors.neutral[100] : colors.neutral[900],
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: isDark ? 0.3 : 0.05,
+      shadowRadius: 8,
+      elevation: 2,
+      borderWidth: 1,
+      borderColor: isDark ? colors.neutral[700] : colors.neutral[100],
+    },
+    settingTitle: {
+      ...typography.body1,
+      fontWeight: '600',
+      color: theme.colors.text,
+      marginBottom: 2,
+    },
+    settingSubtitle: {
+      ...typography.caption,
+      color: isDark ? colors.neutral[400] : colors.neutral[600],
+    },
+    sectionTitle: {
+      ...typography.h3,
+      color: isDark ? colors.neutral[300] : colors.neutral[700],
+      marginBottom: spacing.md,
+      fontWeight: '600',
+    },
+    dangerCard: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: 16,
+      padding: spacing.xs,
+      shadowColor: colors.semantic.error,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 2,
+      borderWidth: 1,
+      borderColor: colors.semantic.error + '20',
+    },
+  });
+
+  const handleLogout = () => {
     Alert.alert(
-      'Disable 2FA',
-      'This will make your account less secure. Continue?',
+      'Sign Out',
+      'Are you sure you want to sign out of your account?',
       [
-        { text: 'Cancel' },
-        { 
-          text: 'Disable', 
-          onPress: async () => {
-            try {
-              await twoFactorService.disable2FA();
-              setIs2FAEnabled(false);
-              setSuccess('Two-factor authentication disabled');
-            } catch (error) {
-              setError('Failed to disable 2FA');
-            }
-          }
-        }
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Sign Out', style: 'destructive', onPress: logout },
       ]
     );
   };
 
-  const handleSave = async () => {
-    setLoading(true);
-    setError('');
-    setSuccess('');
-    try {
-      const res = await fetch(`${API_URL}/settings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings: { notifications } }),
-      });
-      if (!res.ok) throw new Error('Save failed');
-      setSuccess('Preferences saved!');
-    } catch {
-      setError('Failed to save preferences');
-    }
-    setLoading(false);
+  const handle2FASetup = () => {
+    navigation.navigate('TwoFactorAuth', { 
+      isSetup: true, 
+      method: 'sms',
+      email: user?.email,
+      phone: user?.phoneNumber 
+    });
   };
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      padding: 24,
-      backgroundColor: theme.colors.background,
-    },
-    title: {
-      fontSize: 22,
-      fontWeight: 'bold',
-      marginBottom: 12,
-      color: theme.colors.text,
-    },
-    card: {
-      borderRadius: theme.roundness,
-      padding: 18,
-      marginBottom: 18,
-      backgroundColor: theme.colors.card,
-      shadowColor: theme.colors.border,
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-    label: {
-      color: theme.colors.text,
-      fontSize: 16,
-      flex: 1,
-    },
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: 12,
-    },
-    button: {
-      backgroundColor: theme.colors.accent,
-      borderRadius: theme.roundness,
-      marginTop: 8,
-      elevation: 2,
-    },
-    switch: {
-      marginBottom: 12,
-    },
-    error: {
-      color: theme.colors.error,
-      marginBottom: 8,
-      fontFamily: theme.fonts.regular,
-    },
-    success: {
-      color: theme.colors.accent,
-      marginBottom: 8,
-      fontFamily: theme.fonts.regular,
-    },
-  });
+  const handleProfileEdit = () => {
+    navigation.navigate('Profile');
+  };
+
+  const handleSupport = () => {
+    Alert.alert('Help & Support', 'Contact our support team at support@brainfitsociety.com');
+  };
+
+  const handlePrivacy = () => {
+    Alert.alert('Privacy Policy', 'Our privacy policy protects your data and ensures confidentiality.');
+  };
 
   return (
-    <MainLayout 
-      headerTitle="Settings"
-      showBottomNavigation={false}
-      showBackButton={true}
-      showProfileInfo={false}
-    >
-      <View style={styles.container}>
-      <Text style={styles.title}>{t('settings', 'Settings')}</Text>
-      <View style={{ flexDirection: 'row', marginBottom: 18 }}>
-        <Button
-          mode={themeType === 'meditation' ? 'contained' : 'outlined'}
-          onPress={() => setThemeType('meditation')}
-          style={{ marginRight: 8, ...styles.button }}
-        >Meditation Theme</Button>
-        <Button
-          mode={themeType === 'healthcare' ? 'contained' : 'outlined'}
-          onPress={() => setThemeType('healthcare')}
-          style={styles.button}
-        >Healthcare Theme</Button>
-      </View>
-      <View style={styles.card}>
-        <View style={styles.row}>
-          <Text style={styles.label}>{t('notifications', 'Notifications')}</Text>
-          <Switch
-            value={notifications}
-            onValueChange={setNotifications}
-            style={styles.switch}
-            accessibilityLabel="Toggle notifications"
-          />
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>{t('twoFA', 'Two-Factor Auth')}</Text>
-          <TouchableOpacity
-            style={[styles.row, { marginBottom: 0 }]}
-            onPress={is2FAEnabled ? disable2FA : enable2FA}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: is2FAEnabled }}
-            accessibilityLabel={`Two-factor authentication ${is2FAEnabled ? 'enabled' : 'disabled'}`}
-          >
-            <Text style={[styles.label, { fontSize: 14, opacity: 0.7, marginRight: 8 }]}>
-              {is2FAEnabled ? 'Enabled' : 'Disabled'}
-            </Text>
-            <Switch
-              value={is2FAEnabled}
-              onValueChange={is2FAEnabled ? disable2FA : enable2FA}
-              style={styles.switch}
-              accessibilityLabel="Toggle two-factor authentication"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {success ? <Text style={styles.success}>{success}</Text> : null}
-      <Button
-        mode="contained"
-        onPress={handleSave}
-        style={styles.button}
-        accessibilityLabel="Save settings"
-        loading={loading}
+    <SafeAreaView style={dynamicStyles.container}>
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
+        showsVerticalScrollIndicator={false}
       >
-        {t('save', 'Save')}
-      </Button>
-      </View>
-    </MainLayout>
+        {/* Header */}
+        <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+          <View style={styles.logoContainer}>
+            <MaterialCommunityIcons name="cog" size={32} color={colors.primary.main} />
+          </View>
+          <Text style={styles.title}>Settings</Text>
+          <Text style={styles.subtitle}>Manage your account and preferences</Text>
+        </View>
+
+        {/* Account Section */}
+        <View style={styles.section}>
+          <Text style={dynamicStyles.sectionTitle}>Account</Text>
+          <View style={dynamicStyles.card}>
+            <TouchableOpacity style={styles.settingItem} onPress={handleProfileEdit}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.primary.main + '15' }]}>
+                  <MaterialCommunityIcons name="account-edit" size={20} color={colors.primary.main} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Edit Profile</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>Update your personal information</Text>
+                </View>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.neutral[400]} />
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
+            <TouchableOpacity style={styles.settingItem} onPress={handle2FASetup}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: twoFactorEnabled ? colors.semantic.success + '15' : colors.semantic.warning + '15' }]}>
+                  <MaterialCommunityIcons name="shield-check" size={20} color={twoFactorEnabled ? colors.semantic.success : colors.semantic.warning} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Two-Factor Authentication</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>{twoFactorEnabled ? 'Enabled' : 'Not configured'}</Text>
+                </View>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.neutral[400]} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Preferences Section */}
+        <View style={styles.section}>
+          <Text style={dynamicStyles.sectionTitle}>Preferences</Text>
+          <View style={dynamicStyles.card}>
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.semantic.info + '15' }]}>
+                  <MaterialCommunityIcons name="bell" size={20} color={colors.semantic.info} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Push Notifications</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>Receive app notifications</Text>
+                </View>
+              </View>
+              <Switch
+                value={notificationsEnabled}
+                onValueChange={updateNotificationPreferences}
+                trackColor={{ false: colors.neutral[300], true: colors.primary.main + '50' }}
+                thumbColor={notificationsEnabled ? colors.primary.main : colors.neutral[500]}
+                ios_backgroundColor={colors.neutral[300]}
+                disabled={loading}
+              />
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.neutral[600] + '15' }]}>
+                  <MaterialCommunityIcons name="theme-light-dark" size={20} color={colors.neutral[600]} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Dark Mode</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>{isDark ? 'Dark theme enabled' : 'Switch to dark theme'}</Text>
+                </View>
+              </View>
+              <Switch
+                value={isDark}
+                onValueChange={handleThemeToggle}
+                trackColor={{ false: colors.neutral[300], true: colors.primary.main + '50' }}
+                thumbColor={isDark ? colors.primary.main : colors.neutral[500]}
+                ios_backgroundColor={colors.neutral[300]}
+              />
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.secondary.main + '15' }]}>
+                  <MaterialCommunityIcons name="fingerprint" size={20} color={colors.secondary.main} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Biometric Login</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>Use fingerprint or face ID</Text>
+                </View>
+              </View>
+              <Switch
+                value={biometricsEnabled}
+                onValueChange={handleBiometricsToggle}
+                trackColor={{ false: colors.neutral[300], true: colors.primary.main + '50' }}
+                thumbColor={biometricsEnabled ? colors.primary.main : colors.neutral[500]}
+                ios_backgroundColor={colors.neutral[300]}
+              />
+            </View>
+          </View>
+        </View>
+
+        {/* Support Section */}
+        <View style={styles.section}>
+          <Text style={dynamicStyles.sectionTitle}>Support</Text>
+          <View style={dynamicStyles.card}>
+            <TouchableOpacity style={styles.settingItem} onPress={handleSupport}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.accent.main + '15' }]}>
+                  <MaterialCommunityIcons name="help-circle" size={20} color={colors.accent.main} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Help & Support</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>Get help and contact support</Text>
+                </View>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.neutral[400]} />
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
+            <TouchableOpacity style={styles.settingItem} onPress={handlePrivacy}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.primary.main + '15' }]}>
+                  <MaterialCommunityIcons name="shield-account" size={20} color={colors.primary.main} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={dynamicStyles.settingTitle}>Privacy Policy</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>View our privacy policy</Text>
+                </View>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.neutral[400]} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Danger Zone */}
+        <View style={styles.section}>
+          <View style={dynamicStyles.dangerCard}>
+            <TouchableOpacity style={styles.dangerItem} onPress={handleLogout}>
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconContainer, { backgroundColor: colors.semantic.error + '15' }]}>
+                  <MaterialCommunityIcons name="logout" size={20} color={colors.semantic.error} />
+                </View>
+                <View style={styles.settingText}>
+                  <Text style={[dynamicStyles.settingTitle, styles.dangerText]}>Sign Out</Text>
+                  <Text style={dynamicStyles.settingSubtitle}>Sign out of your account</Text>
+                </View>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.semantic.error} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
-}
+};
+
+// Clean, Professional Styles with DesignSystem
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.neutral.white,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: spacing.lg,
+  },
+  
+  // Header
+  header: {
+    alignItems: 'center',
+    paddingBottom: spacing.xl,
+  },
+  logoContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    backgroundColor: colors.neutral[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+    shadowColor: colors.primary.main,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  title: {
+    ...typography.h1,
+    color: colors.neutral[900],
+    marginBottom: spacing.xs,
+    textAlign: 'center',
+  },
+  subtitle: {
+    ...typography.body1,
+    color: colors.neutral[600],
+    textAlign: 'center',
+  },
+  
+  // Sections
+  section: {
+    marginBottom: spacing.xl,
+  },
+  sectionTitle: {
+    ...typography.h3,
+    color: colors.neutral[700],
+    marginBottom: spacing.md,
+    fontWeight: '600',
+  },
+  
+  // Cards
+  card: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.xs,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: colors.neutral[100],
+  },
+  dangerCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.xs,
+    shadowColor: colors.semantic.error,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: colors.semantic.error + '20',
+  },
+  
+  // Setting Items
+  settingItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    minHeight: 64,
+  },
+  dangerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    minHeight: 64,
+  },
+  settingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  settingText: {
+    flex: 1,
+  },
+  settingTitle: {
+    ...typography.body1,
+    fontWeight: '600',
+    color: colors.neutral[900],
+    marginBottom: 2,
+  },
+  settingSubtitle: {
+    ...typography.caption,
+    color: colors.neutral[600],
+  },
+  dangerText: {
+    color: colors.semantic.error,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.neutral[100],
+    marginHorizontal: spacing.md,
+  },
+});
 
 export default SettingsScreen;

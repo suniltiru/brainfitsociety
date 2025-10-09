@@ -1,15 +1,18 @@
 // BrandHeader - Reusable header for auth screens
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
+import ModernAppLogo from './ModernAppLogo';
 
 const BrandHeader: React.FC = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
   return (
     <View style={styles.header}>
-      {/* Logo with cloud outline and brand text */}
+      {/* Modern logo with brain/wellness icon */}
       <View style={styles.logoContainer}>
-        {/* Cloud outline SVG (simple path for now) */}
-        <Text style={styles.cloudOutline}>☁</Text>
+        <ModernAppLogo size={64} variant="default" showGradient={true} />
         <View style={styles.brandTextContainer}>
           <Text style={styles.brandName}>BRAIN <Text style={styles.brandFit}>FIT</Text></Text>
           <Text style={styles.brandScript}>Society</Text>
@@ -21,50 +24,46 @@ const BrandHeader: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   header: {
     alignItems: 'center',
-    marginBottom: DesignSystem.spacing.xl,
+    marginBottom: spacing.xl,
   },
   logoContainer: {
     alignItems: 'center',
     position: 'relative',
-    marginBottom: DesignSystem.spacing.sm,
-  },
-  cloudOutline: {
-    fontSize: 56,
-    color: DesignSystem.colors.secondary.main,
-    marginBottom: -18,
+    marginBottom: spacing.lg,
   },
   brandTextContainer: {
     alignItems: 'center',
+    marginTop: spacing.md,
   },
   brandName: {
     // Using new unified typography system - enterprise headline style
-    ...DesignSystem.typography.headlineMedium,
-    color: DesignSystem.colors.neutral.white,
+    ...typography.headlineMedium,
+    color: colors.neutral.white,
     letterSpacing: 1,
-    textShadowColor: DesignSystem.colors.secondary.main,
+    textShadowColor: colors.secondary.main,
     textShadowOffset: { width: 1, height: 2 },
     textShadowRadius: 2,
   },
   brandFit: {
-    color: DesignSystem.colors.primary.main,
+    color: colors.primary.main,
   },
   brandScript: {
     // Using new unified typography system - title style with custom font
-    ...DesignSystem.typography.titleLarge,
-    color: DesignSystem.colors.accent.main,
+    ...typography.titleLarge,
+    color: colors.accent.main,
     fontStyle: 'italic',
     marginTop: -4,
     fontFamily: 'cursive', // Override for brand personality
   },
   tagline: {
     // Already using unified system - bodyMedium is equivalent to body1
-    ...DesignSystem.typography.bodyMedium,
-    color: DesignSystem.colors.neutral.white,
+    ...typography.bodyMedium,
+    color: colors.neutral.white,
     textAlign: 'center',
-    marginTop: DesignSystem.spacing.sm,
+    marginTop: spacing.sm,
     opacity: 0.9,
   },
 });

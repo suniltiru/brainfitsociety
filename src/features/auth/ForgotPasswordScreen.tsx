@@ -17,7 +17,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import type { RootStackParamList } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -26,6 +26,9 @@ type ForgotPasswordStep = 'email' | 'verification' | 'reset' | 'success';
 
 const ForgotPasswordScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
   
   const [currentStep, setCurrentStep] = useState<ForgotPasswordStep>('email');
   const [email, setEmail] = useState('');
@@ -171,8 +174,8 @@ const ForgotPasswordScreen: React.FC = () => {
             error={!!errors.email}
             theme={{
               colors: {
-                primary: Colors.primary.main,
-                outline: errors.email ? Colors.semantic.error : Colors.neutral[300],
+                primary: colors.primary.main,
+                outline: errors.email ? colors.semantic.error : colors.neutral[300],
               },
             }}
           />
@@ -186,8 +189,8 @@ const ForgotPasswordScreen: React.FC = () => {
           disabled={!email.trim() || isLoading}
           style={styles.primaryButton}
           contentStyle={styles.buttonContent}
-          buttonColor={Colors.primary.main}
-          textColor={Colors.neutral.white}
+          buttonColor={colors.primary.main}
+          textColor={colors.neutral.white}
         >
           Send Verification Code
         </Button>
@@ -217,8 +220,8 @@ const ForgotPasswordScreen: React.FC = () => {
             error={!!errors.code}
             theme={{
               colors: {
-                primary: Colors.primary.main,
-                outline: errors.code ? Colors.semantic.error : Colors.neutral[300],
+                primary: colors.primary.main,
+                outline: errors.code ? colors.semantic.error : colors.neutral[300],
               },
             }}
           />
@@ -232,8 +235,8 @@ const ForgotPasswordScreen: React.FC = () => {
           disabled={verificationCode.length !== 6 || isLoading}
           style={styles.primaryButton}
           contentStyle={styles.buttonContent}
-          buttonColor={Colors.primary.main}
-          textColor={Colors.neutral.white}
+          buttonColor={colors.primary.main}
+          textColor={colors.neutral.white}
         >
           Verify Code
         </Button>
@@ -277,8 +280,8 @@ const ForgotPasswordScreen: React.FC = () => {
             }
             theme={{
               colors: {
-                primary: Colors.primary.main,
-                outline: errors.password ? Colors.semantic.error : Colors.neutral[300],
+                primary: colors.primary.main,
+                outline: errors.password ? colors.semantic.error : colors.neutral[300],
               },
             }}
           />
@@ -303,8 +306,8 @@ const ForgotPasswordScreen: React.FC = () => {
             }
             theme={{
               colors: {
-                primary: Colors.primary.main,
-                outline: errors.confirmPassword ? Colors.semantic.error : Colors.neutral[300],
+                primary: colors.primary.main,
+                outline: errors.confirmPassword ? colors.semantic.error : colors.neutral[300],
               },
             }}
           />
@@ -318,8 +321,8 @@ const ForgotPasswordScreen: React.FC = () => {
           disabled={!newPassword.trim() || !confirmPassword.trim() || isLoading}
           style={styles.primaryButton}
           contentStyle={styles.buttonContent}
-          buttonColor={Colors.primary.main}
-          textColor={Colors.neutral.white}
+          buttonColor={colors.primary.main}
+          textColor={colors.neutral.white}
         >
           Reset Password
         </Button>
@@ -343,8 +346,8 @@ const ForgotPasswordScreen: React.FC = () => {
           onPress={handleBackToLogin}
           style={styles.primaryButton}
           contentStyle={styles.buttonContent}
-          buttonColor={Colors.primary.main}
-          textColor={Colors.neutral.white}
+          buttonColor={colors.primary.main}
+          textColor={colors.neutral.white}
         >
           Back to Sign In
         </Button>
@@ -370,7 +373,7 @@ const ForgotPasswordScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
+        colors={[colors.primary.main, colors.primary.light]}
         style={styles.backgroundGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -440,7 +443,7 @@ const ForgotPasswordScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -452,24 +455,24 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    padding: Spacing.lg,
+    padding: spacing.lg,
   },
   header: {
-    marginTop: Spacing.md,
-    marginBottom: Spacing.lg,
+    marginTop: spacing.md,
+    marginBottom: spacing.lg,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
+    backgroundColor: colors.neutral.white + '20',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   backButtonText: {
     fontSize: 20,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '600',
   },
   headerContent: {
@@ -479,10 +482,10 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: Colors.neutral[900],
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
       height: 4,
@@ -495,27 +498,27 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   progressContainer: {
-    marginBottom: Spacing.xl,
+    marginBottom: spacing.xl,
     alignItems: 'center',
   },
   progressBar: {
     flexDirection: 'row',
-    gap: Spacing.sm,
+    gap: spacing.sm,
   },
   progressStep: {
     width: 60,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.neutral.white + '30',
+    backgroundColor: colors.neutral.white + '30',
   },
   progressStepActive: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
   },
   formContainer: {
-    backgroundColor: Colors.neutral.white,
+    backgroundColor: colors.neutral.white,
     borderRadius: 24,
-    padding: Spacing.xl,
-    shadowColor: Colors.neutral[900],
+    padding: spacing.xl,
+    shadowColor: colors.neutral[900],
     shadowOffset: {
       width: 0,
       height: 8,
@@ -528,60 +531,60 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stepTitle: {
-    ...Typography.h2,
-    color: Colors.neutral[900],
+    ...typography.h2,
+    color: colors.neutral[900],
     textAlign: 'center',
-    marginBottom: Spacing.md,
+    marginBottom: spacing.md,
   },
   stepDescription: {
-    ...Typography.body1,
-    color: Colors.neutral[600],
+    ...typography.body1,
+    color: colors.neutral[600],
     textAlign: 'center',
-    marginBottom: Spacing.xl,
+    marginBottom: spacing.xl,
     lineHeight: 24,
   },
   emailHighlight: {
-    color: Colors.primary.main,
+    color: colors.primary.main,
     fontWeight: '600',
   },
   inputGroup: {
     width: '100%',
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   inputLabel: {
-    ...Typography.body2,
+    ...typography.body2,
     fontWeight: '600',
-    color: Colors.neutral[700],
-    marginBottom: Spacing.sm,
+    color: colors.neutral[700],
+    marginBottom: spacing.sm,
   },
   textInput: {
-    backgroundColor: Colors.neutral[50],
+    backgroundColor: colors.neutral[50],
     fontSize: 16,
   },
   errorText: {
-    ...Typography.caption,
-    color: Colors.semantic.error,
-    marginTop: Spacing.xs,
+    ...typography.caption,
+    color: colors.semantic.error,
+    marginTop: spacing.xs,
   },
   primaryButton: {
     width: '100%',
     borderRadius: 12,
-    marginTop: Spacing.md,
+    marginTop: spacing.md,
     elevation: 0,
   },
   buttonContent: {
     height: 48,
   },
   resendContainer: {
-    marginTop: Spacing.lg,
+    marginTop: spacing.lg,
   },
   resendText: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
+    ...typography.body2,
+    color: colors.neutral[600],
     textAlign: 'center',
   },
   linkText: {
-    color: Colors.primary.main,
+    color: colors.primary.main,
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
@@ -589,24 +592,24 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.semantic.success,
+    backgroundColor: colors.semantic.success,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: spacing.lg,
   },
   successIconText: {
     fontSize: 32,
-    color: Colors.neutral.white,
+    color: colors.neutral.white,
     fontWeight: '700',
   },
   footer: {
     alignItems: 'center',
-    marginTop: Spacing.xl,
-    paddingBottom: Spacing.lg,
+    marginTop: spacing.xl,
+    paddingBottom: spacing.lg,
   },
   footerText: {
-    ...Typography.body2,
-    color: Colors.neutral.white,
+    ...typography.body2,
+    color: colors.neutral.white,
     opacity: 0.9,
   },
 });

@@ -1,359 +1,368 @@
-// Enhanced Test Step 1 - Emotions Selection Screen
-import React, { useState, useCallback } from 'react';
-import AppHeader from '../../components/layout/AppHeader';
+// Enhanced Test Step 1 - Emotions Selection Screen with Feelings Wheel
+// ✅ THEME MIGRATION COMPLETE - Updated to use unified design system
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { ModernTestScreen } from '../../components/layout';
 import { useSelector } from 'react-redux';
+import type { RootState } from '../../store/store';
 import {
   View,
   StyleSheet,
-  ScrollView,
   Text,
+  ScrollView,
   TouchableOpacity,
-  Dimensions,
-  SafeAreaView,
+  TextInput,
+  Alert,
 } from 'react-native';
-import { Button } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
-import TestFlowHeader from '../../components/business/TestFlowHeader';
+import { useAppTheme } from '../../theme/useAppTheme';
+import FeelingsWheelFlat from '../../components/UI/FeelingsWheel/FeelingsWheelFlat';
 import type { RootStackParamList } from '../../types';
-
-const { width } = Dimensions.get('window');
-
-interface Emotion {
-  id: string;
-  name: string;
-  emoji: string;
-  category: 'positive' | 'negative' | 'neutral';
-  intensity: number;
-}
-
-const emotions = [
-  { id: '1', name: 'Happy', emoji: '😊', category: 'positive' as const },
-  { id: '2', name: 'Excited', emoji: '🤩', category: 'positive' as const },
-  { id: '3', name: 'Calm', emoji: '😌', category: 'positive' as const },
-  { id: '4', name: 'Grateful', emoji: '🙏', category: 'positive' as const },
-  { id: '5', name: 'Confident', emoji: '😎', category: 'positive' as const },
-  { id: '6', name: 'Anxious', emoji: '😰', category: 'negative' as const },
-  { id: '7', name: 'Sad', emoji: '😢', category: 'negative' as const },
-  { id: '8', name: 'Frustrated', emoji: '😤', category: 'negative' as const },
-  { id: '9', name: 'Stressed', emoji: '😵', category: 'negative' as const },
-  { id: '10', name: 'Angry', emoji: '😠', category: 'negative' as const },
-  { id: '11', name: 'Confused', emoji: '😕', category: 'neutral' as const },
-  { id: '12', name: 'Tired', emoji: '😴', category: 'neutral' as const },
-];
 
 const TestStep1EmotionsScreen: React.FC = () => {
   const user = useSelector((state: any) => state.user);
+  const { emotions: existingEmotions } = useSelector((state: RootState) => state.testFlow);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [selectedEmotions, setSelectedEmotions] = useState<Emotion[]>([]);
+  const insets = useSafeAreaInsets();
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
+  const scrollViewRef = useRef<ScrollView>(null);
+  
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+  
+  // Scroll to top when screen mounts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+  
+  const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
+  const [showHelpPanel, setShowHelpPanel] = useState(false);
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
+  
+  // Keep state for FeelingsWheel functionality  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<'primary' | 'alphabetical-asc' | 'alphabetical-desc' | 'selection'>('primary');
+  const [showSearchInput, setShowSearchInput] = useState(false);
 
-  const handleEmotionSelect = useCallback((emotion: typeof emotions[0]) => {
-    setSelectedEmotions(prev => {
-      const exists = prev.find(e => e.id === emotion.id);
-      if (exists) {
-        return prev.filter(e => e.id !== emotion.id);
-      } else if (prev.length < 5) {
-        return [...prev, { ...emotion, intensity: 3 }];
-      }
-      return prev;
-    });
+  // Load existing emotions from Redux when component mounts
+  useEffect(() => {
+    if (existingEmotions && existingEmotions.length > 0) {
+      const selectedExisting = existingEmotions.filter(Boolean); // Filter out empty strings
+      setSelectedEmotions(selectedExisting);
+    }
+  }, [existingEmotions]);
+
+  const handleEmotionsChange = useCallback((emotions: string[]) => {
+    setSelectedEmotions(emotions);
   }, []);
 
   const handleNext = useCallback(() => {
-    // Store selected emotions in context/state management
+    // Navigate to selected emotions screen for prioritization
     console.log('Selected emotions:', selectedEmotions);
-    navigation.navigate('TestStep2Questions');
+    navigation.navigate('TestStep1SelectedEmotions', { 
+      selectedEmotions: selectedEmotions 
+    });
   }, [selectedEmotions, navigation]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'positive':
-        return Colors.secondary.main;
-      case 'negative':
-        return Colors.semantic.error;
-      case 'neutral':
-        return Colors.neutral[500];
-      default:
-        return Colors.neutral[400];
+  const handleHome = useCallback(() => {
+    console.log('Home button pressed - attempting navigation to MainTabs');
+    try {
+      // Use proper navigation to main tabs
+      navigation.navigate('MainTabs');
+      console.log('Navigation to MainTabs successful');
+    } catch (error) {
+      console.log('MainTabs navigation error:', error);
+      // Try alternative navigation methods
+      try {
+        navigation.navigate('Welcome');
+        console.log('Navigation to Welcome successful');
+      } catch (secondError) {
+        console.log('Welcome navigation error:', secondError);
+        // Final fallback - go to root
+        try {
+          navigation.popToTop();
+          console.log('Pop to top successful');
+        } catch (thirdError) {
+          console.log('Pop to top error:', thirdError);
+          alert('Navigation to home failed. Please restart the app.');
+        }
+      }
     }
-  };
+  }, [navigation]);
 
-  const isSelected = (emotionId: string) => {
-    return selectedEmotions.some(e => e.id === emotionId);
-  };
+  const handleSwipeLeft = useCallback(() => {
+    // Navigate to next step on swipe left
+    if (selectedEmotions.length >= 2) {
+      handleNext();
+    }
+  }, [selectedEmotions, handleNext]);
 
-  const renderEmotion = (emotion: typeof emotions[0]) => {
-    const selected = isSelected(emotion.id);
-    const categoryColor = getCategoryColor(emotion.category);
+  const handleSwipeRight = useCallback(() => {
+    // Navigate back on swipe right
+    handleBack();
+  }, [handleBack]);
 
-    return (
-      <TouchableOpacity
-        key={emotion.id}
-        style={[
-          styles.emotionCard,
-          selected && styles.emotionCardSelected,
-          { borderColor: selected ? categoryColor : Colors.neutral[200] }
-        ]}
-        onPress={() => handleEmotionSelect(emotion)}
-      >
-        <Text style={styles.emotionEmoji}>{emotion.emoji}</Text>
-        <Text style={[
-          styles.emotionName,
-          { color: selected ? categoryColor : Colors.neutral[700] }
-        ]}>
-          {emotion.name}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
+  const handleSearch = useCallback(() => {
+    console.log('Search button pressed');
+    setShowSearchInput(!showSearchInput);
+    if (showSearchInput && searchQuery) {
+      // Clear search when closing
+      setSearchQuery('');
+    }
+  }, [showSearchInput, searchQuery]);
 
+  const handleSort = useCallback(() => {
+    // Cycle through sort options with better feedback
+    const sortOptions: Array<'primary' | 'alphabetical-asc' | 'alphabetical-desc' | 'selection'> = 
+      ['primary', 'alphabetical-asc', 'alphabetical-desc', 'selection'];
+    const currentIndex = sortOptions.indexOf(sortOption);
+    const nextIndex = (currentIndex + 1) % sortOptions.length;
+    const newSortOption = sortOptions[nextIndex];
+    
+    console.log('Sort button pressed. Changing from', sortOption, 'to', newSortOption);
+    setSortOption(newSortOption);
+    
+    // Show user feedback with better labels
+    const sortLabels = {
+      'primary': 'Primary Categories',
+      'alphabetical-asc': 'A to Z',
+      'alphabetical-desc': 'Z to A',
+      'selection': 'By Selection Count'
+    };
+    
+    // Use a more subtle notification instead of alert
+    console.log(`Emotions sorted by: ${sortLabels[newSortOption]}`);
+  }, [sortOption]);
+
+  const helpContent = (
+    <View style={{ padding: spacing.sm }}>
+      <Text style={[styles.tipText]}>
+        Select 2+ emotions that resonate with you right now. Trust your instincts - there are no wrong answers.
+      </Text>
+    </View>
+  );
 
   return (
-    <SafeAreaView style={styles.container}>
-  <AppHeader />
-      <TestFlowHeader
-        step={1}
-        totalSteps={4}
-        title="How are you feeling?"
-        subtitle="Select up to 5 emotions that describe how you feel today"
-        onBack={handleBack}
-        showBack={true}
-      />
-      {/* Progress Bar */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBackground}>
-          <View style={[styles.progressFill, { width: '25%' }]} />
+    <ModernTestScreen
+      title={`How are you feeling? ${selectedEmotions.length > 0 ? `(${selectedEmotions.length}/5)` : ''}`}
+      step={1}
+      totalSteps={4}
+      progress={25}
+      onBack={handleBack}
+      onNext={handleNext}
+      nextLabel="Continue"
+      nextDisabled={selectedEmotions.length < 2}
+      onInfo={handleHome}
+      onSearch={handleSearch}
+      onSort={handleSort}
+      enableSwipeNavigation={true}
+      onSwipeLeft={handleSwipeLeft}
+      onSwipeRight={handleSwipeRight}
+      helpContent={helpContent}
+      showHelpPanel={showHelpPanel}
+      onCloseHelpPanel={() => setShowHelpPanel(false)}
+      showSearch={true}
+      showSort={true}
+      isSearchActive={showSearchInput}
+      sortOption={sortOption}
+      isDark={false}
+    >
+      {/* Selected Chips - Positioned below header with safe margin */}
+      {/* {selectedEmotions.length > 0 && (
+        <View style={styles.selectedChipsSection}>
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScrollContainer}
+          >
+            {selectedEmotions.map((emotion) => (
+              <TouchableOpacity
+                key={emotion}
+                style={styles.emotionChip}
+                onPress={() => {
+                  const newEmotions = selectedEmotions.filter(e => e !== emotion);
+                  handleEmotionsChange(newEmotions);
+                }}
+              >
+                <Text style={styles.chipText}>{emotion}</Text>
+                <Text style={styles.chipRemove}>×</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
-        <Text style={styles.progressText}>25% Complete</Text>
-      </View>
+      )} */}
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Selected Emotions Count */}
-        {selectedEmotions.length > 0 && (
-          <View style={styles.selectedCount}>
-            <Text style={styles.selectedCountText}>
-              {selectedEmotions.length} of 5 emotions selected
-            </Text>
+      {/* Search Input - Conditionally shown */}
+      {showSearchInput && (
+        <View style={styles.searchContainer}>
+          <View style={styles.searchInputContainer}>
+            <MaterialCommunityIcons
+              name="magnify"
+              size={20}
+              color={colors.neutral[600]}
+              style={styles.searchIcon}
+            />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search emotions..."
+              placeholderTextColor={colors.neutral[500]}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoFocus={true}
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setSearchQuery('')}
+                style={styles.clearButton}
+              >
+                <MaterialCommunityIcons
+                  name="close-circle"
+                  size={18}
+                  color={colors.neutral[500]}
+                />
+              </TouchableOpacity>
+            )}
           </View>
-        )}
-
-        {/* Emotions Grid */}
-        <View style={styles.emotionsGrid}>
-          {emotions.map(renderEmotion)}
         </View>
+      )}
 
-        {/* Instructions */}
-        <View style={styles.instructionsCard}>
-          <Text style={styles.instructionsTitle}>💡 Tips</Text>
-          <Text style={styles.instructionsText}>
-            • Choose emotions that best represent your current state{'\n'}
-            • It's okay to feel multiple emotions at once{'\n'}
-            • Be honest with yourself for better insights
-          </Text>
-        </View>
-      </ScrollView>
-
-      {/* Bottom Actions */}
-      <View style={styles.bottomActions}>
-        <Button
-          mode="contained"
-          onPress={handleNext}
-          disabled={selectedEmotions.length === 0}
-          style={styles.nextButton}
-          contentStyle={styles.buttonContent}
-          buttonColor={Colors.primary.main}
-          textColor={Colors.neutral.white}
-        >
-          Continue ({selectedEmotions.length}/5)
-        </Button>
+      {/* Enhanced Feelings Wheel with visual improvements */}
+      <View style={styles.enhancedWheelContainer}>
+        <FeelingsWheelFlat
+          selectedEmotions={selectedEmotions}
+          onEmotionsChange={handleEmotionsChange}
+          maxSelections={5}
+          showIntensityBadges={true}
+          allowPrimarySelection={true}
+          searchQuery={searchQuery}
+          sortOption={sortOption}
+          showCompactHeader={false}
+        />
       </View>
-    </SafeAreaView>
+    </ModernTestScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.neutral[50],
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
+  // Help panel styles
+  tipTitle: {
+    ...typography.headlineSmall,
+    marginBottom: spacing.md,
+    color: colors.neutral[900],
   },
-  headerGradient: {
-    paddingBottom: Spacing.lg,
+  tipText: {
+    ...typography.bodyLarge,
+    lineHeight: spacing.xl,
+    color: colors.neutral[600],
   },
-  header: {
+  
+  // Enhanced selected chips section - positioned properly
+  selectedChipsSection: {
+    backgroundColor: colors.primary.light + '08',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.primary.light + '20',
+    marginBottom: spacing.xs,
+  },
+  
+  chipsScrollContainer: {
+    paddingVertical: spacing.xs,
+    gap: spacing.xs,
+  },
+  
+  emotionChip: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    padding: Spacing.lg,
-    paddingTop: Spacing.md,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
-    justifyContent: 'center',
     alignItems: 'center',
-    marginRight: Spacing.md,
-  },
-  backButtonText: {
-    fontSize: 20,
-    color: Colors.neutral.white,
-    fontWeight: '600',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  stepText: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.9,
-    marginBottom: Spacing.xs,
-  },
-  headerTitle: {
-    ...Typography.h2,
-    color: Colors.neutral.white,
-    fontWeight: '700',
-    marginBottom: Spacing.sm,
-  },
-  headerSubtitle: {
-    ...Typography.body1,
-    color: Colors.neutral.white,
-    opacity: 0.9,
-    lineHeight: 22,
-  },
-  progressContainer: {
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.sm,
-  },
-  progressBackground: {
-    height: 6,
-    backgroundColor: Colors.neutral.white + '20',
-    borderRadius: 3,
-    overflow: 'hidden',
-    marginBottom: Spacing.sm,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 3,
-  },
-  progressText: {
-    ...Typography.caption,
-    color: Colors.neutral.white,
-    opacity: 0.8,
-    textAlign: 'center',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xxl,
-  },
-  selectedCount: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 12,
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
-    alignItems: 'center',
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: colors.primary.main,
+    paddingVertical: 6,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.xs,
+    borderRadius: borderRadius.full,
+    marginRight: spacing.xs,
+    ...shadows.sm,
     elevation: 2,
   },
-  selectedCountText: {
-    ...Typography.body2,
-    color: Colors.primary.main,
+  
+  chipText: {
+    ...typography.bodySmall,
+    color: colors.neutral.white,
     fontWeight: '600',
+    marginRight: spacing.xs,
   },
-  emotionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.md,
-    marginBottom: Spacing.xl,
-  },
-  emotionCard: {
-    width: (width - Spacing.lg * 2 - Spacing.md * 2) / 3,
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 16,
-    padding: Spacing.lg,
-    alignItems: 'center',
-    borderWidth: 2,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  emotionCardSelected: {
-    backgroundColor: Colors.neutral[50],
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  emotionEmoji: {
-    fontSize: 32,
-    marginBottom: Spacing.sm,
-  },
-  emotionName: {
-    ...Typography.body2,
-    fontWeight: '600',
+  
+  chipRemove: {
+    color: colors.neutral.white,
+    fontSize: 16,
+    fontWeight: 'bold',
+    opacity: 0.9,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 10,
+    width: 20,
+    height: 20,
     textAlign: 'center',
-  },
-  instructionsCard: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 16,
-    padding: Spacing.lg,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  instructionsTitle: {
-    ...Typography.body1,
-    fontWeight: '700',
-    color: Colors.neutral[900],
-    marginBottom: Spacing.md,
-  },
-  instructionsText: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
     lineHeight: 20,
   },
-  bottomActions: {
-    padding: Spacing.lg,
-    backgroundColor: Colors.neutral.white,
-    borderTopWidth: 1,
-    borderTopColor: Colors.neutral[200],
+  
+  // Search functionality styles
+  searchContainer: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.neutral.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[200],
+    marginTop: spacing.lg, // Add more space to avoid overlap with header progress bar
+    paddingTop: spacing.md, // Additional top padding
   },
-  nextButton: {
-    borderRadius: 12,
-    elevation: 0,
+  
+  searchInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.neutral[50],
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.neutral[300],
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
-  buttonContent: {
-    height: 48,
+  
+  searchIcon: {
+    marginRight: spacing.xs,
+  },
+  
+  searchInput: {
+    flex: 1,
+    ...typography.bodyMedium,
+    color: colors.neutral[800],
+    paddingVertical: spacing.xs,
+    fontSize: 16,
+  },
+  
+  clearButton: {
+    padding: spacing.xs,
+    marginLeft: spacing.xs,
+  },
+  
+    // Enhanced wheel container with subtle improvements
+  enhancedWheelContainer: {
+    flex: 1,
+    backgroundColor: 'transparent', // Remove background to see emotions until bottom
+    marginTop: spacing.xl + spacing.md, // More space between header and content
+    paddingHorizontal: 0, // Remove horizontal padding for full width
   },
 });
 
 export default TestStep1EmotionsScreen;
+
+

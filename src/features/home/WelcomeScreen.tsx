@@ -1,5 +1,4 @@
-// WelcomeScreen - Robust Clean DRY Implementation Based on Adobe XD Design
-// Handles both fresh user and existing customer states
+// WelcomeScreen - Modern Clean UI aligned with Test Screens
 import React, { useMemo } from 'react';
 import {
   View,
@@ -9,21 +8,27 @@ import {
   ScrollView,
   StyleSheet,
   Dimensions,
+  Modal,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { Button } from 'react-native-paper';
+import { useAppTheme } from '../../theme';
+import { MinimalHeader } from '../../components/layout';
 import type { RootStackParamList } from '../../types';
 import type { RootState } from '../../store/store';
-import AppHeader from '../../components/layout/AppHeader';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 const WelcomeScreen = () => {
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
+  const [showInfoModal, setShowInfoModal] = React.useState(false);
   
   // Get user data to determine fresh vs existing user state
   const userState = useSelector((state: RootState) => state.user);
@@ -72,7 +77,7 @@ const WelcomeScreen = () => {
 
   // Navigation handlers
   const handleTestPress = () => {
-    navigation.replace('TestStep1Emotions');
+    navigation.replace('EmotionsTestExplanation');
   };
 
   const handleInspirationPress = () => {
@@ -90,290 +95,421 @@ const WelcomeScreen = () => {
     console.log('📱 Navigate to Activation');
   };
 
+  const styles = getStyles(colors, spacing, typography, borderRadius, shadows);
+
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={DesignSystem.colors.gradients.primary}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <MinimalHeader 
+        title="Welcome"
+        showTitle={true}
+        showLogo={false}
+      />
+      <ScrollView 
+        style={styles.content} 
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
       >
-        {/* Modern App Header - Pass userType for thermometer */}
-        <AppHeader showProfileInfo={true} showThermometer={userType === 'existing'} />
-        
-        <ScrollView 
-          style={styles.content} 
-          contentContainerStyle={styles.contentContainer}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Main Content Card */}
-          <View style={styles.mainCard}>
-            {/* Central Question Section */}
-            <View style={styles.questionSection}>
-              <View style={styles.iconContainer}>
-                <MaterialCommunityIcons 
-                  name={content.icon as any} 
-                  size={48} 
-                  color={DesignSystem.colors.primary[500]} 
-                />
-              </View>
-              
-              <Text style={styles.questionText}>
-                {content.title}
+        {/* Main Welcome Card */}
+        <View style={styles.welcomeCard}>
+          {/* Icon and Title Section */}
+          <View style={styles.titleSection}>
+            <View style={styles.iconContainer}>
+              <MaterialCommunityIcons 
+                name={content.icon as any} 
+                size={48} 
+                color={colors.primary.main} 
+              />
+            </View>
+            
+            <Text style={styles.welcomeTitle}>
+              {content.title}
+            </Text>
+            
+            {content.subtitle && (
+              <Text style={styles.welcomeSubtitle}>
+                {content.subtitle}
               </Text>
-              
-              {content.subtitle && (
-                <Text style={styles.questionSubtitle}>
-                  {content.subtitle}
-                </Text>
-              )}
+            )}
+          </View>
+
+          {/* Primary Action */}
+          <TouchableOpacity 
+            style={styles.primaryAction}
+            onPress={handleTestPress}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={[colors.primary.main, colors.primary.dark]}
+              style={styles.primaryActionGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            >
+              <MaterialCommunityIcons 
+                name={content.primaryButton.icon as any} 
+                size={24} 
+                color={colors.neutral.white} 
+              />
+              <Text style={styles.primaryActionText}>{content.primaryButton.text}</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {/* Library Info - Only show for existing users */}
+          {content.libraryInfo && (
+            <View style={styles.libraryInfo}>
+              <MaterialCommunityIcons 
+                name={content.libraryInfo.icon as any} 
+                size={16} 
+                color={colors.neutral[500]} 
+              />
+              <Text style={styles.libraryText}>
+                {content.libraryInfo.text}
+              </Text>
             </View>
+          )}
+        </View>
 
-            {/* Action Buttons Grid */}
-            <View style={styles.actionsGrid}>
-              {/* Primary Test Button */}
-              <TouchableOpacity 
-                style={[styles.actionButton, styles.primaryButton]}
-                onPress={handleTestPress}
-                activeOpacity={0.8}
+        {/* Secondary Actions Grid */}
+        <View style={styles.secondaryGrid}>
+          <TouchableOpacity 
+            style={styles.secondaryCard}
+            onPress={handleInspirationPress}
+            activeOpacity={0.8}
+          >
+            <View style={styles.secondaryIconContainer}>
+              <MaterialCommunityIcons 
+                name="lightbulb-on" 
+                size={28} 
+                color={colors.secondary.main} 
+              />
+            </View>
+            <Text style={styles.secondaryTitle}>Inspiration</Text>
+            <Text style={styles.secondarySubtitle}>Discover new perspectives</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.secondaryCard}
+            onPress={handleInformationPress}
+            activeOpacity={0.8}
+          >
+            <View style={styles.secondaryIconContainer}>
+              <MaterialCommunityIcons 
+                name="book-open-variant" 
+                size={28} 
+                color={colors.accent.main} 
+              />
+            </View>
+            <Text style={styles.secondaryTitle}>Information</Text>
+            <Text style={styles.secondarySubtitle}>Learn and grow</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.secondaryCard}
+            onPress={handleActivationPress}
+            activeOpacity={0.8}
+          >
+            <View style={styles.secondaryIconContainer}>
+              <MaterialCommunityIcons 
+                name="rocket-launch" 
+                size={28} 
+                color={colors.semantic.success} 
+              />
+            </View>
+            <Text style={styles.secondaryTitle}>Activation</Text>
+            <Text style={styles.secondarySubtitle}>Take action now</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      {/* Help Modal */}
+      <Modal
+        visible={showInfoModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowInfoModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Welcome Guide</Text>
+              <TouchableOpacity
+                onPress={() => setShowInfoModal(false)}
+                style={styles.closeButton}
               >
-                <View style={styles.buttonContent}>
-                  <MaterialCommunityIcons 
-                    name={content.primaryButton.icon as any} 
-                    size={24} 
-                    color={DesignSystem.colors.neutral.white} 
-                  />
-                  <Text style={styles.primaryButtonText}>{content.primaryButton.text}</Text>
-                </View>
+                <MaterialCommunityIcons
+                  name="close"
+                  size={24}
+                  color={colors.neutral[600]}
+                />
               </TouchableOpacity>
-
-              {/* Library Info - Only show for existing users */}
-              {content.libraryInfo && (
-                <View style={styles.libraryInfo}>
-                  <MaterialCommunityIcons 
-                    name={content.libraryInfo.icon as any} 
-                    size={16} 
-                    color={DesignSystem.colors.neutral[600]} 
-                  />
-                  <Text style={styles.libraryText}>
-                    {content.libraryInfo.text}
-                  </Text>
-                </View>
-              )}
-
-              {/* Secondary Action Buttons */}
-              <View style={styles.secondaryButtons}>
-                <TouchableOpacity 
-                  style={[styles.actionButton, styles.secondaryButton]}
-                  onPress={handleInspirationPress}
-                  activeOpacity={0.8}
-                >
-                  <View style={styles.buttonContent}>
-                    <MaterialCommunityIcons 
-                      name="lightbulb-on" 
-                      size={20} 
-                      color={DesignSystem.colors.primary[600]} 
-                    />
-                    <Text style={styles.secondaryButtonText}>INSPIRATION</Text>
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[styles.actionButton, styles.secondaryButton]}
-                  onPress={handleInformationPress}
-                  activeOpacity={0.8}
-                >
-                  <View style={styles.buttonContent}>
-                    <MaterialCommunityIcons 
-                      name="information" 
-                      size={20} 
-                      color={DesignSystem.colors.primary[600]} 
-                    />
-                    <Text style={styles.secondaryButtonText}>INFORMATION</Text>
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[styles.actionButton, styles.secondaryButton]}
-                  onPress={handleActivationPress}
-                  activeOpacity={0.8}
-                >
-                  <View style={styles.buttonContent}>
-                    <MaterialCommunityIcons 
-                      name="rocket-launch" 
-                      size={20} 
-                      color={DesignSystem.colors.primary[600]} 
-                    />
-                    <Text style={styles.secondaryButtonText}>ACTIVATION</Text>
-                  </View>
-                </TouchableOpacity>
+            </View>
+            
+            <View style={styles.helpContent}>
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="play-circle"
+                  size={24}
+                  color={colors.primary.main}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Start your test</Text> to discover insights about yourself
+                </Text>
+              </View>
+              
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="lightbulb-on"
+                  size={24}
+                  color={colors.secondary.main}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Get inspired</Text> with personalized content and tips
+                </Text>
+              </View>
+              
+              <View style={styles.helpItem}>
+                <MaterialCommunityIcons
+                  name="rocket-launch"
+                  size={24}
+                  color={colors.semantic.success}
+                  style={styles.helpIcon}
+                />
+                <Text style={styles.helpText}>
+                  <Text style={styles.helpTextBold}>Take action</Text> and implement positive changes
+                </Text>
               </View>
             </View>
+            
+            <Button
+              mode="contained"
+              onPress={() => setShowInfoModal(false)}
+              style={styles.modalButton}
+              buttonColor={colors.primary.main}
+              textColor={colors.neutral.white}
+            >
+              Get Started!
+            </Button>
           </View>
-
-          {/* Bottom Decorative Element */}
-          <View style={styles.decorativeFooter}>
-            <View style={styles.decorativeDots}>
-              {[0, 1, 2].map((_, index) => (
-                <View key={index} style={styles.decorativeDot} />
-              ))}
-            </View>
-          </View>
-        </ScrollView>
-      </LinearGradient>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
 
-// Modern, clean StyleSheet following Adobe XD design specifications
-const styles = StyleSheet.create({
-  // Container Styles
+// Modern, clean StyleSheet aligned with test screens
+const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any, shadows: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: DesignSystem.colors.neutral.white,
+    backgroundColor: colors.neutral[50],
   },
-  backgroundGradient: {
-    flex: 1,
-  },
+
+  // Content
   content: {
     flex: 1,
-    paddingHorizontal: DesignSystem.spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   contentContainer: {
     flexGrow: 1,
-    paddingBottom: DesignSystem.spacing.xl,
+    paddingBottom: spacing.xl,
   },
 
-  // Main Card Styles
-  mainCard: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderRadius: DesignSystem.borderRadius.xl,
-    padding: DesignSystem.spacing.xl,
-    marginTop: DesignSystem.spacing.lg,
-    ...DesignSystem.shadows.lg,
+  // Welcome Card
+  welcomeCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 24,
+    padding: spacing.xl,
+    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
+    shadowColor: colors.neutral[900],
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    elevation: 12,
     alignItems: 'center',
   },
 
-  // Question Section Styles
-  questionSection: {
+  // Title Section
+  titleSection: {
     alignItems: 'center',
-    marginBottom: DesignSystem.spacing.xl,
+    marginBottom: spacing.xl,
   },
   iconContainer: {
     width: 80,
     height: 80,
-    backgroundColor: DesignSystem.colors.primary[50],
+    backgroundColor: colors.primary.light + '20',
     borderRadius: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: DesignSystem.spacing.lg,
-    ...DesignSystem.shadows.sm,
+    marginBottom: spacing.lg,
+    shadowColor: colors.primary.main,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  questionText: {
-    ...DesignSystem.typography.headlineSmall,
+  welcomeTitle: {
+    ...typography.h2,
     textAlign: 'center',
-    color: DesignSystem.colors.neutral[800],
-    lineHeight: 32,
+    color: colors.neutral[900],
+    lineHeight: 36,
     letterSpacing: 0.5,
+    marginBottom: spacing.sm,
   },
-  questionTextAccent: {
-    color: DesignSystem.colors.primary[600],
-    fontWeight: '700',
-  },
-  questionSubtitle: {
-    ...DesignSystem.typography.bodyMedium,
+  welcomeSubtitle: {
+    ...typography.body1,
     textAlign: 'center',
-    color: DesignSystem.colors.neutral[600],
-    marginTop: DesignSystem.spacing.sm,
-    lineHeight: 22,
+    color: colors.neutral[600],
+    lineHeight: 24,
   },
 
-  // Actions Grid Styles
-  actionsGrid: {
+  // Primary Action
+  primaryAction: {
     width: '100%',
-    alignItems: 'center',
+    marginBottom: spacing.lg,
   },
-
-  // Button Base Styles
-  actionButton: {
-    width: '100%',
-    maxWidth: 280,
-    paddingVertical: DesignSystem.spacing.md,
-    paddingHorizontal: DesignSystem.spacing.lg,
-    borderRadius: DesignSystem.borderRadius.lg,
-    marginBottom: DesignSystem.spacing.md,
-    ...DesignSystem.shadows.sm,
-  },
-  buttonContent: {
+  primaryActionGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: DesignSystem.spacing.sm,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    borderRadius: 16,
+    gap: spacing.sm,
+    shadowColor: colors.primary.main,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
   },
-
-  // Primary Button Styles (TEST)
-  primaryButton: {
-    backgroundColor: DesignSystem.colors.primary[500],
-    paddingVertical: DesignSystem.spacing.lg,
-    marginBottom: DesignSystem.spacing.lg,
-    ...DesignSystem.shadows.md,
-  },
-  primaryButtonText: {
-    ...DesignSystem.typography.labelLarge,
-    color: DesignSystem.colors.neutral.white,
+  primaryActionText: {
+    ...typography.h6,
+    color: colors.neutral.white,
     fontWeight: '700',
     letterSpacing: 1,
   },
 
-  // Library Info Styles
+  // Library Info
   libraryInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: DesignSystem.spacing.xs,
-    marginBottom: DesignSystem.spacing.lg,
-    paddingHorizontal: DesignSystem.spacing.md,
-    paddingVertical: DesignSystem.spacing.sm,
-    backgroundColor: DesignSystem.colors.neutral[50],
-    borderRadius: DesignSystem.borderRadius.md,
+    gap: spacing.xs,
+    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.neutral[50],
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.neutral[200],
   },
   libraryText: {
-    ...DesignSystem.typography.bodySmall,
-    color: DesignSystem.colors.neutral[600],
+    ...typography.caption,
+    color: colors.neutral[600],
     fontStyle: 'italic',
   },
 
-  // Secondary Button Styles
-  secondaryButtons: {
-    width: '100%',
-    gap: DesignSystem.spacing.sm,
+  // Secondary Grid
+  secondaryGrid: {
+    gap: spacing.md,
   },
-  secondaryButton: {
-    backgroundColor: DesignSystem.colors.neutral.white,
-    borderWidth: 1.5,
-    borderColor: DesignSystem.colors.primary[200],
-    paddingVertical: DesignSystem.spacing.md,
+  secondaryCard: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    alignItems: 'center',
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: colors.neutral[100],
   },
-  secondaryButtonText: {
-    ...DesignSystem.typography.labelMedium,
-    color: DesignSystem.colors.primary[700],
+  secondaryIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.neutral[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  secondaryTitle: {
+    ...typography.h6,
+    color: colors.neutral[900],
     fontWeight: '600',
-    letterSpacing: 0.5,
+    marginBottom: spacing.xs,
+    textAlign: 'center',
+  },
+  secondarySubtitle: {
+    ...typography.body2,
+    color: colors.neutral[600],
+    textAlign: 'center',
+    lineHeight: 20,
   },
 
-  // Decorative Footer Styles
-  decorativeFooter: {
-    marginTop: DesignSystem.spacing.xl,
+  // Modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
-  decorativeDots: {
+  modalContent: {
+    backgroundColor: colors.neutral.white,
+    borderRadius: 16,
+    padding: spacing.lg,
+    width: '100%',
+    maxWidth: 400,
+    elevation: 8,
+    shadowColor: colors.neutral[900],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  modalHeader: {
     flexDirection: 'row',
-    gap: DesignSystem.spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
   },
-  decorativeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: DesignSystem.utils.hexToRgba(DesignSystem.colors.neutral.white, 0.4),
+  modalTitle: {
+    ...typography.h4,
+    color: colors.neutral[900],
+    fontWeight: '600',
+  },
+  closeButton: {
+    padding: spacing.xs,
+    borderRadius: 20,
+  },
+  helpContent: {
+    marginBottom: spacing.lg,
+  },
+  helpItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: spacing.md,
+  },
+  helpIcon: {
+    marginRight: spacing.md,
+    marginTop: 2,
+  },
+  helpText: {
+    ...typography.body2,
+    color: colors.neutral[700],
+    flex: 1,
+    lineHeight: 20,
+  },
+  helpTextBold: {
+    fontWeight: '600',
+    color: colors.neutral[900],
+  },
+  modalButton: {
+    borderRadius: 12,
   },
 });
 

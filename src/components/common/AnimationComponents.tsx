@@ -15,7 +15,7 @@ import {
   Platform,
   UIManager,
 } from 'react-native';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme';
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -364,11 +364,14 @@ export const AnimatedProgress: React.FC<AnimatedProgressProps> = ({
   progress,
   width = 200,
   height = 8,
-  backgroundColor = DesignSystem.colors.neutral[200],
-  progressColor = DesignSystem.colors.primary.main,
+  backgroundColor,
+  progressColor,
   duration = 500,
   style,
 }) => {
+  const { colors } = useAppTheme();
+  const defaultBackgroundColor = backgroundColor || colors.neutral[200];
+  const defaultProgressColor = progressColor || colors.primary.main;
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -392,7 +395,7 @@ export const AnimatedProgress: React.FC<AnimatedProgressProps> = ({
         {
           width,
           height,
-          backgroundColor,
+          backgroundColor: defaultBackgroundColor,
           borderRadius: height / 2,
           overflow: 'hidden',
         },
@@ -403,7 +406,7 @@ export const AnimatedProgress: React.FC<AnimatedProgressProps> = ({
         style={{
           width: progressWidth,
           height: '100%',
-          backgroundColor: progressColor,
+          backgroundColor: defaultProgressColor,
           borderRadius: height / 2,
         }}
       />

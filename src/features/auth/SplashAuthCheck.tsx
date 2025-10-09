@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 import {
   Provider as PaperProvider,
   Text as PaperText,
@@ -22,7 +22,7 @@ type RootStackParamList = {
 
 const SplashAuthCheck = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // Remove theme usage, use design asset system
+  const { colors, spacing, typography, borderRadius, shadows } = useAppTheme();
 
   useEffect(() => {
     // Simulate token check
@@ -48,7 +48,7 @@ const SplashAuthCheck = () => {
 
   return (
     <LinearGradient
-      colors={DesignSystem.colors.gradients.primary}
+      colors={colors.gradients.primary}
       style={{ flex: 1 }}
     >
         <SafeAreaView style={{ flex: 1 }}>
@@ -56,44 +56,44 @@ const SplashAuthCheck = () => {
             flex: 1, 
             justifyContent: 'center', 
             alignItems: 'center',
-            paddingHorizontal: DesignSystem.spacing.lg,
+            paddingHorizontal: spacing.lg,
           }}>
             {/* App Logo/Icon */}
             <View style={{
               width: 120,
               height: 120,
               borderRadius: 60,
-              backgroundColor: DesignSystem.colors.primary.main,
+              backgroundColor: colors.primary.main,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: DesignSystem.spacing.xl,
-              ...DesignSystem.shadows.lg,
-              shadowColor: DesignSystem.colors.secondary.main,
+              marginBottom: spacing.xl,
+              ...shadows.lg,
+              shadowColor: colors.secondary.main,
             }}>
               <PaperText style={{
-                color: DesignSystem.colors.neutral.white,
+                color: colors.neutral.white,
                 fontSize: 48,
                 fontWeight: 'bold',
-                fontFamily: DesignSystem.typography.h1.fontFamily,
+                fontFamily: typography.h1.fontFamily,
               }}>
                 BF
               </PaperText>
             </View>
             
             <PaperText style={{
-              ...DesignSystem.typography.h1,
-              color: DesignSystem.colors.primary.main,
+              ...typography.h1,
+              color: colors.primary.main,
               textAlign: 'center',
-              marginBottom: DesignSystem.spacing.xs,
+              marginBottom: spacing.xs,
             }}>
               BrainFit Society
             </PaperText>
             
             <PaperText style={{
-              ...DesignSystem.typography.body1,
-              color: DesignSystem.colors.secondary.main,
+              ...typography.body1,
+              color: colors.secondary.main,
               textAlign: 'center',
-              marginBottom: DesignSystem.spacing.xl,
+              marginBottom: spacing.xl,
             }}>
               Train Your Mind, Transform Your Life
             </PaperText>
@@ -102,12 +102,12 @@ const SplashAuthCheck = () => {
             <View style={{ alignItems: 'center' }}>
               <PaperActivityIndicator 
                 size="large" 
-                color={DesignSystem.colors.primary.main}
-                style={{ marginBottom: DesignSystem.spacing.md }}
+                color={colors.primary.main}
+                style={{ marginBottom: spacing.md }}
               />
               <PaperText style={{
-                ...DesignSystem.typography.caption,
-                color: DesignSystem.colors.neutral[700],
+                ...typography.caption,
+                color: colors.neutral[700],
                 textAlign: 'center',
               }}>
                 Loading your experience...

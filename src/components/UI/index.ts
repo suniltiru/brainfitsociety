@@ -3,8 +3,10 @@
  * Standardized component exports for the BrainFit Society App
  */
 
-// Core Button Component
+// Core Components
 export { default as BFButton } from './BFButton';
+export { default as EmotionWheel } from './EmotionWheel';
+export { FeelingsWheel } from './FeelingsWheel';
 
 // UI Components
 export { default as QuestionCard } from './QuestionCard';

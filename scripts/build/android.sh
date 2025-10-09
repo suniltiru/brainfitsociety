@@ -36,23 +36,23 @@ show_help() {
     echo ""
     echo "Options:"
     echo "  -e, --environment    Environment (development|staging|production) [default: development]"
-    echo "  -t, --type          Build type (apk|aab) [default: apk]"
-    echo "  -p, --profile       Build profile [default: development]"
+    echo "  -t, --type          Build type (apk|app-bundle) [default: apk]"
+    echo "  -p, --profile       Build profile (development|staging|production|production-apk) [default: auto]"
     echo "  -c, --clear-cache   Clear build cache before building"
     echo "  -o, --output        Custom output directory"
     echo "  -h, --help          Show this help message"
     echo ""
     echo "Examples:"
     echo "  $0                                    # Build development APK"
-    echo "  $0 -e production -t aab              # Build production AAB"
+    echo "  $0 -e production -p production-apk   # Build production APK (shareable)"
     echo "  $0 -e staging -c                     # Build staging APK with cache clear"
-    echo "  $0 --environment production --type apk --clear-cache"
+    echo "  $0 --environment production --type app-bundle --profile production"
 }
 
 # Default values
 ENVIRONMENT="development"
 BUILD_TYPE="apk"
-PROFILE="development"
+PROFILE="auto"
 CLEAR_CACHE=false
 OUTPUT_DIR=""
 
@@ -104,14 +104,23 @@ esac
 
 # Validate build type
 case $BUILD_TYPE in
-    apk|aab)
+    apk|aab|app-bundle)
         ;;
     *)
         echo -e "${RED}❌ Invalid build type: $BUILD_TYPE${NC}"
-        echo -e "${YELLOW}Valid options: apk, aab${NC}"
+        echo -e "${YELLOW}Valid options: apk, aab, app-bundle${NC}"
         exit 1
         ;;
 esac
+
+# Smart profile selection if set to auto
+if [ "$PROFILE" = "auto" ]; then
+    if [ "$ENVIRONMENT" = "production" ] && [ "$BUILD_TYPE" = "apk" ]; then
+        PROFILE="production-apk"
+    else
+        PROFILE="$ENVIRONMENT"
+    fi
+fi
 
 echo -e "${GREEN}📋 Build Configuration${NC}"
 echo -e "   Environment: ${YELLOW}$ENVIRONMENT${NC}"
@@ -198,7 +207,7 @@ if [ ! -f "eas.json" ]; then
     },
     "production": {
       "android": {
-        "buildType": "aab"
+        "buildType": "app-bundle"
       },
       "ios": {
         "buildConfiguration": "Release"
@@ -223,10 +232,13 @@ BUILD_START_TIME=$(date +%s)
 # Construct the EAS build command
 EAS_CMD="eas build --platform android --profile $PROFILE"
 
+# For APK builds, use local build when possible to speed up the process
 if [ "$BUILD_TYPE" = "apk" ] && [ "$ENVIRONMENT" != "production" ]; then
+    echo -e "${YELLOW}💡 Using local build for faster APK generation...${NC}"
     EAS_CMD="$EAS_CMD --local"
 fi
 
+# Add output directory if specified
 if [ -n "$OUTPUT_DIR" ]; then
     EAS_CMD="$EAS_CMD --output $OUTPUT_DIR"
 fi

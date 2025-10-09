@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Modal, View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 interface RestoreDraftModalProps {
   visible: boolean;
@@ -9,7 +10,71 @@ interface RestoreDraftModalProps {
 }
 
 const RestoreDraftModal: React.FC<RestoreDraftModalProps> = ({ visible, onContinue, onDiscard, draftSummary }) => {
+  // Dynamic theme for proper dark/light mode support
+  const { colors, spacing, typography, isDark, theme } = useAppTheme();
+  
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // Dynamic styles that can access theme variables
+  const styles = StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    box: {
+      backgroundColor: colors.neutral.white,
+      padding: spacing.lg,
+      borderRadius: 12,
+      minWidth: 280,
+      alignItems: 'center',
+      shadowColor: colors.neutral[900],
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 8,
+    },
+    title: {
+      ...typography.h5,
+      marginBottom: spacing.sm,
+      color: colors.primary.main,
+      textAlign: 'center',
+    },
+    summary: {
+      ...typography.body1,
+      color: colors.neutral[700],
+      marginBottom: spacing.md,
+      textAlign: 'center',
+      lineHeight: 22,
+    },
+    buttonRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: spacing.sm,
+      gap: spacing.md,
+    },
+    button: {
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      borderRadius: 8,
+      minWidth: 100,
+      alignItems: 'center',
+    },
+    continue: {
+      backgroundColor: colors.primary.main,
+    },
+    discard: {
+      backgroundColor: colors.semantic.error,
+    },
+    buttonText: {
+      ...typography.button,
+      color: colors.neutral.white,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+  });
 
   useEffect(() => {
     if (visible) {
@@ -58,61 +123,5 @@ const RestoreDraftModal: React.FC<RestoreDraftModalProps> = ({ visible, onContin
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  box: {
-    backgroundColor: '#fff',
-    padding: 24,
-    borderRadius: 12,
-    minWidth: 280,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    color: '#1976d2',
-  },
-  summary: {
-    fontSize: 15,
-    color: '#333',
-    marginBottom: 18,
-    textAlign: 'center',
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 12,
-  },
-  button: {
-    paddingVertical: 10,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    marginHorizontal: 8,
-    minWidth: 100,
-    alignItems: 'center',
-  },
-  continue: {
-    backgroundColor: '#1976d2',
-  },
-  discard: {
-    backgroundColor: '#e53935',
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  pressed: {
-    opacity: 0.7,
-    backgroundColor: '#1565c0',
-  },
-});
 
 export default RestoreDraftModal;

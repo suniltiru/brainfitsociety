@@ -1,31 +1,30 @@
-// Enhanced Two-Factor Authentication Screen - Production Ready with SMS & TOTP Support
+// Professional Modern 2FA Screen - Clean UX/UI Implementation
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   StyleSheet,
-  ScrollView,
   Text,
+  SafeAreaView,
+  TouchableOpacity,
+  TextInput,
+  ActivityIndicator,
+  Dimensions,
+  Alert,
   KeyboardAvoidingView,
   Platform,
-  Alert,
-  TouchableOpacity,
-  Dimensions,
-  SafeAreaView,
-  TextInput as RNTextInput,
-  ActivityIndicator,
-  Clipboard,
+  ScrollView,
 } from 'react-native';
-import { Button, IconButton } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Typography, Spacing } from '../../theme/DesignSystem';
 import type { RootStackParamList } from '../../types';
 import TwoFactorAuthService, { TwoFactorMethod } from '../../services/auth/TwoFactorAuthService';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../services/ServiceSwitcher';
+import { useAppTheme } from '../../theme/useAppTheme';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 interface TwoFactorAuthScreenProps {}
 
@@ -35,52 +34,213 @@ const TwoFactorAuthScreen: React.FC<TwoFactorAuthScreenProps> = () => {
   const navigation = useNavigation<TwoFactorAuthScreenNavigationProp>();
   const route = useRoute();
   const { complete2FA } = useAuth();
+  const insets = useSafeAreaInsets();
   
-  // Get parameters from navigation (method, phone, email)
+  // Dynamic theme for proper dark/light mode support
+  const { colors, spacing, typography, isDark, theme } = useAppTheme();
+
+  // Dynamic styles using theme values
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.neutral.white,
+    },
+    keyboardView: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: spacing.lg,
+      justifyContent: 'space-between',
+    },
+    header: {
+      alignItems: 'center',
+      paddingHorizontal: spacing.lg,
+    },
+    headerContent: {
+      alignItems: 'center',
+      paddingTop: spacing.xl,
+      paddingBottom: spacing.xl,
+    },
+    backButton: {
+      position: 'absolute',
+      left: 0,
+      top: spacing.xl,
+      padding: spacing.sm,
+    },
+    logoContainer: {
+      width: 80,
+      height: 80,
+      borderRadius: 20,
+      backgroundColor: colors.neutral[50],
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: spacing.lg,
+      marginTop: spacing.md,
+      shadowColor: colors.primary.main,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 12,
+      elevation: 8,
+    },
+    title: {
+      ...typography.h1,
+      color: colors.neutral[900],
+      textAlign: 'center',
+      marginBottom: spacing.sm,
+    },
+    subtitle: {
+      ...typography.body1,
+      color: colors.neutral[600],
+      textAlign: 'center',
+      paddingHorizontal: spacing.md,
+    },
+    form: {
+      flex: 1,
+      justifyContent: 'center',
+      paddingVertical: spacing.md,
+    },
+    codeContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: spacing.xl,
+      paddingHorizontal: spacing.xs,
+    },
+    codeInput: {
+      width: 50,
+      height: 60,
+      borderWidth: 2,
+      borderRadius: 12,
+      borderColor: colors.neutral[200],
+      backgroundColor: colors.neutral[50],
+      textAlign: 'center',
+      fontSize: 24,
+      fontWeight: '600',
+      color: colors.neutral[900],
+    },
+    codeInputFocused: {
+      borderColor: colors.primary.main,
+      backgroundColor: `${colors.primary.main}10`,
+    },
+    codeInputFilled: {
+      borderColor: colors.primary.main,
+      backgroundColor: colors.primary.main,
+      color: colors.neutral.white,
+    },
+    verifyButton: {
+      backgroundColor: colors.primary.main,
+      borderRadius: 12,
+      minHeight: 56,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: spacing.lg,
+      shadowColor: colors.primary.main,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    verifyButtonDisabled: {
+      backgroundColor: colors.neutral[400],
+    },
+    verifyButtonText: {
+      ...typography.button,
+      color: colors.neutral.white,
+    },
+    resendContainer: {
+      alignItems: 'center',
+      marginBottom: spacing.lg,
+    },
+    resendText: {
+      ...typography.caption,
+      color: colors.neutral[600],
+      textAlign: 'center',
+    },
+    resendButton: {
+      paddingVertical: spacing.xs,
+      paddingHorizontal: spacing.md,
+    },
+    resendButtonText: {
+      ...typography.body1,
+      color: colors.primary.main,
+      fontWeight: '600',
+    },
+    footer: {
+      alignItems: 'center',
+      paddingBottom: spacing.xl,
+    },
+    helpContainer: {
+      backgroundColor: colors.neutral[50],
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      borderRadius: 8,
+      alignItems: 'center',
+    },
+    helpText: {
+      ...typography.caption,
+      color: colors.neutral[600],
+      textAlign: 'center',
+      marginLeft: spacing.xs,
+    },
+    codeInputDisabled: {
+      opacity: 0.6,
+    },
+    resendSection: {
+      alignItems: 'center',
+      marginVertical: spacing.md,
+    },
+    timerText: {
+      ...typography.caption,
+      color: colors.neutral[500],
+      textAlign: 'center',
+    },
+    securityNotice: {
+      backgroundColor: colors.neutral[50],
+      padding: spacing.md,
+      borderRadius: 8,
+      marginVertical: spacing.md,
+    },
+    securityText: {
+      ...typography.caption,
+      color: colors.neutral[600],
+      textAlign: 'center',
+    },
+  });
+  
+  // Get parameters from navigation
   const params = route.params as any;
   const verificationType: TwoFactorMethod = params?.method || 'sms';
   const email = params?.email || 'user@example.com';
   const phone = params?.phone || '+1 (555) 123-4567';
-  const totpSecret = params?.totpSecret; // For TOTP setup
+  const totpSecret = params?.totpSecret;
+  const isSetupMode = params?.isSetup || false;
   
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
   const [canResend, setCanResend] = useState(false);
-  const [isSetupMode, setIsSetupMode] = useState(params?.isSetup || false);
-  const [showBackupCode, setShowBackupCode] = useState(false);
-  const [backupCode, setBackupCode] = useState('');
   
-  const inputRefs = useRef<Array<RNTextInput | null>>([]);
-  const twoFactorService = TwoFactorAuthService.getInstance();
+  const inputRefs = useRef<(TextInput | null)[]>([]);
+  const twoFactorService = new TwoFactorAuthService();
 
+  // Timer for resend functionality
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prevTime) => {
-        if (prevTime <= 1) {
-          setCanResend(true);
-          return 0;
-        }
-        return prevTime - 1;
-      });
-    }, 1000);
+    if (timeLeft > 0) {
+      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+      return () => clearTimeout(timer);
+    } else {
+      setCanResend(true);
+    }
+  }, [timeLeft]);
 
-    return () => clearInterval(timer);
-  }, []);
-
-  const handleCodeChange = (value: string, index: number) => {
+  const handleCodeChange = (text: string, index: number) => {
     const newCode = [...code];
-    newCode[index] = value;
+    newCode[index] = text;
     setCode(newCode);
 
-    // Auto-focus next input
-    if (value && index < 5) {
+    // Auto-advance to next input
+    if (text && index < 5) {
       inputRefs.current[index + 1]?.focus();
-    }
-
-    // Auto-submit when all 6 digits are entered
-    if (newCode.every(digit => digit !== '') && !isLoading) {
-      handleVerifyCode(newCode.join(''));
     }
   };
 
@@ -90,54 +250,40 @@ const TwoFactorAuthScreen: React.FC<TwoFactorAuthScreenProps> = () => {
     }
   };
 
-  const handleVerifyCode = async (verificationCode?: string) => {
-    const codeToVerify = verificationCode || code.join('');
-    
-    if (codeToVerify.length !== 6) {
+  const handleVerifyCode = async () => {
+    const fullCode = code.join('');
+    if (fullCode.length !== 6) {
       Alert.alert('Invalid Code', 'Please enter all 6 digits');
       return;
     }
 
     setIsLoading(true);
     try {
-      // For setup mode, use the 2FA service directly
       if (isSetupMode) {
         let result;
-        
-        switch (verificationType) {
-          case 'sms':
-            result = await twoFactorService.verifySMSCode(codeToVerify);
-            break;
-          case 'totp':
-            result = await twoFactorService.verifyTOTPCode(codeToVerify);
-            break;
-          case 'email':
-            // Mock email verification for now
-            result = { success: codeToVerify === '123456', error: codeToVerify === '123456' ? undefined : 'Invalid code' };
-            break;
-          default:
-            throw new Error('Unsupported verification method');
+        if (verificationType === 'sms') {
+          result = await twoFactorService.verifySMSCode(fullCode);
+        } else if (verificationType === 'totp') {
+          result = await twoFactorService.verifyTOTPCode(fullCode);
+        } else {
+          throw new Error('Unsupported 2FA method');
         }
         
         if (result.success) {
           Alert.alert(
-            'Setup Complete!',
-            'Two-factor authentication has been enabled successfully.',
+            'Success',
+            'Two-factor authentication has been enabled successfully!',
             [{ text: 'Continue', onPress: () => navigation.navigate('Settings') }]
           );
         } else {
-          Alert.alert('Verification Failed', result.error || 'Invalid code. Please try again.');
-          setCode(['', '', '', '', '', '']);
-          inputRefs.current[0]?.focus();
+          throw new Error(result.error || 'Verification failed');
         }
       } else {
-        // For login mode, use AuthContext complete2FA
-        await complete2FA(codeToVerify, verificationType === 'email' ? 'sms' : verificationType);
-        // Navigation will be handled by AuthContext after successful verification
+        await complete2FA(fullCode, verificationType);
       }
     } catch (error) {
-      console.error('2FA verification error:', error);
-      Alert.alert('Error', 'Verification failed. Please try again.');
+      console.error('2FA verification failed:', error);
+      Alert.alert('Invalid Code', 'The verification code is incorrect. Please try again.');
       setCode(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
     } finally {
@@ -148,348 +294,148 @@ const TwoFactorAuthScreen: React.FC<TwoFactorAuthScreenProps> = () => {
   const handleResendCode = async () => {
     if (!canResend) return;
     
-    setIsLoading(true);
     try {
+      setIsLoading(true);
       if (verificationType === 'sms') {
-        const result = await twoFactorService.sendSMSCode(phone);
-        if (!result.success) {
-          Alert.alert('Error', result.error || 'Failed to resend code. Please try again.');
-          return;
-        }
+        await twoFactorService.sendSMSCode(phone);
+      } else {
+        Alert.alert('Info', 'Please generate a new code from your authenticator app');
+        return;
       }
-      
-      // For TOTP, no resend needed (codes are generated by app)  
-      // For email, would implement similar to SMS
       
       setTimeLeft(60);
       setCanResend(false);
-      setCode(['', '', '', '', '', '']);
-      inputRefs.current[0]?.focus();
-      Alert.alert('Code Sent', `A new verification code has been sent${verificationType === 'sms' ? ' to your phone' : ''}.`);
+      Alert.alert('Code Sent', 'A new verification code has been sent');
     } catch (error) {
-      console.error('Resend code error:', error);
       Alert.alert('Error', 'Failed to resend code. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleVerifyBackupCode = async () => {
-    if (!backupCode.trim()) {
-      Alert.alert('Invalid Code', 'Please enter a backup code');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      if (isSetupMode) {
-        const result = await twoFactorService.verifyBackupCode(backupCode.trim().toUpperCase());
-        
-        if (result.success) {
-          Alert.alert(
-            'Verification Successful!',
-            'You have been authenticated using a backup code.',
-            [{ text: 'Continue', onPress: () => navigation.navigate('Settings') }]
-          );
-        } else {
-          Alert.alert('Invalid Code', result.error || 'Invalid backup code. Please try again.');
-          setBackupCode('');
-        }
-      } else {
-        // For login mode, use AuthContext complete2FA
-        await complete2FA(backupCode.trim().toUpperCase(), 'backup');
-        // Navigation will be handled by AuthContext
-      }
-    } catch (error) {
-      console.error('Backup code verification error:', error);
-      Alert.alert('Error', 'Verification failed. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
-  const getVerificationMessage = (): string => {
+  const getVerificationMessage = () => {
     switch (verificationType) {
-      case 'email':
-        return `We've sent a 6-digit verification code to\n${email}`;
       case 'sms':
-        return `We've sent a 6-digit verification code to\n${phone}`;
+        return `We've sent a 6-digit code to ${phone}`;
+      case 'email':
+        return `We've sent a 6-digit code to ${email}`;
       case 'totp':
-        return 'Enter the 6-digit code from your\nauthenticator app';
+        return 'Enter the 6-digit code from your authenticator app';
       default:
-        return 'Enter the 6-digit verification code';
+        return 'Enter your verification code';
     }
   };
 
-  const getVerificationIcon = (): string => {
-    switch (verificationType) {
-      case 'email':
-        return '📧';
-      case 'sms':
-        return '📱';
-      case 'totp':
-        return '🔐';
-      default:
-        return '🔐';
-    }
-  };
+  const isFormValid = code.every(digit => digit.length === 1) && !isLoading;
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
-        colors={[Colors.primary.main, Colors.primary.light]}
-        style={styles.backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <KeyboardAvoidingView 
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        <KeyboardAvoidingView 
-          style={styles.keyboardView} 
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          <ScrollView 
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Header */}
-            <View style={styles.header}>
-              <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-                <Text style={styles.backButtonText}>←</Text>
-              </TouchableOpacity>
-              <View style={styles.headerContent}>
-                <View style={styles.logoContainer}>
-                  <Text style={styles.logoIcon}>{getVerificationIcon()}</Text>
-                </View>
-              </View>
+          {/* Header */}
+          <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+            <TouchableOpacity 
+              style={[styles.backButton, { top: insets.top + spacing.lg }]} 
+              onPress={() => navigation.goBack()}
+              disabled={isLoading}
+            >
+              <MaterialCommunityIcons name="arrow-left" size={24} color={colors.neutral[700]} />
+            </TouchableOpacity>
+            
+            <View style={styles.logoContainer}>
+              <MaterialCommunityIcons name="shield-check" size={48} color={colors.primary.main} />
+            </View>
+            
+            <Text style={styles.title}>Verification Code</Text>
+            <Text style={styles.subtitle}>{getVerificationMessage()}</Text>
+          </View>
+
+          {/* Code Input */}
+          <View style={styles.form}>
+            <View style={styles.codeContainer}>
+              {code.map((digit, index) => (
+                <TextInput
+                  key={index}
+                  ref={(ref) => {
+                    inputRefs.current[index] = ref;
+                  }}
+                  style={[
+                    styles.codeInput,
+                    digit && styles.codeInputFilled,
+                    isLoading && styles.codeInputDisabled,
+                  ]}
+                  value={digit}
+                  onChangeText={(value) => handleCodeChange(value.slice(-1), index)}
+                  onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  textAlign="center"
+                  selectTextOnFocus
+                  editable={!isLoading}
+                  autoFocus={index === 0}
+                  returnKeyType={index === 5 ? 'done' : 'next'}
+                  blurOnSubmit={index === 5}
+                />
+              ))}
             </View>
 
-            {/* Verification Form */}
-            <View style={styles.formContainer}>
-              <View style={styles.stepContent}>
-                <Text style={styles.stepTitle}>Two-Factor Authentication</Text>
-                <Text style={styles.stepDescription}>
-                  {getVerificationMessage()}
+            {/* Verify Button */}
+            <TouchableOpacity
+              style={[styles.verifyButton, !isFormValid && styles.verifyButtonDisabled]}
+              onPress={handleVerifyCode}
+              disabled={!isFormValid}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="white" size="small" />
+              ) : (
+                <Text style={styles.verifyButtonText}>Verify Code</Text>
+              )}
+            </TouchableOpacity>
+
+            {/* Resend Section */}
+            <View style={styles.resendSection}>
+              {!canResend ? (
+                <Text style={styles.timerText}>
+                  Resend code in {timeLeft}s
                 </Text>
-
-                {/* Code Input */}
-                <View style={styles.codeContainer}>
-                  {code.map((digit, index) => (
-                    <RNTextInput
-                      key={index}
-                      ref={(ref) => {
-                        inputRefs.current[index] = ref;
-                      }}
-                      style={[
-                        styles.codeInput,
-                        digit && styles.codeInputFilled,
-                        isLoading && styles.codeInputDisabled,
-                      ]}
-                      value={digit}
-                      onChangeText={(value) => handleCodeChange(value, index)}
-                      onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
-                      keyboardType="number-pad"
-                      maxLength={1}
-                      textAlign="center"
-                      selectTextOnFocus
-                      editable={!isLoading}
-                      autoFocus={index === 0}
-                    />
-                  ))}
-                </View>
-
-                {/* Verify Button */}
-                <Button
-                  mode="contained"
-                  onPress={() => handleVerifyCode()}
-                  loading={isLoading}
-                  disabled={code.some(digit => !digit) || isLoading}
-                  style={styles.verifyButton}
-                  contentStyle={styles.buttonContent}
-                  buttonColor={Colors.primary.main}
-                  textColor={Colors.neutral.white}
+              ) : (
+                <TouchableOpacity 
+                  onPress={handleResendCode}
+                  disabled={isLoading}
+                  style={styles.resendButton}
                 >
-                  Verify Code
-                </Button>
-
-                {/* Resend Code */}
-                <View style={styles.resendContainer}>
-                  {!canResend ? (
-                    <Text style={styles.timerText}>
-                      Resend code in {timeLeft}s
-                    </Text>
-                  ) : (
-                    <TouchableOpacity onPress={handleResendCode} disabled={isLoading}>
-                      <Text style={styles.resendText}>
-                        Didn't receive the code?{' '}
-                        <Text style={styles.linkText}>Resend</Text>
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {/* Help Text */}
-                <View style={styles.helpContainer}>
-                  <Text style={styles.helpText}>
-                    Having trouble? Check your spam folder or{' '}
-                    <Text style={styles.linkText}>contact support</Text>
-                  </Text>
-                </View>
-              </View>
+                  <Text style={styles.resendButtonText}>Resend Code</Text>
+                </TouchableOpacity>
+              )}
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </LinearGradient>
+          </View>
+
+          {/* Security Notice */}
+          <View style={styles.footer}>
+            <View style={styles.securityNotice}>
+              <MaterialCommunityIcons 
+                name="information-outline" 
+                size={16} 
+                color={colors.neutral[600]}
+              />
+              <Text style={styles.securityText}>
+                For your security, this code expires in 5 minutes
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  backgroundGradient: {
-    flex: 1,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    padding: Spacing.lg,
-  },
-  header: {
-    marginTop: Spacing.md,
-    marginBottom: Spacing.xl,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.neutral.white + '20',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
-  },
-  backButtonText: {
-    fontSize: 20,
-    color: Colors.neutral.white,
-    fontWeight: '600',
-  },
-  headerContent: {
-    alignItems: 'center',
-  },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.neutral.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  logoIcon: {
-    fontSize: 32,
-  },
-  formContainer: {
-    backgroundColor: Colors.neutral.white,
-    borderRadius: 24,
-    padding: Spacing.xl,
-    shadowColor: Colors.neutral[900],
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 12,
-  },
-  stepContent: {
-    alignItems: 'center',
-  },
-  stepTitle: {
-    ...Typography.h2,
-    color: Colors.neutral[900],
-    textAlign: 'center',
-    marginBottom: Spacing.md,
-  },
-  stepDescription: {
-    ...Typography.body1,
-    color: Colors.neutral[600],
-    textAlign: 'center',
-    marginBottom: Spacing.xl,
-    lineHeight: 24,
-  },
-  codeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginBottom: Spacing.xl,
-    paddingHorizontal: Spacing.sm,
-  },
-  codeInput: {
-    width: 45,
-    height: 55,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: Colors.neutral[300],
-    backgroundColor: Colors.neutral[50],
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.neutral[900],
-  },
-  codeInputFilled: {
-    borderColor: Colors.primary.main,
-    backgroundColor: Colors.primary.main + '10',
-  },
-  codeInputDisabled: {
-    opacity: 0.6,
-  },
-  verifyButton: {
-    width: '100%',
-    borderRadius: 12,
-    marginBottom: Spacing.lg,
-    elevation: 0,
-  },
-  buttonContent: {
-    height: 48,
-  },
-  resendContainer: {
-    marginBottom: Spacing.lg,
-  },
-  timerText: {
-    ...Typography.body2,
-    color: Colors.neutral[500],
-    textAlign: 'center',
-  },
-  resendText: {
-    ...Typography.body2,
-    color: Colors.neutral[600],
-    textAlign: 'center',
-  },
-  linkText: {
-    color: Colors.primary.main,
-    fontWeight: '600',
-    textDecorationLine: 'underline',
-  },
-  helpContainer: {
-    alignItems: 'center',
-  },
-  helpText: {
-    ...Typography.caption,
-    color: Colors.neutral[500],
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-});
 
 export default TwoFactorAuthScreen;

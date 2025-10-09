@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Snackbar } from 'react-native-paper';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 type SnackbarType = 'success' | 'error' | 'info';
 
@@ -16,23 +16,6 @@ interface AppSnackbarProps {
   duration?: number;
 }
 
-const getSnackbarStyle = (type: SnackbarType = 'info') => {
-  switch (type) {
-    case 'success':
-      return styles.success;
-    case 'error':
-      return styles.error;
-    default:
-      return styles.info;
-  }
-};
-
-const iconMap = {
-  success: 'check-circle',
-  error: 'alert-circle',
-  info: 'information',
-};
-
 const AppSnackbar: React.FC<AppSnackbarProps> = ({
   visible,
   message,
@@ -42,6 +25,48 @@ const AppSnackbar: React.FC<AppSnackbarProps> = ({
   onAction,
   duration = 3000,
 }) => {
+  // Dynamic theme for proper dark/light mode support
+  const { colors, spacing, typography, isDark, theme } = useAppTheme();
+  
+  const iconMap = {
+    success: 'check-circle',
+    error: 'alert-circle',
+    info: 'information',
+  };
+  
+  // Dynamic styles that can access theme variables
+  const styles = StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    message: {
+      ...typography.body1,
+      color: colors.neutral.white,
+      flexShrink: 1,
+    },
+    success: {
+      backgroundColor: colors.semantic.success,
+    },
+    error: {
+      backgroundColor: colors.semantic.error,
+    },
+    info: {
+      backgroundColor: colors.semantic.info,
+    },
+  });
+  
+  const getSnackbarStyle = (type: SnackbarType = 'info') => {
+    switch (type) {
+      case 'success':
+        return styles.success;
+      case 'error':
+        return styles.error;
+      default:
+        return styles.info;
+    }
+  };
+  
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -77,8 +102,8 @@ const AppSnackbar: React.FC<AppSnackbarProps> = ({
           <MaterialCommunityIcons
             name={iconMap[type] as any}
             size={20}
-            color={DesignSystem.colors.neutral.white}
-            style={{ marginRight: DesignSystem.spacing.sm }}
+            color={colors.neutral.white}
+            style={{ marginRight: spacing.sm }}
             accessibilityLabel={type + ' icon'}
           />
           <Text accessibilityLabel={message} style={styles.message}>{message}</Text>
@@ -87,27 +112,5 @@ const AppSnackbar: React.FC<AppSnackbarProps> = ({
     </Animated.View>
   );
 };
-
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  message: {
-    ...DesignSystem.typography.body1,
-    color: DesignSystem.colors.neutral.white,
-    flexShrink: 1,
-  },
-  success: {
-    backgroundColor: DesignSystem.colors.semantic.success,
-  },
-  error: {
-    backgroundColor: DesignSystem.colors.semantic.error,
-  },
-  info: {
-    backgroundColor: DesignSystem.colors.semantic.info,
-  },
-});
 
 export default AppSnackbar;

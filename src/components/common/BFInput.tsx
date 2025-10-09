@@ -15,7 +15,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { DesignSystem } from '../../theme/DesignSystem';
+import { useAppTheme } from '../../theme';
 
 interface BFInputProps extends TextInputProps {
   label?: string;
@@ -40,6 +40,85 @@ const BFInput = forwardRef<TextInput, BFInputProps>(({
   style,
   ...props
 }, ref) => {
+  const { colors, spacing, borderRadius } = useAppTheme();
+
+  const styles = StyleSheet.create({
+    container: {
+      marginBottom: spacing.md,
+    },
+    label: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.neutral[900],
+      marginBottom: spacing.xs,
+    },
+    required: {
+      color: colors.semantic.error,
+    },
+    inputContainer: {
+      position: 'relative',
+    },
+    input: {
+      backgroundColor: colors.neutral[50],
+      borderWidth: 1,
+      borderColor: colors.neutral[200],
+      borderRadius: borderRadius.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      fontSize: 16,
+      color: colors.neutral[900],
+      minHeight: 48,
+    },
+    inputSmall: {
+      minHeight: 40,
+      fontSize: 14,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+    },
+    inputLarge: {
+      minHeight: 56,
+      fontSize: 18,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+    },
+    inputError: {
+      borderColor: colors.semantic.error,
+      backgroundColor: colors.semantic.errorLight || colors.semantic.error + '20',
+    },
+    inputWithLeftIcon: {
+      paddingLeft: 48,
+    },
+    inputWithRightIcon: {
+      paddingRight: 48,
+    },
+    leftIcon: {
+      position: 'absolute',
+      left: spacing.md,
+      top: '50%',
+      transform: [{ translateY: -10 }],
+      zIndex: 1,
+    },
+    rightIcon: {
+      position: 'absolute',
+      right: spacing.md,
+      top: '50%',
+      transform: [{ translateY: -10 }],
+      padding: 4,
+      zIndex: 1,
+    },
+    errorText: {
+      fontSize: 14,
+      color: colors.semantic.error,
+      marginTop: spacing.xs,
+      fontWeight: '500',
+    },
+    helperText: {
+      fontSize: 14,
+      color: colors.neutral[600],
+      marginTop: spacing.xs,
+    },
+  });
+
   const inputStyle = [
     styles.input,
     variant === 'small' && styles.inputSmall,
@@ -64,7 +143,7 @@ const BFInput = forwardRef<TextInput, BFInputProps>(({
           <MaterialCommunityIcons
             name={leftIcon as any}
             size={20}
-            color={DesignSystem.colors.neutral[500]}
+            color={colors.neutral[500]}
             style={styles.leftIcon}
           />
         )}
@@ -72,7 +151,7 @@ const BFInput = forwardRef<TextInput, BFInputProps>(({
         <TextInput
           ref={ref}
           style={inputStyle}
-          placeholderTextColor={DesignSystem.colors.neutral[500]}
+          placeholderTextColor={colors.neutral[500]}
           {...props}
         />
         
@@ -85,7 +164,7 @@ const BFInput = forwardRef<TextInput, BFInputProps>(({
             <MaterialCommunityIcons
               name={rightIcon as any}
               size={20}
-              color={DesignSystem.colors.neutral[500]}
+              color={colors.neutral[500]}
             />
           </TouchableOpacity>
         )}
@@ -98,82 +177,5 @@ const BFInput = forwardRef<TextInput, BFInputProps>(({
 });
 
 BFInput.displayName = 'BFInput';
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: DesignSystem.spacing.md,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: DesignSystem.colors.neutral[900],
-    marginBottom: DesignSystem.spacing.xs,
-  },
-  required: {
-    color: DesignSystem.colors.semantic.error,
-  },
-  inputContainer: {
-    position: 'relative',
-  },
-  input: {
-    backgroundColor: DesignSystem.colors.neutral[50],
-    borderWidth: 1,
-    borderColor: DesignSystem.colors.neutral[200],
-    borderRadius: DesignSystem.borderRadius.md,
-    paddingHorizontal: DesignSystem.spacing.md,
-    paddingVertical: DesignSystem.spacing.sm,
-    fontSize: 16,
-    color: DesignSystem.colors.neutral[900],
-    minHeight: 48,
-  },
-  inputSmall: {
-    minHeight: 40,
-    fontSize: 14,
-    paddingHorizontal: DesignSystem.spacing.sm,
-    paddingVertical: DesignSystem.spacing.xs,
-  },
-  inputLarge: {
-    minHeight: 56,
-    fontSize: 18,
-    paddingHorizontal: DesignSystem.spacing.lg,
-    paddingVertical: DesignSystem.spacing.md,
-  },
-  inputError: {
-    borderColor: DesignSystem.colors.semantic.error,
-    backgroundColor: DesignSystem.colors.semantic.errorLight,
-  },
-  inputWithLeftIcon: {
-    paddingLeft: 48,
-  },
-  inputWithRightIcon: {
-    paddingRight: 48,
-  },
-  leftIcon: {
-    position: 'absolute',
-    left: DesignSystem.spacing.md,
-    top: '50%',
-    transform: [{ translateY: -10 }],
-    zIndex: 1,
-  },
-  rightIcon: {
-    position: 'absolute',
-    right: DesignSystem.spacing.md,
-    top: '50%',
-    transform: [{ translateY: -10 }],
-    padding: 4,
-    zIndex: 1,
-  },
-  errorText: {
-    fontSize: 14,
-    color: DesignSystem.colors.semantic.error,
-    marginTop: DesignSystem.spacing.xs,
-    fontWeight: '500',
-  },
-  helperText: {
-    fontSize: 14,
-    color: DesignSystem.colors.neutral[600],
-    marginTop: DesignSystem.spacing.xs,
-  },
-});
 
 export default BFInput;
