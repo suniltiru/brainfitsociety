@@ -142,7 +142,7 @@ const App: React.FC = () => {
     <ErrorBoundary>
       <ReduxProvider store={store}>
         <SafeAreaProvider>
-          <StatusBar style="auto" />
+          <StatusBar style="light" />
           <ThemedApp />
         </SafeAreaProvider>
       </ReduxProvider>

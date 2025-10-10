@@ -11,7 +11,7 @@ import { useAppTheme } from '../hooks/useTheme';
 import HomeScreen from '../features/home/HomeScreen';
 import MyTestsScreen from '../features/profile/MyTestsScreen';
 import SettingsScreen from '../features/settings/SettingsScreen';
-import EmotionalThermometerScreen from '../features/home/EmotionalThermometerScreen';
+import MentalThermometerScreen from '../features/home/MentalThermometerScreen';
 
 // Define tab parameter list
 export type BottomTabParamList = {
@@ -110,7 +110,7 @@ const BottomTabNavigator: React.FC = () => {
       />
       <Tab.Screen
         name="ThermometerTab"
-        component={EmotionalThermometerScreen}
+        component={MentalThermometerScreen}
         options={{
           tabBarLabel: 'Wellness',
         }}

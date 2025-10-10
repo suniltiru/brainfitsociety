@@ -183,11 +183,11 @@ const SideMenu = ({ visible, onClose, onNavigate, currentRoute }: SideMenuProps)
       screen: 'MyTests'
     },
     {
-      key: 'EmotionalThermometer',
+      key: 'MentalThermometer',
       title: 'Mental Thermometer',
       description: 'Track emotional wellness',
       icon: 'thermometer',
-      screen: 'EmotionalThermometer'
+      screen: 'MentalThermometer'
     },
     {
       key: 'MyAccount',

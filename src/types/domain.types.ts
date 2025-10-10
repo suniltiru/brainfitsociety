@@ -50,7 +50,7 @@ export type RootStackParamList = {
   MyTests: undefined;
   ChangePassword: undefined;
   Favorites: undefined;
-  EmotionalThermometer: undefined;
+  MentalThermometer: undefined;
   Settings: undefined;
   Subscription: undefined;
   Invoices: undefined;

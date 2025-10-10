@@ -194,7 +194,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             {showThermometer && (
               <TouchableOpacity 
                 style={styles.thermometerButton}
-                onPress={() => navigation.navigate('EmotionalThermometer')}
+                onPress={() => navigation.navigate('MentalThermometer')}
                 accessibilityLabel="Emotional thermometer"
               >
                 <MaterialCommunityIcons

@@ -66,7 +66,7 @@ const App: React.FC = () => {
             <AuthProvider>
               <RootNavigator />
               <GlobalSnackbar />
-              <StatusBar style="auto" />
+              <StatusBar style="light" />
             </AuthProvider>
           </ThemeWrapper>
         </SafeAreaProvider>

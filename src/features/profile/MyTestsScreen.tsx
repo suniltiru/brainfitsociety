@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
   RefreshControl,
+  SafeAreaView,
 } from 'react-native';
 import { Button, Snackbar, Card, Chip } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +21,7 @@ import * as Sharing from 'expo-sharing';
 
 import { useAppTheme } from '../../theme/useAppTheme';
 import { API_URL } from '../../utils/api';
+import { MinimalHeader } from '../../components/layout';
 
 interface Test {
   id: string;
@@ -272,18 +274,26 @@ const MyTestsScreen = () => {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={['#F8FAFC', '#E2E8F0']}
-        style={styles.gradientBackground}
+    <SafeAreaView style={[styles.container]}>
+      <MinimalHeader 
+        title="My Tests"
+        showTitle={true}
+        showLogo={false}
+        variant="light"
       />
       
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 100 }]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
+      <View style={styles.content}>
+        <LinearGradient
+          colors={['#F8FAFC', '#E2E8F0']}
+          style={styles.gradientBackground}
+        />
+        
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 100 }]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        >
         {error ? (
           <Card style={styles.errorCard}>
             <View style={styles.errorContainer}>
@@ -371,7 +381,8 @@ const MyTestsScreen = () => {
       >
         {snackbarMessage}
       </Snackbar>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 };
 
@@ -388,6 +399,9 @@ const getStyles = (colors: any, spacing: any, typography: any, borderRadius: any
     bottom: 0,
   },
   content: {
+    flex: 1,
+  },
+  scrollView: {
     flex: 1,
   },
   contentContainer: {

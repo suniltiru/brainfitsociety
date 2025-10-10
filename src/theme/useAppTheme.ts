@@ -72,7 +72,7 @@ export interface AppThemeData {
 }
 
 // Theme state management
-let globalThemeMode: ThemeMode = 'auto';
+let globalThemeMode: ThemeMode = 'light';  // Default to light mode instead of auto
 let globalBrandTheme: BrandTheme = 'meditation';
 
 // Theme computation
